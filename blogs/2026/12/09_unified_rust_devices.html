@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A practical architecture blueprint for unified Nix, offline edge fleets, Zenoh telemetry, OTA updates, and Rust/RTOS microcontrollers." />
+  <link rel="canonical" href="https://centameta.com/blogs/2026/12/09_unified_rust_devices.html" />
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/favicon/site.webmanifest" />
+  <meta name="theme-color" content="#BDA06A" />
+  <title>Unified Nix-to-RTOS Fleet Architectural Blueprint | Centameta</title>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://centameta.com/blogs/2026/12/09_unified_rust_devices.html" />
+  <meta property="og:title" content="Unified Nix-to-RTOS Fleet Architectural Blueprint" />
+  <meta property="og:description" content="Architecture patterns for offline edge fleets, Nix builds, Zenoh telemetry, OTA updates, and RTOS microcontrollers." />
+  <meta property="og:image" content="https://centameta.com/logo_basic.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://centameta.com/blogs/2026/12/09_unified_rust_devices.html" />
+  <meta name="twitter:title" content="Unified Nix-to-RTOS Fleet Architectural Blueprint" />
+  <meta name="twitter:description" content="Architecture patterns for offline edge fleets, Nix builds, Zenoh telemetry, OTA updates, and RTOS microcontrollers." />
+  <meta name="twitter:image" content="https://centameta.com/logo_basic.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Unified Nix-to-RTOS Fleet Architectural Blueprint",
+    "url": "https://centameta.com/blogs/2026/12/09_unified_rust_devices.html",
+    "datePublished": "2026-12-09",
+    "author": { "@type": "Organization", "name": "Centameta" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Centameta",
+      "url": "https://centameta.com",
+      "logo": { "@type": "ImageObject", "url": "https://centameta.com/logo_basic.png" }
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #050506;
+      --ink: #f4f4f5;
+      --silver: #c7ccd4;
+      --gold: #bda06a;
+      --champagne: #e5d1a6;
+      --accent-red: #bf4342;
+      --muted: #8f96a2;
+      --line: rgba(255, 255, 255, 0.12);
+      --glass: rgba(255, 255, 255, 0.06);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 84% 12%, rgba(188, 160, 106, 0.16), transparent 34%),
+        radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.18), transparent 32%),
+        linear-gradient(180deg, #060709 0%, #030304 100%);
+      color: var(--ink) !important;
+      font-family: "Sora", sans-serif;
+    }
+
+    header.topbar {
+      background: rgba(5, 5, 6, 0.92) !important;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner { max-width: 1160px; }
+    .brand { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+    .brand-text { font-family: "Syncopate", sans-serif; letter-spacing: 0.12em; font-size: 0.92rem; text-transform: uppercase; }
+    .nav { display: flex; align-items: center; gap: 22px; }
+    .nav a { color: var(--silver); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav a:hover { color: var(--champagne); }
+
+    main {
+      max-width: 1160px !important;
+    }
+
+    main section,
+    main > section > div,
+    main .bg-white,
+    main [class*="bg-stone-50"],
+    main [class*="bg-stone-900"] {
+      color: var(--ink);
+    }
+
+    main .bg-white,
+    main [class*="bg-stone-50"] {
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)) !important;
+      border-color: var(--line) !important;
+    }
+
+    main [class*="bg-stone-900"] {
+      background: rgba(0, 0, 0, 0.42) !important;
+      border-color: var(--line) !important;
+    }
+
+    main [class*="text-stone-900"],
+    main [class*="text-stone-800"] { color: var(--ink) !important; }
+    main [class*="text-stone-700"],
+    main [class*="text-stone-600"],
+    main [class*="text-stone-500"] { color: var(--silver) !important; }
+    main [class*="text-stone-400"] { color: var(--muted) !important; }
+    main [class*="text-teal-700"],
+    main [class*="text-teal-800"],
+    main [class*="text-teal-300"] { color: var(--champagne) !important; }
+    main [class*="text-amber-700"],
+    main [class*="text-amber-900"] { color: var(--gold) !important; }
+
+    main [class*="border-stone-200"],
+    main [class*="border-stone-300"],
+    main [class*="border-stone-700"],
+    main [class*="border-stone-800"] { border-color: var(--line) !important; }
+
+    main [class*="bg-teal-50"],
+    main [class*="bg-teal-100"] {
+      background: rgba(229, 209, 166, 0.09) !important;
+      border-color: rgba(229, 209, 166, 0.24) !important;
+    }
+
+    main [class*="bg-amber-50"] {
+      background: rgba(188, 160, 106, 0.09) !important;
+      border-color: rgba(188, 160, 106, 0.24) !important;
+    }
+
+    main [class*="bg-teal-700"] {
+      background: var(--gold) !important;
+      color: #090909 !important;
+    }
+
+    main [class*="hover:border-stone-300"]:hover { border-color: rgba(229, 209, 166, 0.45) !important; }
+    main code { color: var(--champagne); }
+
+    main table { color: var(--silver); }
+    main table th { background: rgba(255, 255, 255, 0.025) !important; }
+    main table td,
+    main table th { border-color: var(--line) !important; }
+    main table tbody { border-color: var(--line) !important; }
+
+    main input[type="range"] {
+      accent-color: var(--gold);
+    }
+
+    .back {
+      display: inline-flex;
+      margin: 20px 0 8px;
+      color: var(--silver);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .back:hover { color: var(--champagne); }
+
+    footer.footer {
+      background: rgba(5, 5, 6, 0.72) !important;
+      border-top: 1px solid var(--line);
+      color: var(--muted) !important;
+    }
+
+    @media (max-width: 640px) {
+      main { padding-left: 20px !important; padding-right: 20px !important; }
+      .topbar-inner { padding-left: 20px !important; padding-right: 20px !important; }
+      .nav { width: 100%; justify-content: flex-start; }
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 360px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-teal-100 selection:text-teal-900">
+  <!-- Chosen Palette: Warm Stone & Deep Teal Calm (bg-stone-50 surface, bg-white cards, stone-800 typography, teal-700 primary accent, amber-700 secondary track accent) -->
+  <!-- Application Structure Plan: Designed around the user's 4 sequential execution milestones (Goal 1: Monorepo & Attic Cache, Goal 2: Multi-OS Build & Offline Chunked OTA, Goal 3: Zenoh Telemetry & Dashboard, Goal 4: RTOS MCU Tier) paired with a global Dual-Track Toggle (Track A: Recommended Polyglot Zephyr + Rust/C/Python vs. Track B: 100% Pure Rust Zero-C/Zero-Python). This task-and-track matrix lets the user immediately inspect the feasibility of dropping C and Python at each tier, explore concrete Nix flake structures, simulate OTA/storage footprints on 8 GB eMMC boards, and compare engineering trade-offs visually. -->
+  <!-- Visualization & Content Choices: 1) Interactive Track Switcher (HTML/JS state) updates architecture cards, code/flake previews, and feasibility verdicts across all 4 goals. 2) 4-Goal Stepper & Monorepo Explorer (HTML Grid/Flex + JS) organizes deliverables chronologically. 3) Multi-Dimensional Track Comparison Chart (Chart.js Radar/Bar Canvas) compares Track A vs Track B across onboarding speed, driver maturity, memory safety, binary footprint, and BLE/OTA readiness. 4) Edge Storage & Chunked OTA Simulator (Chart.js Stacked Bar/Line Canvas + JS sliders) models 8 GB eMMC budget and desync/MCUboot delta transfer times over poor links. NO SVG or Mermaid JS used; all icons are Unicode and all charts use HTML5 Canvas. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="topbar sticky top-0 z-30 backdrop-blur">
+    <div class="topbar-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <a class="brand" href="/" aria-label="Centameta home">
+          <span class="brand-text">Centameta</span>
+        </a>
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700 mt-1">
+          <span>&#9670; Architectural Blueprint</span>
+          <span>&bull;</span>
+          <span>Nix Flakes &bull; Offline Edge &bull; Zenoh &bull; RTOS</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/blogs/">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+    <a class="back" href="/blogs/">&larr; Back to Blog</a>
+    <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">
+      Unified Edge-to-Cloud Fleet Architecture
+    </h1>
+    <div class="flex flex-wrap items-center gap-2 bg-stone-200/80 p-1.5 rounded-xl border border-stone-300/70">
+        <button id="btn-track-a" onclick="setTrack('A')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-teal-700 text-white shadow-sm">
+          Track A: Polyglot (Zephyr + Rust/C/Py)
+        </button>
+        <button id="btn-track-b" onclick="setTrack('B')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-700 hover:text-stone-900">
+          Track B: 100% Pure Rust (Zero C / Zero Py)
+        </button>
+    </div>
+
+    <section class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <span id="track-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+            Active Track A &bull; Recommended Production Baseline
+          </span>
+          <h2 id="hero-title" class="text-2xl sm:text-3xl font-bold text-stone-900">
+            Can You Build Everything Without C or Python?
+          </h2>
+          <p id="hero-summary" class="text-stone-600 leading-relaxed text-sm sm:text-base">
+            <strong>Short answer: Yes—100% of your own codebase, server, dashboard, edge daemons, and MCU firmware can be written in pure Rust with zero C and zero Python.</strong> Toggle between <strong>Track A</strong> and <strong>Track B</strong> above to inspect how both architectures satisfy your 8 GB offline edge boards, chunked mobile/trickle OTA, and 4-step rollout plan.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0 lg:w-80">
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+            <div class="text-xs text-stone-500 font-medium">Edge OS Footprint</div>
+            <div id="kpi-footprint" class="text-lg font-bold text-stone-900 mt-1">~1.4 GB</div>
+            <div class="text-xs text-teal-700 mt-0.5">Fits 8 GB eMMC + A/B</div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+            <div class="text-xs text-stone-500 font-medium">Binary Cache</div>
+            <div class="text-lg font-bold text-stone-900 mt-1">Attic (Self-Host)</div>
+            <div class="text-xs text-teal-700 mt-0.5">Chunk deduplication</div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+            <div class="text-xs text-stone-500 font-medium">Messaging Core</div>
+            <div id="kpi-messaging" class="text-lg font-bold text-stone-900 mt-1">Zenoh + MQTT</div>
+            <div class="text-xs text-teal-700 mt-0.5">Offline edge buffering</div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+            <div class="text-xs text-stone-500 font-medium">RTOS Strategy</div>
+            <div id="kpi-rtos" class="text-lg font-bold text-stone-900 mt-1">Zephyr + Rust</div>
+            <div id="kpi-rtos-sub" class="text-xs text-teal-700 mt-0.5">Turnkey MCUboot + BLE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-6 border-t border-stone-200 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80">
+          <div class="text-xs font-bold uppercase tracking-wider text-stone-500">1. Zero-Python Feasibility</div>
+          <p class="text-sm text-stone-700 mt-1.5 leading-relaxed">
+            <strong>100% Achievable.</strong> You need zero Python at runtime on your edge boards, servers, dashboard, or MCUs. Nix replaces Python build/deploy scripts, Rust handles edge/cloud services, and Rust/WASM (Leptos) or static HTML handles the dashboard.
+          </p>
+        </div>
+        <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80">
+          <div class="text-xs font-bold uppercase tracking-wider text-stone-500">2. Zero-C Feasibility</div>
+          <p class="text-sm text-stone-700 mt-1.5 leading-relaxed">
+            <strong>Achievable in Your Codebase.</strong> Using <strong>Embassy</strong> (MCU) + pure Rust edge daemons + <code>postcard</code> wire serialization, you write zero C. Only the underlying Linux kernel/U-Boot on SBCs remains C under the hood (managed transparently by NixOS).
+          </p>
+        </div>
+        <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80">
+          <div class="text-xs font-bold uppercase tracking-wider text-stone-500">3. Critical Trade-Off to Watch</div>
+          <p id="verdict-tradeoff" class="text-sm text-stone-700 mt-1.5 leading-relaxed">
+            In Track A, Zephyr gives you battle-tested <strong>BLE SMP mobile OTA + MCUboot delta patches</strong> out of the box while still letting you write all new MCU app logic in Rust. Track B eliminates C completely via Embassy but requires wiring custom BLE/OTA chunking in Rust.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-6">
+      <div class="max-w-3xl">
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">
+          4-Goal Execution Roadmap & Interactive Stack Explorer
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
+          Select any of your four sequential milestones below to inspect the exact deliverables, language stack, Nix flake modules, and verification commands for the active track. Every goal builds directly on the previous milestone without rework.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button id="goal-tab-1" onclick="setGoal(1)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-teal-700 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Goal 01</span>
+            <span class="text-base">&#128230;</span>
+          </div>
+          <div class="font-bold text-stone-900 mt-1">Monorepo & Attic Cache</div>
+          <div class="text-xs text-stone-500 mt-1">Flake skeleton, devShells, self-hosted Attic & WireGuard</div>
+        </button>
+
+        <button id="goal-tab-2" onclick="setGoal(2)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-stone-200 hover:border-stone-300">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Goal 02</span>
+            <span class="text-base">&#128187;</span>
+          </div>
+          <div class="font-bold text-stone-900 mt-1">Linux, Mac & RPi Builds</div>
+          <div class="text-xs text-stone-500 mt-1">Cross-OS builds, 8 GB offline NixOS & chunked OTA</div>
+        </button>
+
+        <button id="goal-tab-3" onclick="setGoal(3)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-stone-200 hover:border-stone-300">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Goal 03</span>
+            <span class="text-base">&#128202;</span>
+          </div>
+          <div class="font-bold text-stone-900 mt-1">Server & Fleet Dashboard</div>
+          <div class="text-xs text-stone-500 mt-1">Zenoh telemetry ingestion, offline sync & live UI</div>
+        </button>
+
+        <button id="goal-tab-4" onclick="setGoal(4)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-stone-200 hover:border-stone-300">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Goal 04</span>
+            <span class="text-base">&#9889;</span>
+          </div>
+          <div class="font-bold text-stone-900 mt-1">RTOS Microcontroller</div>
+          <div class="text-xs text-stone-500 mt-1">STM32 firmware, BLE mobile OTA & edge gateway link</div>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="goal-pill" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-100 text-teal-800">GOAL 01</span>
+                <span id="goal-track-label" class="text-xs font-semibold text-stone-500">Track A: Polyglot Zephyr + Rust/C/Python</span>
+              </div>
+              <h3 id="goal-title" class="text-xl sm:text-2xl font-bold text-stone-900 mt-2">
+                Unified Flake Monorepo & Self-Hosted Attic Binary Cache
+              </h3>
+              <p id="goal-desc" class="text-sm sm:text-base text-stone-600 mt-2 leading-relaxed"></p>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">Key Deliverables & Architecture Decisions</h4>
+              <ul id="goal-deliverables" class="space-y-2.5 text-sm text-stone-700"></ul>
+            </div>
+
+            <div class="bg-stone-50 border border-stone-200 rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-stone-500">Definition of Done (Acceptance Check)</div>
+              <p id="goal-done" class="text-sm font-medium text-stone-800 mt-1"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col justify-between bg-stone-900 text-stone-100 rounded-xl p-5 border border-stone-800">
+            <div>
+              <div class="flex items-center justify-between border-b border-stone-700 pb-3 mb-3">
+                <span id="code-title" class="text-xs font-mono text-teal-300">flake.nix &amp; Monorepo Layout</span>
+                <span class="text-xs font-mono text-stone-400">Reproducible Nix</span>
+              </div>
+              <pre id="goal-code" class="text-xs font-mono text-stone-200 leading-relaxed overflow-x-auto whitespace-pre"></pre>
+            </div>
+            <div class="mt-4 pt-3 border-t border-stone-800 flex items-center justify-between text-xs text-stone-400">
+              <span>Zero-`.git` on target boards</span>
+              <span id="code-lang-badge" class="text-teal-300 font-mono">Rust + Nix + C/Py</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Track Trade-Off Analysis</span>
+          <h3 class="text-lg sm:text-xl font-bold text-stone-900 mt-1">
+            Polyglot Zephyr (Track A) vs. 100% Pure Rust (Track B)
+          </h3>
+          <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+            This radar comparison scores both architectures across six real-world constraints from your requirements: out-of-the-box BLE/Mobile OTA readiness, STM32 peripheral coverage, end-to-end memory safety, single-language simplicity, onboarding velocity, and 8 GB flash compactness.
+          </p>
+        </div>
+
+        <div class="my-4">
+          <div class="chart-container">
+            <canvas id="trackComparisonChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 text-xs text-stone-600 leading-relaxed">
+          <strong>Key Takeaway:</strong> Track A scores higher on immediate BLE/MCUboot turnkey tooling and vendor driver breadth, while Track B maximizes single-language simplicity (zero C/Python) and uniform async Rust patterns across MCU, Edge Linux, and Cloud.
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">8 GB Flash & Poor-Connectivity Simulator</span>
+          <h3 class="text-lg sm:text-xl font-bold text-stone-900 mt-1">
+            Edge Storage Budget & Chunked OTA Transfer Time
+          </h3>
+          <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+            Adjust the sliders below to see how stripped NixOS (<code>perlless.nix</code> + <code>zstd</code>) fits inside an <strong>8 GB onboard eMMC</strong> with A/B partitions and offline Zenoh buffering, and how <code>desync</code> chunked delta updates behave over weak cellular links vs. local mobile-app Wi-Fi/BLE relay.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 bg-stone-50 p-4 rounded-xl border border-stone-200">
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-stone-700">
+              <label for="slider-delta">Changed Update Delta</label>
+              <span id="val-delta" class="text-teal-700 font-mono">18 MB</span>
+            </div>
+            <input id="slider-delta" type="range" min="2" max="150" value="18" oninput="updateOtaSimulator()" class="w-full accent-teal-700 mt-1.5 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-stone-400 mt-0.5">
+              <span>2 MB (app patch)</span>
+              <span>150 MB (full kernel)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-stone-700">
+              <label for="slider-kbps">Field Link Speed</label>
+              <span id="val-kbps" class="text-teal-700 font-mono">64 kbps</span>
+            </div>
+            <input id="slider-kbps" type="range" min="16" max="2000" step="16" value="64" oninput="updateOtaSimulator()" class="w-full accent-teal-700 mt-1.5 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-stone-400 mt-0.5">
+              <span>16 kbps (2G/weak)</span>
+              <span>2 Mbps (LTE/Wi-Fi)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="my-2">
+          <div class="chart-container">
+            <canvas id="storageOtaChart"></canvas>
+          </div>
+        </div>
+
+        <div id="ota-summary-box" class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 text-xs text-stone-700 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-wider text-teal-700">End-to-End Architecture Matrix</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900 mt-1">
+          Layer-by-Layer Component Comparison
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
+          Review every layer of your system side by side—from developer laptops and your self-hosted Attic cache down to 8 GB offline SBCs, mobile-app signed OTA couriers, and STM32 microcontrollers.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-500">
+              <th class="py-3 pr-4">System Layer</th>
+              <th class="py-3 px-4 text-teal-800 bg-teal-50/50">Track A: Polyglot (Zephyr + Rust/C/Py)</th>
+              <th class="py-3 pl-4 text-amber-900 bg-amber-50/50">Track B: 100% Pure Rust (Zero C / Zero Py)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200 text-stone-700">
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-stone-900">1. Monorepo &amp; Build</td>
+              <td class="py-3.5 px-4 bg-teal-50/20"><code>flake-parts</code> + <code>nixos-unified</code> + <code>crane</code> (Rust) + <code>uv2nix</code> (Python) + <code>zephyr-nix</code></td>
+              <td class="py-3.5 pl-4 bg-amber-50/20"><code>flake-parts</code> + <code>nixos-unified</code> + <code>crane</code> + <code>fenix</code> (single Cargo workspace across all tiers)</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-stone-900">2. Binary Cache &amp; VPN</td>
+              <td class="py-3.5 px-4 bg-teal-50/20">Self-hosted <strong>Attic</strong> (chunk deduplication) + <strong>Headscale / WireGuard</strong> mesh</td>
+              <td class="py-3.5 pl-4 bg-amber-50/20">Identical: Self-hosted <strong>Attic</strong> + <strong>Headscale / WireGuard</strong> mesh</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-stone-900">3. Edge Linux (RPi / Radxa / STM32MP)</td>
+              <td class="py-3.5 px-4 bg-teal-50/20">Stripped NixOS (<code>perlless.nix</code>, ~1.4 GB on 8 GB eMMC), zero <code>.git</code>, Rust/Python services</td>
+              <td class="py-3.5 pl-4 bg-amber-50/20">Stripped NixOS (<code>perlless.nix</code>, ~1.3 GB on 8 GB eMMC), zero <code>.git</code>, <strong>100% Rust</strong> services (<code>linux-embedded-hal</code>)</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-stone-900">4. Offline &amp; Mobile OTA</td>
+              <td class="py-3.5 px-4 bg-teal-50/20"><code>systemd-sysupdate</code> + <code>desync</code> chunks (HTTP trickle OR local mobile app Wi-Fi/BLE relay)</td>
+              <td class="py-3.5 pl-4 bg-amber-50/20">Identical <code>systemd-sysupdate</code> + <code>desync</code> chunks + pure-Rust local mobile-app relay daemon (<code>btleplug</code> / <code>axum</code>)</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-stone-900">5. Telemetry &amp; Wire Format</td>
+              <td class="py-3.5 px-4 bg-teal-50/20"><strong>Eclipse Zenoh</strong> (<code>zenoh</code> + <code>zenoh-pico</code>) + MQTT bridge + Protobuf/CBOR</td>
+              <td class="py-3.5 pl-4 bg-amber-50/20"><strong>Eclipse Zenoh</strong> (pure-Rust <code>zenoh</code> on SBC/Cloud) + pure-Rust <code>postcard</code> over COBS/BLE from MCU</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-stone-900">6. Server &amp; Dashboard</td>
+              <td class="py-3.5 px-4 bg-teal-50/20">Rust/Python Zenoh router + TimescaleDB/SQLite + Web Dashboard</td>
+              <td class="py-3.5 pl-4 bg-amber-50/20"><strong>100% Rust</strong> (<code>zenoh</code> + <code>axum</code> + <code>sqlx</code> + <strong>Leptos WASM</strong> or static UI)</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-stone-900">7. RTOS MCU (STM32)</td>
+              <td class="py-3.5 px-4 bg-teal-50/20"><strong>Zephyr RTOS</strong> + <code>zephyr-lang-rust</code> app logic + native <strong>MCUboot &amp; BLE SMP</strong></td>
+              <td class="py-3.5 pl-4 bg-amber-50/20"><strong>Embassy</strong> (100% async Rust, <code>embassy-stm32</code> + <code>trouble</code> BLE + pure-Rust bootloader/A-B slot)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer border-t border-stone-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>Unified Nix-to-RTOS Fleet Blueprint &bull; Tailored for Offline 8 GB Edge, Attic Cache, Zenoh &amp; STM32</div>
+      <div>Tip: You can start with Track B's pure-Rust workspace on Goals 1–3 and choose Zephyr vs. Embassy at Goal 4.</div>
+    </div>
+  </footer>
+
+  <script>
+    let currentTrack = 'A';
+    let currentGoal = 1;
+    let radarChart = null;
+    let otaChart = null;
+
+    const trackData = {
+      A: {
+        badge: 'Active Track A • Recommended Production Baseline (Polyglot + Rust App Core)',
+        footprint: '~1.4 GB',
+        messaging: 'Zenoh + MQTT',
+        rtos: 'Zephyr + Rust',
+        rtosSub: 'Turnkey MCUboot + BLE',
+        tradeoff: 'In Track A, Zephyr gives you battle-tested BLE SMP mobile OTA + MCUboot delta patches out of the box while still letting you write all new MCU app logic in Rust. Track B eliminates C completely via Embassy but requires wiring custom BLE/OTA chunking in Rust.',
+        goals: {
+          1: {
+            title: 'Goal 1: Unified Monorepo & Self-Hosted Attic Binary Cache',
+            desc: 'Establish a clean flake-parts + nixos-unified repository that builds Rust, Python, and C/Zephyr toolchains identically across Linux and macOS, backed by a self-hosted Attic binary cache with chunk-level deduplication.',
+            deliverables: [
+              'Scaffold flake.nix with flake-parts, nixos-unified, fenix/crane (Rust), and uv2nix (Python) so every developer enters one unified nix develop shell.',
+              'Deploy self-hosted Attic on your VPS with PostgreSQL/SQLite + local/S3 storage and automatic retention garbage collection.',
+              'Configure Headscale (self-hosted WireGuard mesh) so laptops, remote builders, and edge boards securely push/pull signed store paths.',
+              'Share core data schemas (Protobuf/CBOR) inside packages/shared-schema/ compiled cleanly for Rust, Python, and C.'
+            ],
+            done: 'Running `nix develop` on Linux and macOS drops you into identical toolchains, and `attic push` caches build artifacts accessible to the whole team.',
+            codeTitle: 'Track A: Monorepo Directory & Flake Skeleton',
+            langBadge: 'Nix + Rust + Py + C',
+            code: `fleet-monorepo/
+├── flake.nix              # flake-parts + nixos-unified root
+├── nix/
+│   ├── devshells.nix      # Rust + uv Python + Zephyr west
+│   ├── attic-cache.nix    # Binary cache + Headscale config
+│   └── edge-base.nix      # perlless.nix + zstd + sysupdate
+├── hosts/
+│   ├── cloud-hub/         # Attic + Zenoh router + Dashboard
+│   ├── rpi-edge-01/       # 8GB offline NixOS (no .git)
+│   └── stm32mp1-edge/     # 8GB offline NixOS (no .git)
+├── crates/
+│   ├── core-domain/       # no_std Rust business logic
+│   └── edge-agent/        # Zenoh + mobile OTA relay
+└── firmware/
+    └── zephyr-node/       # Zephyr C drivers + Rust app`
+          },
+          2: {
+            title: 'Goal 2: Cross-OS Builds (Linux, Mac, RPi) & Offline Chunked OTA',
+            desc: 'Compile and run your core agent natively on Linux workstations, macOS (nix-darwin), and Raspberry Pi / Radxa boards—and produce a stripped ~1.4 GB offline-bootable NixOS image with zero .git directory and chunked A/B updates.',
+            deliverables: [
+              'Configure remote aarch64-linux builder (or native RPi/cloud ARM builder) so macOS Apple Silicon and x86 laptops build RPi/Radxa images rapidly.',
+              'Build factory flashable images (`nix build .#images.rpi4`) stripped via perlless.nix and zstd compression to fit comfortably on 8 GB onboard eMMC.',
+              'Enable systemd-sysupdate + desync content-addressed chunking so field devices download only 5–30 MB binary deltas over days/weeks.',
+              'Add a local HTTP/BLE courier endpoint so a customer mobile app can transfer pre-downloaded signed chunks offline in the field.'
+            ],
+            done: 'You clone the repo on Linux, Mac, and RPi, build and run the edge agent natively, and flash an 8 GB RPi that boots offline and applies a chunked A/B update.',
+            codeTitle: 'Track A: Cross-Platform Build & Factory Image',
+            langBadge: 'aarch64-linux + darwin',
+            code: `# 1. Run natively on Linux, macOS, or Raspberry Pi
+nix run .#edge-agent -- --mode standalone
+
+# 2. Build stripped ~1.4GB factory image for 8GB eMMC
+nix build .#packages.aarch64-linux.rpi4-factory-img
+
+# 3. Generate signed desync chunks for trickle/mobile OTA
+nix run .#publish-ota-chunks -- \\
+  --image ./result/nixos-edge.raw \\
+  --upload-attic s3://fleet-ota-chunks/
+
+# Device boots offline (read-only /nix/store, zero .git)
+# and resumes HTTP Range chunks automatically on reconnect.`
+          },
+          3: {
+            title: 'Goal 3: Cloud Server, Offline Edge Buffering & Fleet Dashboard',
+            desc: 'Stand up your cloud server running Eclipse Zenoh (with native MQTT bridge), persistent time-series storage, and a real-time fleet dashboard that gracefully syncs backlogged telemetry after long edge internet outages.',
+            deliverables: [
+              'Run Zenoh Router on your edge SBCs with local SQLite/RocksDB storage plugin so telemetry buffers locally during multi-day offline periods.',
+              'Deploy the Cloud Zenoh Router + MQTT Bridge plugin (supporting both native Zenoh clients and any legacy MQTT tools).',
+              'Ingest signed telemetry frames into TimescaleDB / SQLite and serve a responsive fleet health, offline-sync status, and OTA rollout dashboard.',
+              'Manage all server secrets (Zenoh TLS certs, Attic signing keys, DB credentials) declaratively via sops-nix.'
+            ],
+            done: 'Disconnect your RPi from the internet for an hour while generating sensor data; upon reconnecting, all buffered records automatically appear on the server dashboard.',
+            codeTitle: 'Track A: Zenoh Offline-First Telemetry Pipeline',
+            langBadge: 'Zenoh + MQTT Bridge',
+            code: `// Shared key expression across Cloud, SBC & MCU:
+// fleet/<site_id>/<device_id>/telemetry/sensors
+
+// 1. Edge SBC buffers locally when WAN is offline:
+//    zenohd + zenoh-plugin-storage-manager (SQLite)
+// 2. Cloud Server runs Zenoh Router + MQTT Bridge:
+services.zenoh-router = {
+  enable = true;
+  plugins.mqtt.port = 1883; // Optional MQTT compatibility
+  storage.backend = "timescaledb";
+};
+
+// 3. Dashboard queries both live streams & historical
+//    backfill seamlessly via Zenoh queryables.`
+          },
+          4: {
+            title: 'Goal 4: Zephyr RTOS Microcontroller (Rust App + C Drivers)',
+            desc: 'Extend the monorepo to STM32 microcontrollers using Zephyr RTOS pinned via zephyr-nix—writing your application logic in Rust while leveraging Zephyr’s turnkey MCUboot A/B OTA, BLE mobile SMP, and zenoh-pico.',
+            deliverables: [
+              'Pin the exact Zephyr SDK and STM32 Devicetree configuration inside Nix using zephyr-nix (no global Python west install polluting your OS).',
+              'Write business logic in your shared no_std Rust crate (zephyr-lang-rust) while reusing Zephyr’s proven STM32 HAL, CAN/SPI/I2C, and BLE drivers.',
+              'Enable MCUboot signed A/B firmware slots + BLE SMP server so the customer mobile app can flash MCU updates directly over Bluetooth.',
+              'Connect the MCU to your Edge Linux SBC (via UART/BLE) or directly to the fleet via zenoh-pico (< 60 KB flash).'
+            ],
+            done: 'Nix builds the STM32 Zephyr+Rust firmware reproducibly, streams sensor frames via zenoh-pico to your dashboard, and completes a signed BLE OTA update.',
+            codeTitle: 'Track A: Zephyr + Rust App + MCUboot BLE OTA',
+            langBadge: 'Zephyr + Rust + zenoh-pico',
+            code: `# prj.conf (Zephyr Kconfig)
+CONFIG_RUST=y
+CONFIG_BOOTLOADER_MCUBOOT=y
+CONFIG_MCUMGR=y
+CONFIG_MCUMGR_TRANSPORT_BT=y   # Mobile-app BLE OTA!
+CONFIG_ZENOH_PICO=y            # < 60KB flash telemetry
+
+# Build & flash STM32 reproducibly via Nix:
+nix build .#firmware-stm32-node
+nix run .#flash-stm32 -- --probe stlink`
+          }
+        }
+      },
+      B: {
+        badge: 'Active Track B • 100% Pure Rust (Zero C & Zero Python in Your Codebase)',
+        footprint: '~1.3 GB',
+        messaging: 'Pure Rust Zenoh',
+        rtos: 'Embassy (100% Rust)',
+        rtosSub: 'Zero C / Zero CMake',
+        tradeoff: 'In Track B, 100% of your applications, server, dashboard, and STM32 firmware are pure Rust with zero C and zero Python. Note: on Edge Linux SBCs, the underlying Linux kernel/U-Boot remains C under the hood, and on STM32 you assemble custom chunked BLE/UART OTA using Embassy + trouble.',
+        goals: {
+          1: {
+            title: 'Goal 1: Pure-Rust Cargo + Nix Monorepo & Attic Cache',
+            desc: 'Create a single Cargo workspace managed by flake-parts, nixos-unified, fenix, and crane—with zero Python tooling, zero CMake, and self-hosted Attic binary caching across all machines.',
+            deliverables: [
+              'Configure a unified Cargo virtual workspace covering cloud, dashboard (WASM), edge Linux, and no_std MCU crates in one Cargo.lock.',
+              'Use fenix + crane in Nix to cache dependency compilation inside your self-hosted Attic server so incremental builds finish in seconds.',
+              'Replace Protobuf/Python codegen with pure-Rust serde + postcard (compact binary wire format for both 64-bit Linux and 32-bit STM32).',
+              'Deploy Headscale/WireGuard overlay networking so all dev laptops, builders, and edge devices share private encrypted connectivity.'
+            ],
+            done: 'A single `cargo test --workspace` and `nix build` verifies shared protocol types across x86_64, aarch64, and thumbv7em targets with zero Python or C.',
+            codeTitle: 'Track B: 100% Pure-Rust Monorepo Layout',
+            langBadge: '100% Rust + Nix',
+            code: `fleet-rust-monorepo/
+├── flake.nix              # fenix + crane + nixos-unified
+├── Cargo.toml             # Single workspace (std + no_std)
+├── crates/
+│   ├── wire-protocol/     # #![no_std] postcard + COBS types
+│   ├── core-logic/        # #![no_std] state machines
+│   ├── edge-daemon/       # Linux HAL + Zenoh + OTA courier
+│   ├── cloud-server/      # Zenoh router + Axum + SQLx
+│   ├── web-dashboard/     # Leptos (Rust -> WASM) UI
+│   └── mcu-firmware/      # Embassy async STM32 firmware
+└── hosts/
+    ├── cloud-hub/         # Pure-Rust services + Attic
+    └── rpi-edge-01/       # 8GB perlless NixOS (zero .git)`
+          },
+          2: {
+            title: 'Goal 2: Cross-OS Pure-Rust Builds & Offline Chunked OTA',
+            desc: 'Compile the exact same Rust edge daemon natively on Linux, macOS, and Raspberry Pi / Radxa, and package a ~1.3 GB stripped NixOS image with zero Python, zero .git, and chunked A/B updates.',
+            deliverables: [
+              'Cross-compile static/MUSL or glibc Rust binaries for Linux, macOS (Apple Silicon/Intel), and aarch64 Raspberry Pi / Radxa via crane.',
+              'Strip Python and Perl from the target RPi/Radxa OS image via perlless.nix + zstd filesystem compression (~1.3 GB on 8 GB eMMC).',
+              'Use systemd-sysupdate + desync content-addressed chunks for resumable multi-week trickle downloads over weak links.',
+              'Embed a pure-Rust local HTTP + BLE peripheral server (axum + bluer/btleplug) so a customer mobile app can sideload signed chunks offline.'
+            ],
+            done: 'Clone on Linux, Mac, and RPi; run `cargo run -p edge-daemon` natively on all three; flash an 8 GB RPi that boots offline and applies signed chunk updates.',
+            codeTitle: 'Track B: Cross-OS Rust Build & Edge Image',
+            langBadge: 'Pure Rust + NixOS',
+            code: `# 1. Build & run pure-Rust edge daemon on Linux, Mac, or RPi
+cargo run -p edge-daemon -- --offline-buffer ./data
+
+# 2. Build Python-free, Git-free ~1.3GB RPi image
+nix build .#packages.aarch64-linux.rpi4-minimal-img
+
+# 3. Edge daemon exposes local mobile-app relay endpoint:
+#    - Wi-Fi AP / Local HTTP POST /ota/chunks (Ed25519 verified)
+#    - BLE GATT chunk receiver via pure-Rust BlueZ D-Bus`
+          },
+          3: {
+            title: 'Goal 3: 100% Rust Cloud Server, Zenoh & Leptos Dashboard',
+            desc: 'Build your entire backend and frontend in Rust: native Rust Eclipse Zenoh router, Axum + SQLx ingestion service, and a reactive Leptos (Rust-to-WASM) fleet dashboard.',
+            deliverables: [
+              'Run native Rust Eclipse Zenoh on both Edge SBCs (with local SQLite/RocksDB persistence for multi-day outages) and Cloud Hub.',
+              'Ingest decoded postcard/CBOR telemetry frames in an async Tokio + Axum + SQLx service backed by TimescaleDB or PostgreSQL.',
+              'Build the operator & customer fleet dashboard in Leptos (100% Rust compiled to WebAssembly) sharing exact data structs with the backend.',
+              'Expose an optional Zenoh MQTT bridge plugin on the server if external third-party dashboards ever need MQTT access.'
+            ],
+            done: 'End-to-end telemetry flows from RPi to Cloud to browser dashboard with shared Rust structs at every hop—zero Python, JS buildchains, or C glue.',
+            codeTitle: 'Track B: Full-Stack Rust (Zenoh + Axum + Leptos)',
+            langBadge: '100% Rust End-to-End',
+            code: `// Shared struct in crates/wire-protocol (used on MCU, SBC, Server & UI!)
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct TelemetryFrame {
+    pub device_id: u32,
+    pub uptime_sec: u64,
+    pub battery_mv: u16,
+    pub temp_c_x100: i16,
+}
+
+// Cloud Axum + Zenoh subscriber decodes postcard bytes directly
+// into TelemetryFrame -> writes to DB -> pushes SSE to Leptos WASM UI.`
+          },
+          4: {
+            title: 'Goal 4: Embassy Async Rust RTOS on STM32 (Zero C)',
+            desc: 'Build your microcontroller firmware in 100% async Rust using Embassy (embassy-stm32 + trouble BLE)—eliminating C compilers, CMake, Devicetree, and Python west completely.',
+            deliverables: [
+              'Write cooperative async tasks in Embassy (embassy-executor) on STM32 with compile-time pin/peripheral safety via embassy-stm32.',
+              'Use embassy-boot-stm32 (pure-Rust A/B bootloader) + Ed25519 signature verification (ed25519-dalek no_std) for crash-safe firmware updates.',
+              'Stream postcard-encoded frames over UART/COBS, UDP, or pure-Rust BLE (trouble-host) to your Edge Linux SBC, which bridges them into Zenoh.',
+              'Reuse 100% of crates/core-logic and crates/wire-protocol directly inside the STM32 binary with zero FFI bindings.'
+            ],
+            done: 'A pure `cargo build --target thumbv7em-none-eabihf` compiles your STM32 firmware in seconds with zero C files, streaming data over BLE/UART to your dashboard.',
+            codeTitle: 'Track B: Embassy Pure-Rust STM32 Firmware',
+            langBadge: '100% Async Rust (no_std)',
+            code: `#[embassy_executor::main]
+async fn main(spawner: Spawner) {
+    let p = embassy_stm32::init(Default::default());
+    // Pure-Rust BLE stack (trouble) + UART link to Edge SBC
+    spawner.spawn(ble_ota_chunk_receiver(p.BT)).unwrap();
+    spawner.spawn(sensor_telemetry_task(p.I2C1, p.USART2)).unwrap();
+}
+// Built via standard Cargo + Nix crane (no C SDK, no Python west!)`
+          }
+        }
+      }
+    };
+
+    function setTrack(track) {
+      currentTrack = track;
+      const btnA = document.getElementById('btn-track-a');
+      const btnB = document.getElementById('btn-track-b');
+      const badge = document.getElementById('track-badge');
+
+      if (track === 'A') {
+        btnA.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-teal-700 text-white shadow-sm';
+        btnB.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-700 hover:text-stone-900';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200';
+      } else {
+        btnB.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-700 text-white shadow-sm';
+        btnA.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-700 hover:text-stone-900';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200';
+      }
+
+      const data = trackData[track];
+      badge.textContent = data.badge;
+      document.getElementById('kpi-footprint').textContent = data.footprint;
+      document.getElementById('kpi-messaging').textContent = data.messaging;
+      document.getElementById('kpi-rtos').textContent = data.rtos;
+      document.getElementById('kpi-rtos-sub').textContent = data.rtosSub;
+      document.getElementById('verdict-tradeoff').textContent = data.tradeoff;
+
+      renderGoal();
+    }
+
+    function setGoal(goalNum) {
+      currentGoal = goalNum;
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`goal-tab-${i}`);
+        const label = tab.querySelector('span');
+        if (i === goalNum) {
+          tab.className = currentTrack === 'A'
+            ? 'text-left p-4 rounded-xl border-2 transition-all bg-white border-teal-700 shadow-sm'
+            : 'text-left p-4 rounded-xl border-2 transition-all bg-white border-amber-700 shadow-sm';
+          label.className = currentTrack === 'A'
+            ? 'text-xs font-bold uppercase tracking-wider text-teal-700'
+            : 'text-xs font-bold uppercase tracking-wider text-amber-700';
+        } else {
+          tab.className = 'text-left p-4 rounded-xl border-2 transition-all bg-white border-stone-200 hover:border-stone-300';
+          label.className = 'text-xs font-bold uppercase tracking-wider text-stone-500';
+        }
+      }
+      renderGoal();
+    }
+
+    function renderGoal() {
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`goal-tab-${i}`);
+        const label = tab.querySelector('span');
+        if (i === currentGoal) {
+          tab.className = currentTrack === 'A'
+            ? 'text-left p-4 rounded-xl border-2 transition-all bg-white border-teal-700 shadow-sm'
+            : 'text-left p-4 rounded-xl border-2 transition-all bg-white border-amber-700 shadow-sm';
+          label.className = currentTrack === 'A'
+            ? 'text-xs font-bold uppercase tracking-wider text-teal-700'
+            : 'text-xs font-bold uppercase tracking-wider text-amber-700';
+        }
+      }
+
+      const g = trackData[currentTrack].goals[currentGoal];
+      const pill = document.getElementById('goal-pill');
+      pill.textContent = `GOAL 0${currentGoal}`;
+      pill.className = currentTrack === 'A'
+        ? 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-100 text-teal-800'
+        : 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900';
+
+      document.getElementById('goal-track-label').textContent = currentTrack === 'A'
+        ? 'Track A: Polyglot Zephyr + Rust/C/Python'
+        : 'Track B: 100% Pure Rust (Zero C & Zero Python)';
+      document.getElementById('goal-title').textContent = g.title;
+      document.getElementById('goal-desc').textContent = g.desc;
+      document.getElementById('goal-done').textContent = g.done;
+      document.getElementById('code-title').textContent = g.codeTitle;
+      document.getElementById('code-lang-badge').textContent = g.langBadge;
+      document.getElementById('goal-code').textContent = g.code;
+
+      const list = document.getElementById('goal-deliverables');
+      list.innerHTML = '';
+      g.deliverables.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5';
+        const bullet = document.createElement('span');
+        bullet.className = currentTrack === 'A' ? 'text-teal-700 font-bold mt-0.5' : 'text-amber-700 font-bold mt-0.5';
+        bullet.textContent = '✓';
+        const text = document.createElement('span');
+        text.textContent = item;
+        li.appendChild(bullet);
+        li.appendChild(text);
+        list.appendChild(li);
+      });
+    }
+
+    function wrapLabel(str, maxLen = 16) {
+      if (str.length <= maxLen) return str;
+      const words = str.split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(w => {
+        if ((current + ' ' + w).trim().length <= maxLen) {
+          current = (current + ' ' + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function initRadarChart() {
+      const ctx = document.getElementById('trackComparisonChart').getContext('2d');
+      const rawLabels = [
+        'Turnkey BLE & Mobile OTA',
+        'STM32 Driver Breadth',
+        'Single-Language Simplicity',
+        'End-to-End Memory Safety',
+        '8 GB Flash Compactness',
+        'Nix Build Speed & Caching'
+      ];
+      radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: rawLabels.map(l => wrapLabel(l, 16)),
+          datasets: [
+            {
+              label: 'Track A: Zephyr + Rust/C/Py',
+              data: [9.5, 9.5, 6.5, 8.0, 8.5, 8.0],
+              backgroundColor: 'rgba(15, 118, 110, 0.16)',
+              borderColor: 'rgb(15, 118, 110)',
+              pointBackgroundColor: 'rgb(15, 118, 110)',
+              borderWidth: 2
+            },
+            {
+              label: 'Track B: 100% Pure Rust',
+              data: [7.0, 8.0, 10.0, 9.8, 9.2, 9.5],
+              backgroundColor: 'rgba(180, 83, 9, 0.16)',
+              borderColor: 'rgb(180, 83, 9)',
+              pointBackgroundColor: 'rgb(180, 83, 9)',
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { stepSize: 2, display: false },
+              pointLabels: {
+                font: { size: 11, weight: '600' },
+                color: '#c7ccd4'
+              },
+              grid: { color: 'rgba(255, 255, 255, 0.12)' },
+              angleLines: { color: 'rgba(255, 255, 255, 0.12)' }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { size: 12 }, color: '#c7ccd4' }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const lbl = items[0].label;
+                  return Array.isArray(lbl) ? lbl.join(' ') : lbl;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function initOtaChart() {
+      const ctx = document.getElementById('storageOtaChart').getContext('2d');
+      const labels = [
+        wrapLabel('Full Image Over Cellular', 16),
+        wrapLabel('Desync Chunk Over Cellular', 16),
+        wrapLabel('Mobile App Wi-Fi / BLE Relay', 16)
+      ];
+      otaChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Transfer Time (Minutes)',
+              data: [312, 3.8, 0.25],
+              backgroundColor: [
+                'rgba(168, 162, 158, 0.75)',
+                'rgba(15, 118, 110, 0.85)',
+                'rgba(180, 83, 9, 0.85)'
+              ],
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              type: 'logarithmic',
+              title: {
+                display: true,
+                text: 'Minutes (Log Scale)',
+                font: { size: 11 },
+                color: '#c7ccd4'
+              },
+              grid: { color: 'rgba(255, 255, 255, 0.10)' },
+              ticks: { color: '#8f96a2' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 }, color: '#c7ccd4' }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const lbl = items[0].label;
+                  return Array.isArray(lbl) ? lbl.join(' ') : lbl;
+                },
+                label: (ctx) => `Estimated transfer: ${ctx.parsed.y} min`
+              }
+            }
+          }
+        }
+      });
+      updateOtaSimulator();
+    }
+
+    function updateOtaSimulator() {
+      const deltaMb = parseInt(document.getElementById('slider-delta').value, 10);
+      const kbps = parseInt(document.getElementById('slider-kbps').value, 10);
+
+      document.getElementById('val-delta').textContent = `${deltaMb} MB`;
+      document.getElementById('val-kbps').textContent = kbps >= 1000 ? `${(kbps / 1000).toFixed(1)} Mbps` : `${kbps} kbps`;
+
+      const fullImageMb = 1400;
+      const fullMinutes = +((fullImageMb * 8192) / kbps / 60).toFixed(1);
+      const chunkMinutes = +((deltaMb * 8192) / kbps / 60).toFixed(2);
+      const mobileRelayMinutes = +((deltaMb * 8) / 12 / 60).toFixed(2);
+
+      if (otaChart) {
+        otaChart.data.datasets[0].data = [
+          Math.max(0.1, fullMinutes),
+          Math.max(0.05, chunkMinutes),
+          Math.max(0.02, mobileRelayMinutes)
+        ];
+        otaChart.update();
+      }
+
+      const summary = document.getElementById('ota-summary-box');
+      summary.innerHTML = `<strong>8 GB eMMC Allocation:</strong> Slot A (~1.4 GB) + Slot B (~1.4 GB) + Persistent Zenoh/Data (~5.2 GB free). At <strong>${kbps} kbps</strong>, a full 1.4 GB image takes <strong>${fullMinutes} min</strong>, whereas a <strong>${deltaMb} MB desync chunk delta</strong> takes <strong>${chunkMinutes} min</strong> in background trickle—or <strong>${mobileRelayMinutes} min</strong> via local mobile-app relay.`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGoal();
+      initRadarChart();
+      initOtaChart();
+    });
+  </script>
+</body>
+</html>

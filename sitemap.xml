@@ -11,6 +11,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://centameta.com/blogs/2026/12/09_unified_rust_devices.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://centameta.com/blogs/2026/07/06_essential-nix-commands-for-rust-projects.html</loc>
     <lastmod>2026-07-06</lastmod>
     <changefreq>monthly</changefreq>
