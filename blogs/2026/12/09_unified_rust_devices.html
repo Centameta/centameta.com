@@ -136,6 +136,20 @@
       color: #090909 !important;
     }
 
+    #btn-track-a, #btn-track-b {
+      color: #fff;
+      border: 1px solid;
+    }
+    #btn-track-a { background: #134e4a; border-color: #0d9488; }
+    #btn-track-b { background: #451a03; border-color: #d97706; }
+    #btn-track-a[aria-pressed="true"] { background: #0f766e; border-color: #fff; }
+    #btn-track-b[aria-pressed="true"] { background: #b45309; border-color: #fff; }
+    #btn-track-a:hover, #btn-track-b:hover { border-color: #fff; }
+    #btn-track-a:focus-visible, #btn-track-b:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
     main [class*="hover:border-stone-300"]:hover { border-color: rgba(229, 209, 166, 0.45) !important; }
     main code { color: var(--champagne); }
 
@@ -219,11 +233,11 @@
     <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">
       Unified Edge-to-Cloud Fleet Architecture
     </h1>
-    <div class="flex flex-wrap items-center gap-2 bg-stone-200/80 p-1.5 rounded-xl border border-stone-300/70">
-        <button id="btn-track-a" onclick="setTrack('A')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-teal-700 text-white shadow-sm">
+    <div class="flex flex-wrap items-center gap-2 bg-stone-900 p-1.5 rounded-xl border border-stone-300/70">
+        <button id="btn-track-a" onclick="setTrack('A')" aria-pressed="true" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
           Track A: Polyglot (Zephyr + Rust/C/Py)
         </button>
-        <button id="btn-track-b" onclick="setTrack('B')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-700 hover:text-stone-900">
+        <button id="btn-track-b" onclick="setTrack('B')" aria-pressed="false" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
           Track B: 100% Pure Rust (Zero C / Zero Py)
         </button>
     </div>
@@ -750,13 +764,12 @@ async fn main(spawner: Spawner) {
       const btnB = document.getElementById('btn-track-b');
       const badge = document.getElementById('track-badge');
 
+      btnA.setAttribute('aria-pressed', track === 'A');
+      btnB.setAttribute('aria-pressed', track === 'B');
+
       if (track === 'A') {
-        btnA.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-teal-700 text-white shadow-sm';
-        btnB.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-700 hover:text-stone-900';
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200';
       } else {
-        btnB.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-700 text-white shadow-sm';
-        btnA.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-700 hover:text-stone-900';
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200';
       }
 
