@@ -14,5 +14,5 @@ The homepage diagrams illustrate the device-to-cloud workflow. They are not live
 
 ## Architecture and writing
 
-- [Architectural Blueprint](../blogs/2026/12/09_unified_rust_devices.html): Edge buffering, Zenoh telemetry, cloud ingestion, and fleet architecture.
-- [Engineering blog](../blogs/index.html): Articles on connected devices, Rust, and development tooling.
+- [Architectural Blueprint](./blogs/2026/12/09_unified_rust_devices.html): Edge buffering, Zenoh telemetry, cloud ingestion, and fleet architecture.
+- [Engineering blog](./blogs/index.html): Articles on connected devices, Rust, and development tooling.

@@ -17,16 +17,15 @@ This is a static site. You can serve it from the repository root with any static
 - Set **Output Directory** to `/`.
 
 ## Manual
-Serve the current folder with any static file server from the repo root.
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1`
+and open <http://127.0.0.1:8000/>.
 
-The Device Creator homepage preview is at [`/mainpagev2/`](./mainpagev2/index.html).
-Its [Agent view](./mainpagev2/agent/index.html) includes a static workflow guide
-and links to the [full Markdown guide](./mainpagev2/agent.txt).
-Its [Dev view](./mainpagev2/dev/index.html) provides shell quickstarts.
-Its [agent discovery index](./mainpagev2/llms.txt) links to the product overview,
-guides, and engineering articles. At launch, publish it at `/llms.txt` and
-update the relative links to match the final URLs.
-The preview does not replace the current homepage at `/`.
+The Device Creator [homepage](./index.html) is served at `/`.
+The [Agent view](./agent/index.html) includes a static workflow guide and links
+to the [full Markdown guide](./agent.txt). The [Dev view](./dev/index.html)
+provides shell quickstarts, and [`/llms.txt`](./llms.txt) lists agent resources.
+Keep `.nojekyll` so GitHub Pages serves the files as-is, including the Markdown
+front matter in `agent.txt`.
 Device Creator and the Architectural Blueprint share their brand tokens in
 [`brand-theme.css`](./brand-theme.css).
 
