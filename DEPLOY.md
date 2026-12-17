@@ -23,6 +23,9 @@ The Device Creator homepage preview is at [`/mainpagev2/`](./mainpagev2/index.ht
 Its [Agent view](./mainpagev2/agent/index.html) includes a static workflow guide
 and links to the [full Markdown guide](./mainpagev2/agent.txt).
 Its [Dev view](./mainpagev2/dev/index.html) provides shell quickstarts.
+Its [agent discovery index](./mainpagev2/llms.txt) links to the product overview,
+guides, and engineering articles. At launch, publish it at `/llms.txt` and
+update the relative links to match the final URLs.
 The preview does not replace the current homepage at `/`.
 Device Creator and the Architectural Blueprint share their brand tokens in
 [`brand-theme.css`](./brand-theme.css).

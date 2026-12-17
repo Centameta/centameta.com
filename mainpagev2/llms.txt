@@ -1,0 +1,18 @@
+# Centameta Device Creator
+
+> Device Creator brings connected-device development into one workflow: design circuits, simulate and verify firmware, connect devices, and monitor fleets. It is designed for the browser, desktop, and coding agents.
+
+The homepage diagrams illustrate the device-to-cloud workflow. They are not live telemetry or evidence of hardware or cloud validation. Consult the agent and developer guides for repository checks and what each check verifies.
+
+## Start here
+
+- [Device Creator homepage](./index.html): Product overview and the illustrated circuit-to-dashboard workflow.
+- [Agent guide](./agent/index.html): Workspace map, verification checks, and handoff guidance.
+- [Agent guide in Markdown](./agent.txt): Plain-text instructions, commands, and expected evidence.
+- [Developer quickstart](./dev/index.html): Set up the workspace and run circuit, firmware, and telemetry checks.
+- [Source repository](https://github.com/Centameta/nixy-edge): Rust firmware, simulation tools, gateway, and dashboard code.
+
+## Architecture and writing
+
+- [Architectural Blueprint](../blogs/2026/12/09_unified_rust_devices.html): Edge buffering, Zenoh telemetry, cloud ingestion, and fleet architecture.
+- [Engineering blog](../blogs/index.html): Articles on connected devices, Rust, and development tooling.
