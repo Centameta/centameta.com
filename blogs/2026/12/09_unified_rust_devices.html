@@ -44,28 +44,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="../../../brand-theme.css" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root {
-      --bg: #050506;
-      --ink: #f4f4f5;
-      --silver: #c7ccd4;
-      --gold: #bda06a;
-      --champagne: #e5d1a6;
-      --accent-red: #bf4342;
-      --muted: #8f96a2;
-      --line: rgba(255, 255, 255, 0.12);
-      --glass: rgba(255, 255, 255, 0.06);
-    }
-
     body {
-      background:
-        radial-gradient(circle at 84% 12%, rgba(188, 160, 106, 0.16), transparent 34%),
-        radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.18), transparent 32%),
-        linear-gradient(180deg, #060709 0%, #030304 100%);
+      background: var(--brand-backdrop);
       color: var(--ink) !important;
-      font-family: "Sora", sans-serif;
+      font-family: var(--brand-body);
     }
 
     header.topbar {
@@ -75,7 +61,7 @@
 
     .topbar-inner { max-width: 1160px; }
     .brand { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
-    .brand-text { font-family: "Syncopate", sans-serif; letter-spacing: 0.12em; font-size: 0.92rem; text-transform: uppercase; }
+    .brand-text { font-family: var(--brand-wordmark); letter-spacing: 0.12em; font-size: 0.92rem; text-transform: uppercase; }
     .nav { display: flex; align-items: center; gap: 22px; }
     .nav a { color: var(--silver); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
     .nav a:hover { color: var(--champagne); }
@@ -94,7 +80,7 @@
 
     main .bg-white,
     main [class*="bg-stone-50"] {
-      background: linear-gradient(170deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)) !important;
+      background: var(--brand-panel) !important;
       border-color: var(--line) !important;
     }
 

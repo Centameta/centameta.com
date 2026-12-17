@@ -1,0 +1,18 @@
+:root {
+  --bg: #050506;
+  --ink: #f4f4f5;
+  --silver: #c7ccd4;
+  --gold: #bda06a;
+  --champagne: #e5d1a6;
+  --accent-red: #bf4342;
+  --muted: #8f96a2;
+  --line: rgba(255, 255, 255, 0.12);
+  --glass: rgba(255, 255, 255, 0.06);
+  --brand-backdrop:
+    radial-gradient(circle at 84% 12%, rgba(188, 160, 106, 0.16), transparent 34%),
+    radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.18), transparent 32%),
+    linear-gradient(180deg, #060709 0%, #030304 100%);
+  --brand-panel: linear-gradient(170deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  --brand-body: "Sora", system-ui, sans-serif;
+  --brand-wordmark: "Syncopate", system-ui, sans-serif;
+}

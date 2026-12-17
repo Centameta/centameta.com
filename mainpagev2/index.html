@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#BDA06A">
+  <title>Device Creator by Centameta | Connected device development</title>
+  <meta name="description" content="Device Creator brings circuit design, firmware simulation, and fleet monitoring into one connected-device workflow designed for the browser, desktop, and coding agents.">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&amp;family=Syncopate:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="../brand-theme.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" type="text/plain" title="Device Creator agent guide" href="agent.txt">
+  <link rel="alternate" type="application/rss+xml" title="Centameta Engineering Blog" href="../blogs/feed.xml">
+</head>
+<body class="with-signal">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="frame site-header">
+    <a class="brand" href="./">
+      <img class="brand-mark" src="../logo_basic.png" width="36" height="36" alt="">
+      <span class="brand-name">Centameta</span>
+    </a>
+    <nav class="modes" aria-label="Ways to explore">
+      <a href="#human">Human</a>
+      <a href="agent/index.html">Agent</a>
+      <a href="dev/index.html">Dev</a>
+    </nav>
+    <nav class="site-links" aria-label="Centameta resources">
+      <a href="#blog">Blog</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="frame" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="indicator"></span> Device Creator / Connected device platform</p>
+        <h1 id="hero-title">From circuit to <em>dashboard.</em></h1>
+        <p class="lede">Design circuits, simulate and verify firmware, connect devices, and monitor your fleet&mdash;all in one place. One workflow designed for the browser, desktop, and coding agents.</p>
+        <div class="hero-actions">
+          <a class="button" href="#device-path">Explore the workflow <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-local-bench">Run the telemetry bench <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <section class="device-path" id="device-path" aria-labelledby="path-title">
+        <div class="path-heading">
+          <h2 id="path-title">The device-to-cloud path</h2>
+          <span>Illustrative signals</span>
+        </div>
+        <ol class="path-grid">
+          <li class="path-stage">
+            <p class="path-label">01 / Hardware</p>
+            <h3>Circuit design</h3>
+            <svg viewBox="0 0 320 144" role="img" aria-labelledby="ntc-title ntc-description">
+              <title id="ntc-title">Node 1 STM32F401 temperature circuit</title>
+              <desc id="ntc-description">A fixed 10 kiloohm resistor connects 3.3 volts to the divider junction. A thermistor rated at 10 kiloohms at 25 degrees Celsius connects the junction to ground. STM32F401 ADC pin PA0 samples the junction voltage, which falls as temperature rises.</desc>
+              <g fill="none" stroke="var(--muted)" stroke-width="1.5">
+                <rect x="14" y="43" width="109" height="53" fill="var(--surface)"/>
+                <path d="M184 21h16m-8 0v10m0 24v33m0 24v13m-8 0h16m-13 4h10m-7 4h4"/>
+                <rect x="186" y="31" width="12" height="24" fill="var(--surface)"/>
+                <rect x="186" y="88" width="12" height="24" fill="var(--surface)"/>
+                <path d="M179 109h6l17-18"/>
+                <path d="M123 73h69" stroke="var(--champagne)"/>
+                <circle cx="192" cy="73" r="3" fill="var(--champagne)" stroke="none"/>
+              </g>
+              <g fill="var(--silver)">
+                <text x="14" y="24" fill="var(--champagne)">NODE 1</text>
+                <text x="23" y="61" fill="var(--ink)">STM32F401</text>
+                <text x="113" y="77" text-anchor="end">PA0 / ADC</text>
+                <text x="211" y="24">3.3 V</text>
+                <text x="211" y="46">R1 · 10 kΩ</text>
+                <text x="211" y="77" fill="var(--champagne)">VOUT</text>
+                <text x="211" y="96">NTC</text>
+                <text x="211" y="111">10 kΩ @ 25 °C</text>
+              </g>
+            </svg>
+            <svg viewBox="0 0 320 144" role="img" aria-labelledby="humidity-circuit-title humidity-circuit-description">
+              <title id="humidity-circuit-title">Node 2 nRF52 digital humidity circuit</title>
+              <desc id="humidity-circuit-description">The nRF52832 reads an SHT40 humidity sensor over I2C at address 0x44. P0.26 connects to SDA and P0.27 to SCL. Each signal has its own 4.7 kiloohm pull-up to 3.3 volts, and the devices share ground.</desc>
+              <g fill="none" stroke="var(--muted)" stroke-width="1.5">
+                <rect x="14" y="47" width="96" height="81" fill="var(--surface)"/>
+                <rect x="246" y="47" width="61" height="81" fill="var(--surface)"/>
+                <path d="M148 24H276V47M148 24v14m0 21v15m57-50v14m0 21v39M110 119h136"/>
+                <rect x="143" y="38" width="10" height="21" fill="var(--surface)"/>
+                <rect x="200" y="38" width="10" height="21" fill="var(--surface)"/>
+                <path d="M110 74h136" stroke="var(--champagne)"/>
+                <path d="M110 98h136" stroke="var(--signal-blue)"/>
+                <circle cx="148" cy="74" r="3" fill="var(--champagne)" stroke="none"/>
+                <circle cx="205" cy="98" r="3" fill="var(--signal-blue)" stroke="none"/>
+                <circle cx="205" cy="24" r="2" fill="var(--muted)" stroke="none"/>
+              </g>
+              <g fill="var(--silver)">
+                <text x="14" y="24" fill="var(--champagne)">NODE 2</text>
+                <text x="246" y="16">3.3 V</text>
+                <text x="23" y="62" fill="var(--ink)">nRF52832</text>
+                <text x="101" y="78" text-anchor="end">P0.26</text>
+                <text x="101" y="102" text-anchor="end">P0.27</text>
+                <text x="101" y="123" text-anchor="end">GND</text>
+                <text x="158" y="51">4.7k</text>
+                <text x="214" y="51">4.7k</text>
+                <text x="253" y="62" fill="var(--ink)">SHT40</text>
+                <text x="253" y="78">SDA</text>
+                <text x="253" y="102">SCL</text>
+                <text x="253" y="123">GND</text>
+              </g>
+            </svg>
+          </li>
+          <li class="path-stage">
+            <p class="path-label">02 / Verification</p>
+            <h3>Simulation</h3>
+            <svg viewBox="0 0 320 144" role="img" aria-labelledby="scope-title scope-description">
+              <title id="scope-title">Simulated thermistor voltage at PA0</title>
+              <desc id="scope-description">The illustrative ADC voltage trends downward from 1.709 volts at 23.4 degrees Celsius to 1.661 volts at 24.7 degrees Celsius over nine minutes. The dashboard plots temperature from the same samples.</desc>
+              <path d="M50 38h252v72H50zM50 74h252M134 38v72m84-72v72" fill="none" stroke="var(--line)"/>
+              <g class="scope-traces" fill="none">
+                <path d="M50 49.4L78 60.8 106 53.2 134 72.2 162 64.6 190 79.8 218 76 246 91.1 274 87.3 302 98.7" stroke="var(--champagne)" stroke-width="2"/>
+                <circle cx="302" cy="98.7" r="3" fill="var(--champagne)"/>
+              </g>
+              <path class="scope-cursor" d="M50 34v80" stroke="var(--ink)"/>
+              <g fill="var(--silver)">
+                <text x="12" y="23">NODE 1 / PA0</text>
+                <text x="302" y="23" text-anchor="end" fill="var(--champagne)">1.661 V</text>
+                <text x="10" y="42">1.72 V</text>
+                <text x="10" y="113">1.65 V</text>
+                <text x="50" y="129" text-anchor="middle">0</text>
+                <text x="134" y="129" text-anchor="middle">3</text>
+                <text x="218" y="129" text-anchor="middle">6</text>
+                <text x="306" y="129" text-anchor="end">9 min</text>
+              </g>
+            </svg>
+            <svg viewBox="0 0 320 144" role="img" aria-labelledby="humidity-scope-title humidity-scope-description">
+              <title id="humidity-scope-title">Node 2 I2C humidity read frame excerpt</title>
+              <desc id="humidity-scope-description">An excerpt from an SHT40 read at address 0x44 shows the low byte of humidity word 0x74BC. SDA carries bits 1, 0, 1, 1, 1, 1, 0, 0 in that order. The controller drives SDA low on the ninth clock to acknowledge the byte before reading its checksum. The word decodes to 51 percent relative humidity, matching the latest dashboard sample.</desc>
+              <path d="M50 48h252v64H50zM50 80h252M78 48v64m28-64v64m28-64v64m28-64v64m28-64v64m28-64v64m28-64v64m28-64v64" fill="none" stroke="var(--line)"/>
+              <g class="scope-traces" fill="none">
+                <path d="M50 70h7v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h7" stroke="var(--champagne)" stroke-width="2"/>
+                <path d="M50 91H78V106H106V91H218V106H302" stroke="var(--signal-blue)" stroke-width="2"/>
+              </g>
+              <path class="scope-cursor" d="M50 47v66" stroke="var(--ink)"/>
+              <g fill="var(--silver)">
+                <text x="12" y="23">NODE 2 / I²C READ</text>
+                <text x="302" y="23" text-anchor="end" fill="var(--signal-blue)">51% RH</text>
+                <text x="12" y="67" fill="var(--champagne)">SCL</text>
+                <text x="12" y="103" fill="var(--signal-blue)">SDA</text>
+                <text y="42" text-anchor="middle"><tspan x="64">1</tspan><tspan x="92">0</tspan><tspan x="120">1</tspan><tspan x="148">1</tspan><tspan x="176">1</tspan><tspan x="204">1</tspan><tspan x="232">0</tspan><tspan x="260">0</tspan><tspan x="288">ACK</tspan></text>
+                <text x="12" y="130">0x44 READ</text>
+                <text x="302" y="130" text-anchor="end">RH 0x74BC / LOW BYTE SHOWN</text>
+              </g>
+            </svg>
+          </li>
+          <li class="path-stage">
+            <p class="path-label">03 / Connectivity</p>
+            <h3>Nodes to cloud</h3>
+            <svg viewBox="0 0 320 308" role="img" aria-labelledby="cloud-title cloud-description">
+              <title id="cloud-title">Wired CAN bus from both nodes to the edge, then wireless to the cloud</title>
+              <desc id="cloud-description">Node 1 sends temperature and Node 2 sends humidity along a shared CAN high and CAN low wire pair to the edge gateway. The gateway forwards the telemetry over a wireless uplink to the cloud fleet API.</desc>
+              <g fill="var(--surface)" stroke="var(--muted)">
+                <rect x="14" y="16" width="133" height="86"/>
+                <rect x="173" y="16" width="133" height="86"/>
+                <rect x="14" y="228" width="113" height="64"/>
+                <rect x="193" y="228" width="112" height="64" stroke="var(--signal-blue)"/>
+              </g>
+              <g fill="none" stroke="var(--silver)" stroke-width="1.5">
+                <path d="M56 102V130H265V102M56 130v98"/>
+                <path d="M67 102V148H254V102M67 148v80"/>
+              </g>
+              <circle cx="56" cy="130" r="2" fill="var(--silver)"/>
+              <circle cx="67" cy="148" r="2" fill="var(--silver)"/>
+              <g fill="none" stroke-width="3">
+                <path class="can-packet" pathLength="100" d="M56 102V228" stroke="var(--champagne)"/>
+                <path class="can-packet" pathLength="100" d="M265 102V130H56v98" stroke="var(--signal-blue)"/>
+              </g>
+              <g class="telemetry-pulse">
+                <circle cx="137" cy="260" r="2" fill="var(--champagne)"/>
+                <path d="M142 256q4 4 0 8m5-12q8 8 0 16m5-20q12 12 0 24" fill="none" stroke="var(--signal-blue)" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g fill="var(--silver)">
+                <text x="80.5" y="55" text-anchor="middle" font-size="14" fill="var(--champagne)">NODE 1</text>
+                <text x="80.5" y="74" text-anchor="middle" font-size="12">Temperature</text>
+                <text x="239.5" y="55" text-anchor="middle" font-size="14" fill="var(--signal-blue)">NODE 2</text>
+                <text x="239.5" y="74" text-anchor="middle" font-size="12">Humidity</text>
+                <text x="160" y="121" text-anchor="middle">CAN bus</text>
+                <text x="160" y="166" text-anchor="middle">CAN-H / CAN-L</text>
+                <text x="26" y="255" fill="var(--ink)">Edge gateway</text>
+                <text x="26" y="272">CAN → Zenoh</text>
+                <text x="199" y="255" fill="var(--ink)">Cloud fleet API</text>
+                <text x="199" y="272">Ingest + store</text>
+              </g>
+            </svg>
+          </li>
+          <li class="path-stage">
+            <p class="path-label">04 / Fleet operations</p>
+            <h3>Fleet dashboard</h3>
+            <svg viewBox="0 0 320 144" role="img" aria-labelledby="dashboard-title dashboard-description">
+              <title id="dashboard-title">Fleet dashboard with sample temperature readings</title>
+              <desc id="dashboard-description">An example Rust/WASM dashboard shows the latest temperature, 24.7 degrees Celsius, and a recent readings chart. These are sample values.</desc>
+              <g fill="var(--silver)">
+                <text x="14" y="23">NODE 1 / TEMPERATURE</text>
+                <text x="14" y="49" fill="var(--ink)" font-size="20">24.7 °C</text>
+                <text x="305" y="48" text-anchor="end">SAMPLE</text>
+                <text x="14" y="74">25°</text>
+                <text x="14" y="115">23°</text>
+                <text x="44" y="132">EARLIER</text>
+                <text x="305" y="132" text-anchor="end">LATEST</text>
+              </g>
+              <path d="M44 70h261v42H44zM44 91h261" fill="none" stroke="var(--line)"/>
+              <g class="dashboard-trace">
+                <path d="M44 103.6L73 97.3 102 101.5 131 91 160 95.2 189 86.8 218 88.9 247 80.5 276 82.6 305 76.3" fill="none" stroke="var(--champagne)" stroke-width="2"/>
+                <circle cx="305" cy="76.3" r="3" fill="var(--champagne)"/>
+              </g>
+            </svg>
+            <svg viewBox="0 0 320 144" role="img" aria-labelledby="humidity-dashboard-title humidity-dashboard-description">
+              <title id="humidity-dashboard-title">Fleet dashboard with Node 2 relative humidity</title>
+              <desc id="humidity-dashboard-description">The sample humidity history rises from 42 to 51 percent relative humidity. The latest point matches the illustrated I2C read.</desc>
+              <g fill="var(--silver)">
+                <text x="14" y="23">NODE 2 / HUMIDITY</text>
+                <text x="14" y="49" fill="var(--ink)" font-size="20">51% RH</text>
+                <text x="305" y="48" text-anchor="end">SAMPLE</text>
+                <text x="8" y="74">60%</text>
+                <text x="8" y="115">40%</text>
+                <text x="44" y="132">EARLIER</text>
+                <text x="305" y="132" text-anchor="end">LATEST</text>
+              </g>
+              <path d="M44 70h261v42H44zM44 91h261" fill="none" stroke="var(--line)"/>
+              <g class="dashboard-trace">
+                <path d="M44 107.8L73 103.6 102 105.7 131 99.4 160 97.3 189 99.4 218 93.1 247 95.2 276 91 305 88.9" fill="none" stroke="var(--signal-blue)" stroke-width="2"/>
+                <circle cx="305" cy="88.9" r="3" fill="var(--signal-blue)"/>
+              </g>
+            </svg>
+          </li>
+        </ol>
+      </section>
+    </section>
+
+    <section class="section" id="human" aria-labelledby="workflow-title">
+      <p class="eyebrow">01 / Human</p>
+      <h2 id="workflow-title">Design, verify, and operate.</h2>
+      <div class="pillars">
+        <article class="pillar">
+          <p class="card-index">01 <span>Hardware</span></p>
+          <h3>Circuit &amp; firmware</h3>
+          <p>Keep circuit definitions and Rust firmware together so you can review pin mappings and check how the firmware responds to modeled sensor input.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-circuit-lab-in-a-browser">Circuit Lab guide <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="pillar">
+          <p class="card-index">02 <span>Simulation</span></p>
+          <h3>Virtual device bench</h3>
+          <p>Run a node, gateway, and fleet server on a virtual bench. Stop one component to see how the rest of the system responds.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-browser-controlled-bench">Simulator guide <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="pillar">
+          <p class="card-index">03 <span>Telemetry</span></p>
+          <h3>Cloud &amp; fleet</h3>
+          <p>Follow live readings and their history. See when telemetry goes stale without assuming the device has stopped.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/apps/dashboard/README.md">Dashboard docs <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="entry-title">
+      <p class="eyebrow">02 / Development workflows</p>
+      <h2 id="entry-title">Work with an agent or from the terminal.</h2>
+      <div class="entry-grid">
+        <article class="entry" id="agent">
+          <p class="card-index"><span>Agent</span> Plain text + headless</p>
+          <h3>Give your agent a way to verify its work.</h3>
+          <p>Share the workspace map, commands for headless checks, and what evidence to bring back from a run.</p>
+          <a class="text-link" href="agent/index.html">Open agent guide <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="entry" id="dev">
+          <p class="card-index"><span>Dev</span> Rust + Nix</p>
+          <h3>Run a circuit check locally.</h3>
+          <p>From the <code>nixy-edge</code> repo root, enter the pinned Nix environment and run the reference check.</p>
+          <pre><code>nix develop --no-update-lock-file
+cargo xtask circuit-check</code></pre>
+          <a class="text-link" href="dev/index.html">Open developer quickstart <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="blog" aria-labelledby="blog-title">
+      <p class="eyebrow">03 / Resources</p>
+      <h2 id="blog-title">Engineering blog</h2>
+      <div class="entry-grid">
+        <article class="entry">
+          <p class="card-index"><span>Architecture</span> <time datetime="2026-12-09">Dec 9, 2026</time></p>
+          <h3><a href="../blogs/2026/12/09_unified_rust_devices.html">From Rust firmware to the cloud <span aria-hidden="true">→</span></a></h3>
+          <p>Explore the architectural blueprint for offline edge fleets, Zenoh telemetry, and cloud ingestion.</p>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>Tooling</span> <time datetime="2026-07-06">Jul 6, 2026</time></p>
+          <h3><a href="../blogs/2026/07/06_essential-nix-commands-for-rust-projects.html">Essential Nix commands for Rust projects <span aria-hidden="true">→</span></a></h3>
+          <p>A practical reference for entering development shells, building packages, and working with flakes.</p>
+        </article>
+      </div>
+      <nav class="blog-links" aria-label="More from the engineering blog">
+        <a class="text-link" href="../blogs/index.html">Browse all posts <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="../blogs/feed.xml">RSS feed <span aria-hidden="true">↗</span></a>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="frame site-footer">
+    <div class="footer-columns">
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Contact</h2>
+        <ul class="channel-list">
+          <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+          <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+          <li>San Francisco, California</li>
+        </ul>
+      </section>
+      <section aria-labelledby="community-title">
+        <h2 id="community-title">Community</h2>
+        <ul class="channel-list">
+          <li><a href="https://discord.gg/mF3qkVnHtY">Discord</a></li>
+          <li><a href="https://www.reddit.com/r/centameta/">Reddit</a></li>
+          <li><a href="https://linkedin.com/company/centameta">LinkedIn</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="media-title">
+        <h2 id="media-title">Media &amp; updates</h2>
+        <ul class="channel-list">
+          <li><a href="https://youtube.com/@centameta">YouTube</a></li>
+          <li><a href="https://instagram.com/centameta">Instagram</a></li>
+          <li><a href="https://twitter.com/centameta">X / Twitter</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="open-source-title">
+        <h2 id="open-source-title">Open source</h2>
+        <ul class="channel-list">
+          <li><a href="https://github.com/centameta">GitHub</a></li>
+          <li><a href="https://huggingface.co/centameta">Hugging Face</a></li>
+          <li><a href="../blogs/index.html">Engineering blog</a></li>
+        </ul>
+      </section>
+    </div>
+    <p>Device Creator by Centameta</p>
+  </footer>
+  <div class="frame signal-overlay" aria-hidden="true">
+    <span class="signal-bar signal-bar-top"></span>
+    <span class="signal-bar signal-bar-bottom"></span>
+    <span class="signal-ball"></span>
+  </div>
+  <script>
+    const simulationTraces = document.querySelectorAll('.scope-traces, .scope-cursor, .can-packet, .telemetry-pulse, .dashboard-trace');
+    document.querySelector('.signal-ball').addEventListener('animationiteration', (event) => {
+      if (event.animationName !== 'signal-bounce') return;
+
+      for (const trace of simulationTraces) {
+        for (const animation of trace.getAnimations()) {
+          animation.currentTime = 0;
+          animation.play();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

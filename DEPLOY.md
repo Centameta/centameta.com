@@ -19,6 +19,14 @@ This is a static site. You can serve it from the repository root with any static
 ## Manual
 Serve the current folder with any static file server from the repo root.
 
+The Device Creator homepage preview is at [`/mainpagev2/`](./mainpagev2/index.html).
+Its [Agent view](./mainpagev2/agent/index.html) includes a static workflow guide
+and links to the [full Markdown guide](./mainpagev2/agent.txt).
+Its [Dev view](./mainpagev2/dev/index.html) provides shell quickstarts.
+The preview does not replace the current homepage at `/`.
+Device Creator and the Architectural Blueprint share their brand tokens in
+[`brand-theme.css`](./brand-theme.css).
+
 ## Notes
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`.
 - Update `blogs/index.html` when adding posts.

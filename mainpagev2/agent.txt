@@ -1,0 +1,90 @@
+---
+name: device-creator
+description: Work in Centameta's nixy-edge repository to check STM32 circuits and firmware, run headless LabWired simulations, or validate the Zenoh telemetry bench and Rust/WASM dashboard.
+---
+
+# Device Creator agent guide
+
+Use this guide when a task involves the Device Creator source workspace,
+its circuit or firmware checks, or its device-to-dashboard telemetry bench.
+
+Device Creator is designed to bring circuit design, firmware verification,
+device connectivity, and fleet monitoring into one workflow for the browser,
+desktop, and coding agents. Its architecture uses Rust firmware, LabWired
+simulation, Zenoh telemetry, and a Rust/WASM dashboard. The commands below
+verify repository behavior; they do not deploy cloud services.
+
+## Workspace and setup
+
+Start in the root of the [nixy-edge repository](https://github.com/Centameta/nixy-edge).
+Use the pinned environment:
+
+```sh
+nix develop --no-update-lock-file
+```
+
+Without Nix, follow the repository's Rust toolchain file and development
+guide. Browser builds also need Trunk.
+
+| Work area | Start here |
+| --- | --- |
+| Firmware | `firmware/stm32-node/` |
+| Circuit Lab | `apps/dashboard/src/circuit_lab.rs` and `third_party/labwired/examples/rc-oscilloscope-lab/` |
+| Headless checks | `xtask/` |
+| Telemetry | `apps/node-sim/`, `apps/edge-gateway/`, and `apps/fleet-server/` |
+| Dashboard | `apps/dashboard/` |
+
+## Pick a workflow
+
+| Goal | Command from the repository root | Evidence |
+| --- | --- | --- |
+| Verify RC circuit behavior | `cargo xtask circuit-check` | `result.json`, `uart.log`, `waveform.csv` |
+| Verify the STM32 telemetry packet | `cargo xtask firmware-check` | `result.json`, `uart.log` |
+| Verify the local telemetry path | `bash bench/check.sh` | Smoke check observes the first two readings through the HTTP API |
+| Build Circuit Lab for the browser | `cargo xtask circuit-web` | Browser assets in `target/circuit-web` |
+
+### Circuit and firmware
+
+The RC reference uses STM32F401 GPIO PA5 to drive a 10 kOhm resistor and
+100 nF capacitor, with PA0 sampling the filtered voltage. For the circuit
+check, confirm ordered charge and discharge at 100 microsecond intervals
+and a measured time constant in the 0.8 to 1.2 ms window.
+
+Headless runs print a fresh result directory under `target/simulation-runs`.
+Inspect the artifacts from that run, not the last successful run. A passing
+result validates the modeled scenario, not the accuracy of physical hardware.
+
+### Telemetry and dashboard
+
+The bench sends simulated node readings through a Zenoh gateway to the
+fleet server. `bash bench/check.sh` stops its processes after verification;
+it does not leave a dashboard running.
+
+For browser verification, build the dashboard with
+`(cd apps/dashboard && trunk build --locked)`, then run
+`bash bench/check.sh --dashboard` to check that its HTML is served. To
+inspect chart updates or stale-data warnings, start the bench using the
+development guide and open its local dashboard. Use the Circuit Lab workflow
+for voltage waveforms; this bench verifies device temperature telemetry.
+
+## What to report
+
+- Name the scenario, command, and outcome. Link or cite the exact run
+  artifacts when available.
+- For a failed run, report the first failed check and relevant log output.
+  If you did not run a check, say so explicitly.
+- Keep simulation results, local telemetry results, and physical hardware
+  measurements separate. Treat design goals as context, not test evidence.
+
+## Example agent task
+
+> In the nixy-edge workspace, use SKILL.md and run the RC circuit check.
+> Report the command, outcome, and output directory. Cite result.json and
+> waveform.csv. If the check fails, identify the first failed assertion and
+> relevant log output. Don't claim physical hardware validation.
+
+## Source of truth
+
+- [Development guide](https://github.com/Centameta/nixy-edge/blob/main/docs/development.md)
+- [Architecture](https://github.com/Centameta/nixy-edge/blob/main/docs/architecture.md)
+- [Dashboard behavior](https://github.com/Centameta/nixy-edge/blob/main/apps/dashboard/README.md)

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#BDA06A">
+  <title>Agent guide | Device Creator by Centameta</title>
+  <meta name="description" content="Read or download the Device Creator agent guide for headless circuit simulation, STM32 firmware verification, and the telemetry bench.">
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&amp;family=Syncopate:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="../../brand-theme.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" type="text/plain" title="Device Creator agent guide" href="../agent.txt">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="frame site-header">
+    <a class="brand" href="../index.html"><span class="brand-name">Centameta</span></a>
+    <nav class="modes" aria-label="Ways to explore">
+      <a href="../index.html#human">Human</a>
+      <a href="index.html" aria-current="page">Agent</a>
+      <a href="../dev/index.html">Dev</a>
+    </nav>
+    <a class="repo" href="https://github.com/Centameta/nixy-edge">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="frame" id="main">
+    <section class="hero mode-hero" aria-labelledby="agent-title">
+      <p class="eyebrow"><span class="indicator"></span> Device Creator / Agent mode</p>
+      <h1 id="agent-title"><em>SKILL.md</em></h1>
+      <p class="lede">Give your coding agent the context to work on a connected device. Find the right source files, run circuit, firmware, or telemetry checks without a browser, and report what the results prove.</p>
+      <div class="hero-actions">
+        <a class="button" href="../agent.txt" download="SKILL.md">Download SKILL.md <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="../agent.txt" type="text/plain">Open raw Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <nav class="guide-index" aria-label="On this page">
+      <a href="#workspace">01 / Workspace</a>
+      <a href="#checks">02 / Verification</a>
+      <a href="#handoff">03 / Handoff</a>
+    </nav>
+
+    <section class="section" id="workspace" aria-labelledby="workspace-title">
+      <p class="eyebrow">01 / Workspace</p>
+      <h2 id="workspace-title">Start in the right place.</h2>
+      <div class="entry-grid">
+        <article class="entry">
+          <p class="card-index"><span>Setup</span> Repository root</p>
+          <h3>Enter the pinned environment.</h3>
+          <p>Run checks from the <code>nixy-edge</code> root. Without Nix, follow the repository's Rust toolchain file and development guide. Browser builds also need Trunk.</p>
+          <pre><code>nix develop --no-update-lock-file</code></pre>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md">Development guide <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>Map</span> Source paths</p>
+          <h3>Find the code behind each layer.</h3>
+          <dl class="workspace-map">
+            <dt>Firmware</dt>
+            <dd><code>firmware/stm32-node/</code></dd>
+            <dt>Circuit Lab and headless checks</dt>
+            <dd><code>apps/dashboard/src/circuit_lab.rs</code> and <code>xtask/</code></dd>
+            <dt>Device-to-cloud telemetry</dt>
+            <dd><code>apps/node-sim/</code>, <code>apps/edge-gateway/</code>, and <code>apps/fleet-server/</code></dd>
+            <dt>Fleet dashboard</dt>
+            <dd><code>apps/dashboard/</code></dd>
+          </dl>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/architecture.md">Architecture and component boundaries <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="checks" aria-labelledby="checks-title">
+      <p class="eyebrow">02 / Verification</p>
+      <h2 id="checks-title">Pick a check. Know what it proves.</h2>
+      <div class="entry-grid verification-grid">
+        <article class="entry">
+          <p class="card-index"><span>01</span> Circuit simulation</p>
+          <h3>Verify the RC waveform.</h3>
+          <p>The reference STM32F401 drives the RC network from PA5 and samples the filtered voltage on PA0.</p>
+          <pre><code>cargo xtask circuit-check</code></pre>
+          <p><strong>Evidence:</strong> Confirm ordered charge and discharge at 100 microsecond intervals and a time constant between 0.8 and 1.2 ms. Read <code>result.json</code>, <code>uart.log</code>, and <code>waveform.csv</code> in the printed run directory.</p>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>02</span> Firmware verification</p>
+          <h3>Verify the STM32 telemetry packet.</h3>
+          <p>Run the LabWired firmware smoke check independently of the gateway or dashboard.</p>
+          <pre><code>cargo xtask firmware-check</code></pre>
+          <p><strong>Evidence:</strong> Inspect this run's <code>result.json</code> and <code>uart.log</code> under <code>target/simulation-runs/</code>. Report the packet check separately from the RC waveform check.</p>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>03</span> Telemetry path</p>
+          <h3>Trace readings to the fleet API.</h3>
+          <p>The smoke bench starts the node simulator, Zenoh gateway, and fleet server, then shuts them down after verification.</p>
+          <pre><code>bash bench/check.sh</code></pre>
+          <p><strong>Evidence:</strong> The local HTTP API returns the first two readings. This doesn't test the browser UI or a cloud deployment.</p>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>04</span> Browser workflows</p>
+          <h3>Check Circuit Lab or the dashboard.</h3>
+          <p>Use the first command for Circuit Lab. Use the last two to build the fleet dashboard and verify that the bench serves it.</p>
+          <pre><code>cargo xtask circuit-web
+
+(cd apps/dashboard &amp;&amp; trunk build --locked)
+bash bench/check.sh --dashboard</code></pre>
+          <p><strong>Evidence:</strong> Circuit Lab assets build in <code>target/circuit-web/</code>. The dashboard smoke check verifies HTML serving; inspect the running dashboard separately for chart updates and stale warnings.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-local-bench">Manual dashboard verification <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="handoff" aria-labelledby="handoff-title">
+      <p class="eyebrow">03 / Handoff</p>
+      <h2 id="handoff-title">Ask for evidence, not just a pass.</h2>
+      <div class="entry-grid">
+        <article class="entry">
+          <p class="card-index"><span>Prompt</span> Copy into an agent</p>
+          <h3>Example task: verify the RC circuit.</h3>
+          <p>Attach the full Markdown guide and give the agent one concrete scenario:</p>
+          <pre><code>In the nixy-edge workspace, use SKILL.md and run the RC circuit check. Report the command, outcome, and output directory. Cite result.json and waveform.csv. If the check fails, identify the first failed assertion and relevant log output. Don't claim physical hardware validation.</code></pre>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>Report</span> Result checklist</p>
+          <h3>Make the next decision obvious.</h3>
+          <ol class="guide-report">
+            <li>Name the scenario and exact command.</li>
+            <li>State whether it passed, failed, or wasn't run. Explain any blocker.</li>
+            <li>Cite files from the exact run, not the last successful one.</li>
+            <li>Separate modeled behavior, local telemetry results, and physical measurements.</li>
+          </ol>
+          <a class="text-link" href="../agent.txt" type="text/plain">Read the full Markdown guide <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+  </main>
+  <footer class="frame site-footer">
+    <a href="../index.html">Back to Device Creator</a>
+  </footer>
+</body>
+</html>
