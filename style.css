@@ -16,6 +16,7 @@ p { margin: 0; }
 .frame { width: min(94%, 85rem); margin-inline: auto; }
 .skip { position: absolute; top: .75rem; left: .75rem; z-index: 1; padding: .6rem; background: var(--bg); transform: translateY(-200%); }
 .skip:focus { transform: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .75rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
 .site-header > .brand { justify-self: start; }
@@ -96,6 +97,8 @@ h1 em { color: var(--champagne); font-style: normal; }
 .button, .text-link { font: 700 .8rem/1.4 var(--mono); }
 .button { display: inline-flex; text-decoration: none; align-items: center; gap: .8rem; padding: .85rem 1rem; border-radius: .5rem; color: var(--bg); background: var(--gold); }
 .button:hover { background: var(--champagne); }
+.button-secondary { color: var(--champagne); background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
+.button-secondary:hover { color: var(--champagne); background: var(--glass); box-shadow: inset 0 0 0 1px var(--champagne); }
 .text-link { text-underline-offset: .25em; }
 .text-link:hover, .site-footer a:hover { color: var(--champagne); }
 .device-path { margin-top: clamp(1.5rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: var(--panel-radius); overflow: clip; background: var(--recessed); }
