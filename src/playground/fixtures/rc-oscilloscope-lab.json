@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "id": "rc-oscilloscope-lab",
+  "title": "STM32F401 RC low-pass oscilloscope lab",
+  "mcu": {
+    "id": "mcu1",
+    "chip": "stm32f401",
+    "core_clock_hz": 84000000
+  },
+  "components": [
+    {
+      "id": "C1",
+      "kind": "capacitor",
+      "capacitance": {
+        "value": 1e-7,
+        "unit": "F"
+      },
+      "pins": {
+        "a": "out",
+        "b": "gnd"
+      }
+    },
+    {
+      "id": "GPIO_PA0",
+      "kind": "mcu_gpio",
+      "mcu": "mcu1",
+      "pin": "PA0",
+      "direction": "analog_input",
+      "pins": {
+        "pad": "out"
+      }
+    },
+    {
+      "id": "GPIO_PA5",
+      "kind": "mcu_gpio",
+      "mcu": "mcu1",
+      "pin": "PA5",
+      "direction": "output",
+      "pins": {
+        "pad": "in"
+      }
+    },
+    {
+      "id": "R1",
+      "kind": "resistor",
+      "resistance": {
+        "value": 10000,
+        "unit": "ohm"
+      },
+      "pins": {
+        "a": "in",
+        "b": "out"
+      }
+    }
+  ],
+  "nets": [
+    {
+      "id": "gnd",
+      "kind": "ground"
+    },
+    {
+      "id": "in",
+      "kind": "signal"
+    },
+    {
+      "id": "out",
+      "kind": "signal"
+    }
+  ],
+  "probes": [
+    {
+      "id": "pa5_level",
+      "kind": "gpio_level",
+      "component": "GPIO_PA5",
+      "unit": "logic"
+    },
+    {
+      "id": "v_out",
+      "kind": "net_voltage",
+      "net": "out",
+      "unit": "V"
+    }
+  ],
+  "layout": {
+    "C1": {
+      "x": 380,
+      "y": 96,
+      "rotation": 0
+    },
+    "GPIO_PA0": {
+      "x": 560,
+      "y": 96,
+      "rotation": 0
+    },
+    "GPIO_PA5": {
+      "x": 40,
+      "y": 96,
+      "rotation": 0
+    },
+    "R1": {
+      "x": 200,
+      "y": 96,
+      "rotation": 0
+    }
+  }
+}

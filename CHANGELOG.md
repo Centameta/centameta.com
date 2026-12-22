@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Playground multi-pane architecture blueprint ([`docs/PLAYGROUND_ARCHITECTURE.md`](./docs/PLAYGROUND_ARCHITECTURE.md)) defining the layout grid, single-owner state model, and inter-pane message/event contracts for the Circuit, Simulation, Code Editor, Edge Device, Server, and Dashboard panes, aligned with `labwired` and `nixy-edge`.
+- Dependency-free contract scaffold under [`src/playground/`](./src/playground/README.md): netlist validation/ERC/canonicalization, envelope-validating bus, single-owner store, layout contracts, six pane controllers, engine/edge adapters, golden fixtures, and `node --test` contract tests. Existing static routes are untouched.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

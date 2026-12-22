@@ -29,6 +29,7 @@ Active and upcoming projects:
 | Embedded System Design | Coming Soon |
 | Edge Solutions & Data Analytics | Coming Soon |
 | Unified Rust-First Fleet & AI | [Architecture Blueprint](https://centameta.com/blogs/2026/12/09_unified_rust_devices.html) |
+| Playground Multi-Pane Architecture | [Blueprint](docs/PLAYGROUND_ARCHITECTURE.md) |
 
 ---
 
