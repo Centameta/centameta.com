@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="How CAN bus bitwise arbitration lets the lowest identifier win the bus without losing a frame, and what that means for vehicle diagnostics." />
+  <meta name="keywords" content="CAN bus, vehicle diagnostics, embedded protocols" />
+  <link rel="canonical" href="https://centameta.com/blogs/2026/12/22_can-bus-arbitration.html" />
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/favicon/site.webmanifest" />
+  <meta name="theme-color" content="#BDA06A" />
+  <title>CAN bus arbitration: why the lowest ID wins | Centameta</title>
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://centameta.com/blogs/2026/12/22_can-bus-arbitration.html" />
+  <meta property="og:title" content="CAN bus arbitration: why the lowest ID wins" />
+  <meta property="og:description" content="How CAN bus bitwise arbitration lets the lowest identifier win the bus without losing a frame." />
+  <meta property="og:image" content="https://centameta.com/logo_basic.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://centameta.com/blogs/2026/12/22_can-bus-arbitration.html" />
+  <meta name="twitter:title" content="CAN bus arbitration: why the lowest ID wins" />
+  <meta name="twitter:description" content="How CAN bus bitwise arbitration lets the lowest identifier win the bus without losing a frame." />
+  <meta name="twitter:image" content="https://centameta.com/logo_basic.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "CAN bus arbitration: why the lowest ID wins",
+    "url": "https://centameta.com/blogs/2026/12/22_can-bus-arbitration.html",
+    "datePublished": "2026-12-22",
+    "author": { "@type": "Organization", "name": "Centameta" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Centameta",
+      "url": "https://centameta.com",
+      "logo": { "@type": "ImageObject", "url": "https://centameta.com/logo_basic.png" }
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050506; --ink: #f4f4f5; --silver: #c7ccd4; --gold: #bda06a; --champagne: #e5d1a6; --accent-red: #bf4342; --muted: #8f96a2; --line: rgba(255,255,255,0.12); --glass: rgba(255,255,255,0.06); --max: 1160px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: radial-gradient(circle at 84% 12%, rgba(188,160,106,0.2), transparent 34%), radial-gradient(circle at 18% 14%, rgba(141,170,203,0.22), transparent 32%), linear-gradient(180deg, #060709 0%, #030304 100%); color: var(--ink); font-family: "Sora", sans-serif; min-height: 100vh; line-height: 1.5; }
+    .wrap { position: relative; max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+    header.topbar { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-text { font-family: "Syncopate", sans-serif; letter-spacing: 0.12em; font-size: 0.9rem; color: #f8f8f8; text-transform: uppercase; }
+    .nav { display: flex; gap: 22px; justify-content: flex-end; flex-wrap: wrap; }
+    .nav a { position: relative; text-decoration: none; color: var(--silver); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav a::before { content: ""; position: absolute; left: -10px; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: var(--accent-red); transform: translateY(-50%); opacity: 0.65; }
+    .nav a:hover { color: var(--champagne); }
+    .back { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; margin-bottom: 12px; color: var(--silver); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; transition: color 220ms ease; }
+    .back:hover { color: var(--champagne); }
+    .article { margin-top: 18px; }
+    .article h1 { font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
+    .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
+    .article h2 { margin-top: 30px; font-family: "Syncopate", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
+    .article p { color: #cbd3de; margin-top: 14px; max-width: 70ch; font-size: 0.96rem; }
+    .article ul { margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 0.96rem; }
+    .article li { margin-top: 8px; }
+    .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
+    .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
+    .article blockquote { color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
+    .article a { color: var(--gold); text-decoration: none; }
+    .article a:hover { color: var(--champagne); text-decoration: underline; }
+    table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
+    td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    footer.footer { border-top: 1px solid var(--line); padding: 22px 0 40px; margin-top: 54px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
+    footer.footer a { color: inherit; text-decoration: none; }
+    footer.footer a:hover { color: var(--champagne); }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 20px 70px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-text">Centameta</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/blogs/">Blog</a>
+      </nav>
+    </header>
+    <article class="article">
+      <a class="back" href="/blogs/">&larr; Back to Blog</a>
+      <h1>CAN bus arbitration: why the lowest ID wins</h1>
+      <div class="meta">December 22, 2026</div>
+
+      <p>
+        Two electronic control units on a vehicle network finish their tasks at the same instant and start
+        transmitting. Neither frame is lost. On a CAN bus that is normal, not luck: the protocol resolves the
+        collision bit by bit while the frame is already on the wire, and the loser steps back to try again on
+        the next idle bus.
+      </p>
+
+      <h2>Dominant and recessive</h2>
+      <p>
+        CAN uses a differential pair with two states: dominant (logical 0) is actively driven, recessive
+        (logical 1) is passive. When one node drives dominant while another releases recessive, the bus reads
+        dominant — a wired-AND, which is what makes collision detection non-destructive.
+      </p>
+
+      <h2>Bitwise arbitration</h2>
+      <p>
+        Every frame begins with its identifier, most significant bit first, and each transmitter listens while
+        it sends. The moment a node sends a recessive 1 but reads a dominant 0, it knows another node owns the
+        bus, stops driving, and becomes a receiver. The winner finishes its frame intact.
+      </p>
+
+      <pre><code>Node A  ID 0x12   0 0 0 0 0 0 1 0 0 1 0
+Node B  ID 0x15   0 0 0 0 0 0 1 0 1 0 1
+Bus               0 0 0 0 0 0 1 0 0 1 0  &lt;- A wins, B backs off</code></pre>
+
+      <p>
+        Because the identifier is compared numerically, the lowest value carries the highest priority. Standard
+        frames use 11-bit identifiers; extended frames use 29 bits, and arbitration compares the full field.
+        If a data frame and a remote frame share an identifier, the dominant RTR bit in the data frame wins.
+      </p>
+
+      <h2>What it means for diagnostics</h2>
+      <p>
+        The identifier map is a priority schedule, so it deserves design review, not ad-hoc assignment. Safety
+        and control traffic gets the low identifiers, while request/response diagnostics sit above it, which is
+        why ISO-TP pairs like 0x7E0 and 0x7E8 are convenient but not guaranteed timely under heavy load. A
+        high-rate low-ID stream can starve lower-priority frames, so estimate bus load and worst-case latency
+        before adding another periodic message. CAN FD keeps the same arbitration and only switches to a faster
+        bit rate once arbitration finishes.
+      </p>
+
+      <blockquote>
+        Priority on CAN is not a scheduler you configure. It is the identifier you choose, enforced one bit at a time.
+      </blockquote>
+    </article>
+    <footer class="footer">
+      <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
+    </footer>
+  </div>
+</body>
+</html>

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-22 — Blog post: "CAN bus arbitration: why the lowest ID wins" ([`blogs/2026/12/22_can-bus-arbitration.html`](./blogs/2026/12/22_can-bus-arbitration.html)).
 - Playground multi-pane architecture blueprint ([`docs/PLAYGROUND_ARCHITECTURE.md`](./docs/PLAYGROUND_ARCHITECTURE.md)) defining the layout grid, single-owner state model, and inter-pane message/event contracts for the Circuit, Simulation, Code Editor, Edge Device, Server, and Dashboard panes, aligned with `labwired` and `nixy-edge`.
 - Dependency-free contract scaffold under [`src/playground/`](./src/playground/README.md): netlist validation/ERC/canonicalization, envelope-validating bus, single-owner store, layout contracts, six pane controllers, engine/edge adapters, golden fixtures, and `node --test` contract tests. Existing static routes are untouched.
 
