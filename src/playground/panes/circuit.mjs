@@ -1,5 +1,5 @@
 // Circuit Pane controller (§7): owns the canonical Circuit Netlist 1.0,
-// ERC diagnostics, selection, and the LabWired manifest projection.
+// ERC diagnostics, selection, and LabWired board-text emission (§7.4).
 
 import {
   SCHEMA_VERSION,
@@ -10,8 +10,8 @@ import {
   ercErrors,
   ercWarnings,
   canonicalizeNetlist,
-  netlistToLabwiredManifest,
 } from "../contracts.mjs";
+import { toBoardText as emitBoardText } from "../board-text.mjs";
 
 export const CIRCUIT_SLICE = Object.freeze({
   netlist: {
@@ -144,8 +144,8 @@ export function createCircuitPane({ store, bus }) {
     return store.read("circuit").netlist;
   }
 
-  function toManifest() {
-    return netlistToLabwiredManifest(getNetlist());
+  function toBoardText(options) {
+    return emitBoardText(getNetlist(), options);
   }
 
   function probeTargets() {
@@ -159,7 +159,7 @@ export function createCircuitPane({ store, bus }) {
     undo,
     redo,
     getNetlist,
-    toManifest,
+    toBoardText,
     probeTargets,
     canUndo: () => history.length > 0,
     canRedo: () => future.length > 0,

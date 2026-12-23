@@ -8,6 +8,7 @@
 //     tests and the scaffold until the real WASM asset is wired
 
 import { PlaygroundError, COMMAND_ERROR_CODES, isPlainObject } from "../contracts.mjs";
+import { parseYaml } from "../session.mjs";
 
 export const ENGINE_ABI = Object.freeze({
   name: "labwired-wasm",
@@ -71,31 +72,78 @@ function round6(value) {
   return Math.round(value * 1e6) / 1e6;
 }
 
-function channelsForNetlist(netlist) {
+function parseBoardText(board) {
+  if (
+    !isPlainObject(board) ||
+    typeof board.chipYaml !== "string" ||
+    board.chipYaml.trim().length === 0 ||
+    typeof board.systemYaml !== "string" ||
+    board.systemYaml.trim().length === 0
+  ) {
+    throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "board: { chipYaml, systemYaml } is required");
+  }
+  let chipDescriptor;
+  let systemManifest;
+  try {
+    chipDescriptor = parseYaml(board.chipYaml);
+    systemManifest = parseYaml(board.systemYaml);
+  } catch (err) {
+    throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, `board text is not valid YAML: ${err?.message ?? err}`);
+  }
+  if (!isPlainObject(chipDescriptor) || !isPlainObject(systemManifest)) {
+    throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "board text must be YAML mappings");
+  }
+  return { chipDescriptor, systemManifest };
+}
+
+/** Channels the mock exposes: config.probes (analog) + board_io logic bindings. */
+function channelsForBoardText(systemManifest, model) {
   const channels = [];
-  for (const probe of netlist.probes ?? []) {
-    if (probe.kind === "net_voltage") {
-      channels.push({ id: probe.id, label: `V(${probe.net})`, unit: "V", kind: "analog", target: probe.net });
-    } else if (probe.kind === "gpio_level") {
-      channels.push({ id: probe.id, label: `GPIO(${probe.component})`, unit: "logic", kind: "logic", target: probe.component });
-    } else {
-      channels.push({ id: probe.id, label: `I(${probe.component})`, unit: "A", kind: "analog", target: probe.component });
-    }
+  const probes = isPlainObject(model.config?.probes) ? model.config.probes : {};
+  for (const [name, expr] of Object.entries(probes)) {
+    if (typeof expr !== "string") continue;
+    const current = expr.startsWith("i(");
+    channels.push({
+      id: name,
+      label: `${current ? "I" : "V"}(${expr.slice(2, -1)})`,
+      unit: current ? "A" : "V",
+      kind: "analog",
+      target: expr,
+    });
+  }
+  const boardIo = Array.isArray(systemManifest.board_io) ? systemManifest.board_io : [];
+  for (const binding of boardIo) {
+    if (!isPlainObject(binding) || !["led", "button"].includes(binding.kind)) continue;
+    channels.push({
+      id: binding.id,
+      label: `GPIO(${binding.peripheral}.${binding.pin})`,
+      unit: "logic",
+      kind: "logic",
+      target: `${binding.peripheral}.${binding.pin}`,
+    });
   }
   return channels;
 }
 
-function inputsForNetlist(netlist) {
-  return netlist.components
-    .filter((c) => c.kind === "switch")
-    .map((c) => ({
-      channel: c.id,
-      kind: "switch",
-      unit: "boolean",
-      min: 0,
-      max: 1,
-      value: c.closed ? 1 : 0,
-    }));
+/**
+ * Input channels the mock exposes, from the manifest route maps. `ui.*` routes
+ * start at 0; a switch's declared `closed` state is applied with `setInput`
+ * before the first step (§7.4).
+ */
+function inputsForBoardText(model, vdd) {
+  const inputs = [];
+  const routes = isPlainObject(model.inputs) ? model.inputs : {};
+  for (const [name, route] of Object.entries(routes)) {
+    if (typeof route !== "string") continue;
+    if (route.startsWith("ui.")) {
+      inputs.push({ channel: name, kind: "switch", unit: "boolean", min: 0, max: 1, value: 0 });
+    } else if (route.startsWith("board.gpio_pad.")) {
+      inputs.push({ channel: name, kind: "voltage", unit: "V", min: 0, max: vdd, value: 0 });
+    } else if (route.startsWith("board.gpio_driven.")) {
+      inputs.push({ channel: name, kind: "boolean", unit: "boolean", min: 0, max: 1, value: 0 });
+    }
+  }
+  return inputs;
 }
 
 /**
@@ -113,23 +161,31 @@ export function createMockLabwiredEngine({ analogStepNs = 1_000_000, traceCapaci
       if (!isPlainObject(input)) {
         throw new PlaygroundError(COMMAND_ERROR_CODES.VALIDATION, "createSession requires an input object");
       }
-      const { firmware, netlist, systemManifest, options = {} } = input;
+      const { firmware, board, options = {} } = input;
       if (!(firmware instanceof Uint8Array) || firmware.length === 0) {
         throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "firmware must be a non-empty Uint8Array");
       }
-      if (!isPlainObject(netlist) || !isPlainObject(netlist.mcu)) {
-        throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "netlist with mcu section is required");
+      const { chipDescriptor, systemManifest } = parseBoardText(board);
+      const chipClockHz = Number.isFinite(chipDescriptor.cpu_hz) ? chipDescriptor.cpu_hz : null;
+      if (!chipClockHz || chipClockHz <= 0) {
+        throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "chipYaml must declare a positive cpu_hz");
       }
-      if (!isPlainObject(systemManifest)) {
-        throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "systemManifest is required");
+      // SystemManifest.cpu_hz is LabWired's board-level override for ChipDescriptor::cpu_hz.
+      const clockHz = Number.isInteger(systemManifest.cpu_hz) ? systemManifest.cpu_hz : chipClockHz;
+      if (!Number.isInteger(clockHz) || clockHz <= 0) {
+        throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "board clock must be a positive integer");
       }
-      const clockHz = netlist.mcu.core_clock_hz;
+      const model = Array.isArray(systemManifest.cosim_models) ? systemManifest.cosim_models[0] : null;
+      if (!isPlainObject(model) || model.adapter !== "analog") {
+        throw new PlaygroundError(COMMAND_ERROR_CODES.ENGINE, "board systemYaml must declare an `adapter: analog` cosim model");
+      }
+      const vdd = Number.isFinite(model.config?.vdd) ? model.config.vdd : 3.3;
       const maxCyclesPerBudget = Number.isInteger(options.maxCyclesPerBudget)
         ? options.maxCyclesPerBudget
         : Math.max(1, Math.floor(clockHz / 10_000));
       const stepNs = Number.isInteger(options.analogStepNs) && options.analogStepNs > 0 ? options.analogStepNs : analogStepNs;
-      const channels = channelsForNetlist(netlist);
-      const inputs = inputsForNetlist(netlist);
+      const channels = channelsForBoardText(systemManifest, model);
+      const inputs = inputsForBoardText(model, vdd);
 
       let status = "ready";
       let cycles = 0;

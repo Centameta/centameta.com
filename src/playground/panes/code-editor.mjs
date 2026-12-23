@@ -3,6 +3,7 @@
 
 import { PlaygroundError, COMMAND_ERROR_CODES, isPlainObject } from "../contracts.mjs";
 import { sha256Hex } from "../hash.mjs";
+import { toBoardText } from "../board-text.mjs";
 
 export const EDITOR_SLICE = Object.freeze({
   files: [],
@@ -383,6 +384,8 @@ export function createCodeEditorPane({ store, bus, initialFiles = [] }) {
         { details: { artifactTarget: requested.target, mcuChip: netlist.mcu?.chip ?? null } },
       );
     }
+    // Emit LabWired board text from the edited netlist (§7.4, §9.5 step 2).
+    const { chipYaml, systemYaml } = toBoardText(netlist, { analogStepNs: payload.options?.analogStepNs });
     const artifact = {
       kind: requested.kind ?? "elf",
       sha256: sha,
@@ -392,7 +395,7 @@ export function createCodeEditorPane({ store, bus, initialFiles = [] }) {
     };
     const response = await bus.request(
       "simulation.load.request",
-      { artifact, netlist, options: payload.options ?? {} },
+      { artifact, board: { chipYaml, systemYaml }, options: payload.options ?? {} },
       { source: "code-editor", target: "simulation" },
     );
     if (!response.payload.ok) {

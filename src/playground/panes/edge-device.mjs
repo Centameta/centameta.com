@@ -4,6 +4,7 @@
 import { PlaygroundError, COMMAND_ERROR_CODES, isPlainObject } from "../contracts.mjs";
 import { sha256Hex } from "../hash.mjs";
 import { isHex32 } from "../adapters/nixy-edge.mjs";
+import { switchInputChannel } from "../board-text.mjs";
 
 export const EDGE_SLICE = Object.freeze({
   nodeId: "01010101010101010101010101010101",
@@ -74,7 +75,8 @@ export function createEdgeDevicePane({ store, bus }) {
         const existing = draft.inputs[sw.id];
         next[sw.id] = {
           channel: sw.id,
-          simChannel: sw.id,
+          // The engine input name is the manifest's model-local route key (§7.4).
+          simChannel: switchInputChannel(sw.id),
           label: sw.id,
           unit: "boolean",
           min: 0,

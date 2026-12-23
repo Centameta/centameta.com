@@ -1,7 +1,5 @@
-// Playground shared contracts: schema versions, pane ids, error taxonomy,
-// Circuit Netlist 1.0 validation / ERC / canonicalization, and the reference
-// projection to the LabWired system manifest (mock-adapter tests only; the
-// real netlist-to-manifest adapter is not implemented and deferred, §7.4).
+// Playground shared contracts: schema versions, pane ids, error taxonomy, and
+// Circuit Netlist 1.0 validation / ERC / canonicalization.
 //
 // Contract source: docs/PLAYGROUND_ARCHITECTURE.md (§6, §7, §16).
 // Circuit Netlist 1.0 is the JSON projection/export contract of the LabWired
@@ -9,6 +7,7 @@
 // source of truth; the netlist is not a simulation input. nixy-edge
 // `circuit-core` owns the authoritative schema/canonical JSON/ERC (no solver,
 // no adapter); this module mirrors the blocking checks for browser/UI feedback.
+// Board text is emitted by board-text.mjs (`toBoardText`, §7.4).
 
 import { sha256Hex } from "./hash.mjs";
 
@@ -778,113 +777,8 @@ export function canonicalizeNetlist(netlist) {
 }
 
 // ---------------------------------------------------------------------------
-// Reference LabWired system manifest projection (§7.4 — adapter deferred)
+// Byte formatting helper
 // ---------------------------------------------------------------------------
-
-function spiceNumber(value) {
-  if (value === 0) return "0";
-  const abs = Math.abs(value);
-  if (abs >= 1e-3 && abs < 1e6) return String(value);
-  return value.toExponential(6).replace(/e([+-])0*(\d)/, "e$1$2");
-}
-
-/**
- * Reference projection of a netlist into the LabWired system manifest shape
- * (mock-adapter tests only; the real netlist-to-manifest adapter is not
- * implemented and deferred, §7.4 — the board text is the simulation source of
- * truth and the netlist is its lossy JSON projection). Never touches the
- * labwired repository. Throws PlaygroundError with E_UNSUPPORTED_NETLIST for
- * combinations the analog adapter cannot express.
- */
-export function netlistToLabwiredManifest(netlist) {
-  const validation = validateNetlist(netlist);
-  if (!validation.ok) {
-    throw new PlaygroundError(COMMAND_ERROR_CODES.NETLIST_SCHEMA, "netlist failed schema validation", {
-      details: { errors: validation.errors },
-    });
-  }
-  const errors = ercErrors(runERC(netlist));
-  if (errors.length > 0) {
-    throw new PlaygroundError(COMMAND_ERROR_CODES.ERC, "netlist failed electrical rules checks", {
-      details: { diagnostics: errors },
-    });
-  }
-  if (!netlist.mcu) {
-    throw new PlaygroundError(COMMAND_ERROR_CODES.UNSUPPORTED_NETLIST, "analog co-simulation requires an mcu section");
-  }
-  const groundIds = new Set(netlist.nets.filter((n) => n.kind === "ground").map((n) => n.id));
-  const nodeName = (netId) => (groundIds.has(netId) ? "0" : netId);
-
-  const lines = [`* playground netlist ${netlist.id}`];
-  for (const c of netlist.components) {
-    switch (c.kind) {
-      case "resistor":
-        lines.push(`${c.id} ${nodeName(c.pins.a)} ${nodeName(c.pins.b)} ${spiceNumber(c.resistance.value)}`);
-        break;
-      case "capacitor":
-        lines.push(`${c.id} ${nodeName(c.pins.a)} ${nodeName(c.pins.b)} ${spiceNumber(c.capacitance.value)}`);
-        break;
-      case "voltage_source":
-        lines.push(`${c.id} ${nodeName(c.pins.pos)} ${nodeName(c.pins.neg)} ${spiceNumber(c.voltage.value)}`);
-        break;
-      case "switch":
-        lines.push(
-          `${c.id} ${nodeName(c.pins.a)} ${nodeName(c.pins.b)} ${c.closed ? "1" : "0"} ${spiceNumber(c.on_resistance?.value ?? 0.01)} ${spiceNumber(c.off_resistance?.value ?? 1e12)}`,
-        );
-        break;
-      case "diode":
-        lines.push(
-          `${c.id} ${nodeName(c.pins.anode)} ${nodeName(c.pins.cathode)} ${c.model ?? "DEFAULT"} ${spiceNumber(c.forward_voltage?.value ?? 0.7)}`,
-        );
-        break;
-      case "mcu_gpio":
-        break;
-      default:
-        throw new PlaygroundError(COMMAND_ERROR_CODES.UNSUPPORTED_NETLIST, `component kind "${c.kind}" has no labwired adapter`);
-    }
-  }
-
-  const boardIo = netlist.components
-    .filter((c) => c.kind === "mcu_gpio")
-    .map((c) => ({
-      id: c.id,
-      kind: "gpio",
-      peripheral: "gpio",
-      pin: c.pin,
-      signal: c.pins.pad,
-      active_high: true,
-    }));
-
-  const sources = netlist.components
-    .filter((c) => c.kind === "mcu_gpio" && ["output", "bidirectional"].includes(c.direction))
-    .map((c) => ({ pin: c.pin, net: c.pins.pad, component: c.id }));
-  const outputs = netlist.components
-    .filter((c) => c.kind === "mcu_gpio" && c.direction === "analog_input")
-    .map((c) => ({ pin: c.pin, net: c.pins.pad, component: c.id }));
-
-  return {
-    schema_version: SCHEMA_VERSION,
-    chip: netlist.mcu.chip,
-    core_clock_hz: netlist.mcu.core_clock_hz,
-    board_io: boardIo,
-    cosim_models: [
-      {
-        adapter: "analog",
-        config: {
-          netlist_text: `${lines.join("\n")}\n`,
-          sources,
-          outputs,
-          probes: (netlist.probes ?? []).map((p) => ({
-            id: p.id,
-            kind: p.kind,
-            target: p.net ?? p.component,
-            unit: p.unit,
-          })),
-        },
-      },
-    ],
-  };
-}
 
 export function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
