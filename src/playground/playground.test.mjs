@@ -21,7 +21,6 @@ import {
   ercWarnings,
   canonicalizeNetlist,
   canonicalizeNetlistObject,
-  netlistToLabwiredManifest,
 } from "./contracts.mjs";
 import { validateEnvelope, createBus, MAX_PAYLOAD_BYTES } from "./events.mjs";
 import { createStore } from "./store.mjs";
@@ -35,6 +34,7 @@ import {
   gridTemplateAreas,
 } from "./layout.mjs";
 import { createMockLabwiredEngine, assertEngineAdapter, ENGINE_SESSION_METHODS } from "./adapters/labwired.mjs";
+import { toBoardText, switchInputChannel } from "./board-text.mjs";
 import {
   validateWireMessage,
   projectWireMessage,
@@ -76,6 +76,21 @@ function probe(netlist, id) {
 
 function clone(value) {
   return structuredClone(value);
+}
+
+/**
+ * capacitive-touch-lab without its `i_r1` probe: the fixture declares a
+ * `current` probe on resistor R1, which §7.4 refuses with
+ * E_UNSUPPORTED_NETLIST (no SPICE branch current). Used where a netlist that
+ * emits board text is needed.
+ */
+function touchNetlist(overrides = {}) {
+  const netlist = clone(fixture("capacitive-touch-lab"));
+  netlist.probes = netlist.probes.filter((p) => p.id !== "i_r1");
+  if (overrides.switchClosed !== undefined) {
+    comp(netlist, "SW_FINGER").closed = overrides.switchClosed;
+  }
+  return netlist;
 }
 
 async function settle(playground, type, payload = {}, options = {}) {
@@ -319,20 +334,241 @@ test("ERC: blocking checks produce the documented codes", () => {
   assert.ok(ercWarnings(diags).length >= 2);
 });
 
-test("manifest: netlist projects to LabWired board_io and analog cosim model", () => {
-  const netlist = fixture("rc-oscilloscope-lab");
-  const manifest = netlistToLabwiredManifest(netlist);
-  assert.equal(manifest.chip, "stm32f401");
-  assert.equal(manifest.core_clock_hz, 84000000);
-  assert.deepEqual(manifest.board_io.map((b) => b.pin), ["PA0", "PA5"]);
-  assert.equal(manifest.board_io.find((b) => b.pin === "PA5").signal, "in");
-  assert.equal(manifest.cosim_models[0].adapter, "analog");
-  assert.match(manifest.cosim_models[0].config.netlist_text, /^R1 in out 10000$/m);
-  assert.match(manifest.cosim_models[0].config.netlist_text, /^C1 out 0 1\.000000e-7$/m);
-  assert.equal(manifest.cosim_models[0].config.sources.length, 1);
-  assert.equal(manifest.cosim_models[0].config.outputs.length, 1);
-  assert.equal(manifest.cosim_models[0].config.probes.length, 2);
+// ---------------------------------------------------------------------------
+// 3b. Board-text emission (§7.4)
+// ---------------------------------------------------------------------------
 
+const RC_BOARD_TEXT = [
+  'schema_version: "1.0"',
+  'name: "rc-oscilloscope-lab"',
+  'chip: "stm32f401"',
+  "external_devices: []",
+  "board_io:",
+  '  - id: "GPIO_PA0"',
+  "    kind: adc_input",
+  "    peripheral: adc1",
+  "    pin: 0",
+  "    signal: input",
+  "    active_high: true",
+  '  - id: "GPIO_PA5"',
+  "    kind: led",
+  "    peripheral: gpioa",
+  "    pin: 5",
+  "    signal: output",
+  "    active_high: true",
+  "cosim_models:",
+  '  - id: "circuit"',
+  '    adapter: "analog"',
+  "    step_ns: 100000",
+  "    inputs:",
+  "      ctl_pa5: board.gpio_driven.pa5",
+  "      drv_pa5: board.gpio_pad.pa5",
+  "    outputs:",
+  "      v_out: board.analog.pa0_volts",
+  "    config:",
+  "      vdd: 3.3",
+  "      netlist_text: |",
+  "        CC1 out 0 1.000000e-7",
+  "        RR1 in out 10000",
+  "        Vdrv_pa5 drv_pa5 0 dc 0",
+  "        Sdrv_pa5 drv_pa5 in ctl_pa5 ron=50 roff=1e12",
+  "      probes:",
+  '        v_out: "v(out)"',
+  "      sources:",
+  "        drv_pa5: Vdrv_pa5",
+].join("\n") + "\n";
+
+const TOUCH_BOARD_TEXT = [
+  'schema_version: "1.0"',
+  'name: "capacitive-touch-lab"',
+  'chip: "stm32f401"',
+  "external_devices: []",
+  "board_io:",
+  '  - id: "GPIO_RECV"',
+  "    kind: adc_input",
+  "    peripheral: adc1",
+  "    pin: 0",
+  "    signal: input",
+  "    active_high: true",
+  '  - id: "GPIO_SEND"',
+  "    kind: led",
+  "    peripheral: gpioa",
+  "    pin: 5",
+  "    signal: output",
+  "    active_high: true",
+  "cosim_models:",
+  '  - id: "circuit"',
+  '    adapter: "analog"',
+  "    step_ns: 1000",
+  "    inputs:",
+  "      ctl_pa5: board.gpio_driven.pa5",
+  "      drv_pa5: board.gpio_pad.pa5",
+  "      sw_SW_FINGER: ui.SW_FINGER.closed",
+  "    outputs:",
+  "      v_receive: board.analog.pa0_volts",
+  "    config:",
+  "      vdd: 3.3",
+  "      netlist_text: |",
+  "        CC_FINGER finger 0 1.000000e-10",
+  "        CC_PAD receive 0 2.000000e-11",
+  "        RR1 send receive 1.000000e+6",
+  "        SSW_FINGER receive finger sw_SW_FINGER ron=0.01 roff=1.000000e+12",
+  "        Vdrv_pa5 drv_pa5 0 dc 0",
+  "        Sdrv_pa5 drv_pa5 send ctl_pa5 ron=50 roff=1e12",
+  "      probes:",
+  '        v_receive: "v(receive)"',
+  "      sources:",
+  "        drv_pa5: Vdrv_pa5",
+].join("\n") + "\n";
+
+const CHIP_CATALOG_STM32F401 = JSON.parse(readFileSync(join(here, "chips", "stm32f401.json"), "utf8"));
+
+test("board-text: rc-oscilloscope-lab emits the §7.4 chip and system YAML golden", () => {
+  const netlist = fixture("rc-oscilloscope-lab");
+  const { chipYaml, systemYaml } = toBoardText(netlist, { analogStepNs: 100000 });
+
+  // chipYaml is the pinned descriptor text, never generated.
+  assert.equal(chipYaml, CHIP_CATALOG_STM32F401.yaml);
+  assert.match(chipYaml, /^name: "stm32f401re"$/m);
+  assert.match(chipYaml, /^cpu_hz: 84_000_000$/m);
+  assert.match(chipYaml, /^gpio_output_ohms: 50$/m);
+  assert.equal(systemYaml, RC_BOARD_TEXT);
+
+  // Pure and deterministic: same canonical netlist + options -> byte-identical
+  // output; array order in the input does not change the bytes.
+  const shuffled = clone(netlist);
+  shuffled.components.reverse();
+  shuffled.probes.reverse();
+  shuffled.nets.reverse();
+  assert.deepEqual(toBoardText(shuffled), { chipYaml, systemYaml });
+  assert.equal(toBoardText(netlist).systemYaml, RC_BOARD_TEXT); // default analogStepNs is 100000
+
+  // The emitted text is parseable by the scaffold's YAML subset parser.
+  const manifest = parseYaml(systemYaml);
+  assert.equal(manifest.chip, "stm32f401");
+  assert.equal(manifest.cpu_hz, undefined); // 84 MHz equals the descriptor's cpu_hz
+  assert.deepEqual(manifest.board_io, [
+    { id: "GPIO_PA0", kind: "adc_input", peripheral: "adc1", pin: 0, signal: "input", active_high: true },
+    { id: "GPIO_PA5", kind: "led", peripheral: "gpioa", pin: 5, signal: "output", active_high: true },
+  ]);
+  const model = manifest.cosim_models[0];
+  assert.equal(model.adapter, "analog");
+  assert.deepEqual(model.inputs, { ctl_pa5: "board.gpio_driven.pa5", drv_pa5: "board.gpio_pad.pa5" });
+  assert.deepEqual(model.outputs, { v_out: "board.analog.pa0_volts" });
+  assert.deepEqual(model.config.probes, { v_out: "v(out)" });
+  assert.deepEqual(model.config.sources, { drv_pa5: "Vdrv_pa5" });
+  assert.equal(
+    model.config.netlist_text,
+    "CC1 out 0 1.000000e-7\nRR1 in out 10000\nVdrv_pa5 drv_pa5 0 dc 0\nSdrv_pa5 drv_pa5 in ctl_pa5 ron=50 roff=1e12\n",
+  );
+});
+
+test("board-text: capacitive-touch-lab golden (switch + driven pad); raw fixture is refused", () => {
+  const netlist = touchNetlist();
+  const { chipYaml, systemYaml } = toBoardText(netlist, { analogStepNs: 1000 });
+  assert.equal(chipYaml, CHIP_CATALOG_STM32F401.yaml);
+  assert.equal(systemYaml, TOUCH_BOARD_TEXT);
+  assert.equal(toBoardText(netlist, { analogStepNs: 1000 }).systemYaml, TOUCH_BOARD_TEXT);
+
+  const manifest = parseYaml(systemYaml);
+  assert.deepEqual(manifest.cosim_models[0].inputs, {
+    ctl_pa5: "board.gpio_driven.pa5",
+    drv_pa5: "board.gpio_pad.pa5",
+    sw_SW_FINGER: "ui.SW_FINGER.closed",
+  });
+  assert.deepEqual(manifest.cosim_models[0].outputs, { v_receive: "board.analog.pa0_volts" });
+  // gpio_level probes add no config.probes entry (they observe the board_io binding).
+  assert.deepEqual(manifest.cosim_models[0].config.probes, { v_receive: "v(receive)" });
+
+  // The unmodified fixture declares a current probe on resistor R1: no SPICE
+  // branch current exists, so emission must fail rather than approximate.
+  assert.throws(
+    () => toBoardText(fixture("capacitive-touch-lab")),
+    (err) => err instanceof PlaygroundError && err.code === COMMAND_ERROR_CODES.UNSUPPORTED_NETLIST && /i_r1/.test(err.message),
+  );
+});
+
+test("board-text: input, bidirectional, diode, voltage_source, capacitor ic and cpu_hz override", () => {
+  const netlist = {
+    schema_version: "1.0",
+    id: "synthetic-board",
+    mcu: { id: "mcu1", chip: "stm32f401", core_clock_hz: 42000000 },
+    components: [
+      { id: "C1", kind: "capacitor", capacitance: { value: 1e-6, unit: "F" }, initial_voltage: { value: 0, unit: "V" }, pins: { a: "sig", b: "gnd" } },
+      { id: "D1", kind: "diode", pins: { anode: "sig", cathode: "gnd" } },
+      { id: "GPIO_PA1", kind: "mcu_gpio", mcu: "mcu1", pin: "PA1", direction: "input", pins: { pad: "btn" } },
+      { id: "GPIO_PA5", kind: "mcu_gpio", mcu: "mcu1", pin: "PA5", direction: "bidirectional", pins: { pad: "sig" } },
+      { id: "GPIO_PB0", kind: "mcu_gpio", mcu: "mcu1", pin: "PB0", direction: "analog_input", pins: { pad: "sig" } },
+      { id: "R1", kind: "resistor", resistance: { value: 1000, unit: "ohm" }, pins: { a: "vdd", b: "sig" } },
+      { id: "R2", kind: "resistor", resistance: { value: 1000, unit: "ohm" }, pins: { a: "btn", b: "gnd" } },
+      { id: "V1", kind: "voltage_source", voltage: { value: 5, unit: "V" }, pins: { pos: "vdd", neg: "gnd" } },
+    ],
+    nets: [
+      { id: "btn", kind: "signal" },
+      { id: "gnd", kind: "ground" },
+      { id: "sig", kind: "signal" },
+      { id: "vdd", kind: "power", voltage: { value: 5, unit: "V" } },
+    ],
+    probes: [
+      { id: "i_d1", kind: "current", component: "D1", unit: "A" },
+      { id: "pa5_lvl", kind: "gpio_level", component: "GPIO_PA5", unit: "logic" },
+      { id: "v_sig", kind: "net_voltage", net: "sig", unit: "V" },
+    ],
+  };
+  const { systemYaml } = toBoardText(netlist);
+  const manifest = parseYaml(systemYaml);
+
+  // cpu_hz override: 42 MHz differs from the descriptor's 84 MHz.
+  assert.equal(manifest.cpu_hz, 42000000);
+  assert.ok(systemYaml.indexOf("chip:") < systemYaml.indexOf("cpu_hz:"));
+  assert.deepEqual(manifest.board_io, [
+    { id: "GPIO_PA1", kind: "button", peripheral: "gpioa", pin: 1, signal: "input", active_high: true },
+    { id: "GPIO_PA5", kind: "led", peripheral: "gpioa", pin: 5, signal: "output", active_high: true },
+    { id: "GPIO_PB0", kind: "adc_input", peripheral: "adc1", pin: 8, signal: "input", active_high: true },
+  ]);
+  const model = manifest.cosim_models[0];
+  assert.deepEqual(model.inputs, { ctl_pa5: "board.gpio_driven.pa5", drv_pa5: "board.gpio_pad.pa5" });
+  // bidirectional adds in_pa5; input pad adds in_pa1; analog_input aliases to its probe id.
+  assert.deepEqual(model.outputs, {
+    in_pa1: "board.gpio_in.pa1",
+    in_pa5: "board.gpio_in.pa5",
+    v_sig: "board.analog.pb0_volts",
+  });
+  assert.deepEqual(model.config.probes, { i_d1: "i(DD1)", v_sig: "v(sig)" });
+  assert.equal(model.config.vdd, 5);
+  assert.equal(
+    model.config.netlist_text,
+    [
+      "CC1 sig 0 1.000000e-6 ic=0",
+      "DD1 sig 0 D",
+      "RR1 vdd sig 1000",
+      "RR2 btn 0 1000",
+      "VV1 vdd 0 dc 5",
+      "Vdrv_pa5 drv_pa5 0 dc 0",
+      "Sdrv_pa5 drv_pa5 sig ctl_pa5 ron=50 roff=1e12",
+      "",
+    ].join("\n"),
+  );
+
+  // Analog input pad with no matching net_voltage probe falls back to adc_<pad>.
+  const noProbe = clone(netlist);
+  noProbe.probes = noProbe.probes.filter((p) => p.id !== "v_sig");
+  const aliased = parseYaml(toBoardText(noProbe).systemYaml);
+  assert.deepEqual(aliased.cosim_models[0].outputs, {
+    adc_pb0: "board.analog.pb0_volts",
+    in_pa1: "board.gpio_in.pa1",
+    in_pa5: "board.gpio_in.pa5",
+  });
+});
+
+test("board-text: E_UNSUPPORTED_NETLIST covers the §7.4 precondition table", () => {
+  const unsupported = (netlist, pattern) =>
+    assert.throws(
+      () => toBoardText(netlist),
+      (err) => err instanceof PlaygroundError && err.code === COMMAND_ERROR_CODES.UNSUPPORTED_NETLIST && pattern.test(err.message),
+    );
+
+  // no mcu section (schema-valid, ERC-clean)
   const noMcu = {
     schema_version: "1.0",
     id: "no-mcu-lab",
@@ -348,11 +584,70 @@ test("manifest: netlist projects to LabWired board_io and analog cosim model", (
   };
   assert.equal(validateNetlist(noMcu).ok, true);
   assert.deepEqual(runERC(noMcu), []);
-  assert.throws(() => netlistToLabwiredManifest(noMcu), (err) => err.code === COMMAND_ERROR_CODES.UNSUPPORTED_NETLIST);
+  unsupported(noMcu, /no mcu section/);
 
-  const badErc = clone(netlist);
-  comp(badErc, "R1").resistance = { value: -1, unit: "ohm" };
-  assert.throws(() => netlistToLabwiredManifest(badErc), (err) => err instanceof PlaygroundError && err.code === COMMAND_ERROR_CODES.NETLIST_SCHEMA);
+  // unknown chip catalog id
+  const unknownChip = clone(fixture("rc-oscilloscope-lab"));
+  unknownChip.mcu.chip = "stm32h743";
+  unsupported(unknownChip, /not in the pinned chip catalog/);
+
+  // pad not resolvable in the chip descriptor
+  const unknownPad = clone(fixture("rc-oscilloscope-lab"));
+  comp(unknownPad, "GPIO_PA5").pin = "PZ5";
+  unsupported(unknownPad, /does not resolve to a GPIO pad/);
+
+  // two ground nets
+  const twoGrounds = clone(fixture("rc-oscilloscope-lab"));
+  twoGrounds.nets.push({ id: "gnd2", kind: "ground" });
+  twoGrounds.components.push({ id: "R2", kind: "resistor", resistance: { value: 1000, unit: "ohm" }, pins: { a: "out", b: "gnd2" } });
+  unsupported(twoGrounds, /more than one ground net/);
+
+  // two distinct power rail voltages
+  const twoRails = clone(fixture("rc-oscilloscope-lab"));
+  twoRails.nets.push({ id: "v33", kind: "power", voltage: { value: 3.3, unit: "V" } });
+  twoRails.nets.push({ id: "v50", kind: "power", voltage: { value: 5, unit: "V" } });
+  twoRails.components.push({ id: "R2", kind: "resistor", resistance: { value: 1000, unit: "ohm" }, pins: { a: "v33", b: "out" } });
+  twoRails.components.push({ id: "R3", kind: "resistor", resistance: { value: 1000, unit: "ohm" }, pins: { a: "v50", b: "in" } });
+  unsupported(twoRails, /more than one distinct power rail voltage/);
+
+  // analog_input pad absent from the descriptor's analog_pins (PB2 is a gpio pad, not an ADC input)
+  const noAnalogPin = clone(fixture("rc-oscilloscope-lab"));
+  comp(noAnalogPin, "GPIO_PA0").pin = "PB2";
+  unsupported(noAnalogPin, /analog_input pad PB2 is not in chip descriptor/);
+
+  // diode carrying forward_voltage
+  const diodeForward = clone(fixture("rc-oscilloscope-lab"));
+  diodeForward.components.push({
+    id: "D1",
+    kind: "diode",
+    forward_voltage: { value: 0.7, unit: "V" },
+    pins: { anode: "out", cathode: "gnd" },
+  });
+  unsupported(diodeForward, /diode D1 carries forward_voltage/);
+
+  // current probe on a resistor (the raw capacitive-touch-lab fixture)
+  unsupported(fixture("capacitive-touch-lab"), /current probe i_r1 targets resistor R1/);
+
+  // no analog probe at all: config.probes would be empty, which LabWired refuses
+  const noAnalogProbe = clone(fixture("rc-oscilloscope-lab"));
+  noAnalogProbe.probes = noAnalogProbe.probes.filter((p) => p.kind !== "net_voltage");
+  unsupported(noAnalogProbe, /no net_voltage or current probe/);
+
+  // E_NETLIST_SCHEMA still wins over the unsupported preconditions
+  const badSchema = clone(fixture("rc-oscilloscope-lab"));
+  comp(badSchema, "R1").resistance = { value: -1, unit: "ohm" };
+  assert.throws(
+    () => toBoardText(badSchema),
+    (err) => err instanceof PlaygroundError && err.code === COMMAND_ERROR_CODES.NETLIST_SCHEMA && err.details.errors.length > 0,
+  );
+
+  // E_ERC: schema-valid, electrically invalid (empty signal net)
+  const badErc = clone(fixture("rc-oscilloscope-lab"));
+  badErc.nets.push({ id: "spare", kind: "signal" });
+  assert.throws(
+    () => toBoardText(badErc),
+    (err) => err instanceof PlaygroundError && err.code === COMMAND_ERROR_CODES.ERC && err.details.diagnostics.length > 0,
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -490,8 +785,9 @@ test("store: single-owner writes, revisions, subscriptions, frozen reads", () =>
 // 6. Playground wiring + simulation lifecycle (§8)
 // ---------------------------------------------------------------------------
 
-async function bootPlayground({ netlist = "rc-oscilloscope-lab", now } = {}) {
-  const playground = await createPlayground({ initialNetlist: fixture(netlist), now });
+async function bootPlayground({ netlist = "rc-oscilloscope-lab", now, adapter } = {}) {
+  const initialNetlist = typeof netlist === "string" ? fixture(netlist) : netlist;
+  const playground = await createPlayground({ initialNetlist, now, adapter });
   return playground;
 }
 
@@ -532,7 +828,10 @@ test("simulation: load, run, pump, pause, step, reset, stale netlist", async () 
   let sim = store.read("simulation");
   assert.equal(sim.status, "ready");
   assert.equal(sim.artifactHash, artifact.sha256);
-  assert.deepEqual(sim.channels.map((c) => c.id), ["pa5_level", "v_out"]);
+  // Channels come from the emitted board text: config.probes (v_out) plus the
+  // board_io logic binding (GPIO_PA5 led); the gpio_level probe adds no SPICE probe.
+  assert.deepEqual(sim.channels.map((c) => c.id), ["v_out", "GPIO_PA5"]);
+  assert.equal(sim.clockHz, 84_000_000);
   assert.equal(sim.fidelityGaps.length, 1);
   assert.equal(sim.capabilities.analog, true);
 
@@ -609,7 +908,7 @@ test("simulation: load, run, pump, pause, step, reset, stale netlist", async () 
 });
 
 test("simulation: target mismatch, failed load keeps prior session, snapshots, inputs", async () => {
-  const playground = await bootPlayground({ netlist: "capacitive-touch-lab" });
+  const playground = await bootPlayground({ netlist: touchNetlist() });
   const { store } = playground;
 
   const saved = await settle(playground, "editor.file.save.request", { path: "src/main.c", content: "int main(void) { return 0; }\n" });
@@ -631,6 +930,7 @@ test("simulation: target mismatch, failed load keeps prior session, snapshots, i
   const loaded = await settle(playground, "editor.artifact.load.request", { artifact });
   assert.equal(loaded.ok, true);
   assert.equal(store.read("simulation").status, "ready");
+  assert.equal(store.read("simulation").clockHz, 84_000_000);
 
   // Failed second load (bad target) preserves the ready session.
   const failedLoad = await settle(playground, "editor.artifact.load.request", {
@@ -641,21 +941,33 @@ test("simulation: target mismatch, failed load keeps prior session, snapshots, i
   assert.equal(store.read("simulation").status, "ready");
 
   // A direct engine-level load failure records lastError and keeps the session.
+  const { chipYaml, systemYaml } = toBoardText(touchNetlist());
   const directFail = await settle(playground, "simulation.load.request", {
     artifact: {
       ...artifact,
       target: "nrf52840",
       bytes: playground.panes["code-editor"].artifactBytes(artifact.sha256),
     },
-    netlist: fixture("capacitive-touch-lab"),
+    board: { chipYaml, systemYaml },
   });
   assert.equal(directFail.ok, false);
+  assert.equal(directFail.error.code, COMMAND_ERROR_CODES.ARTIFACT_TARGET_MISMATCH);
   assert.equal(store.read("simulation").status, "ready");
   assert.equal(store.read("simulation").lastError.code, COMMAND_ERROR_CODES.ARTIFACT_TARGET_MISMATCH);
+
+  // The netlist is never a session input: a netlist-only load is rejected.
+  const netlistOnly = await settle(playground, "simulation.load.request", {
+    artifact: { ...artifact, bytes: playground.panes["code-editor"].artifactBytes(artifact.sha256) },
+    netlist: fixture("rc-oscilloscope-lab"),
+  });
+  assert.equal(netlistOnly.ok, false);
+  assert.equal(netlistOnly.error.code, COMMAND_ERROR_CODES.VALIDATION);
+  assert.equal(store.read("simulation").status, "ready");
 
   // Edge device virtual inputs are derived from netlist switches.
   const edge = store.read("edge");
   assert.deepEqual(Object.keys(edge.inputs), ["SW_FINGER"]);
+  assert.equal(edge.inputs.SW_FINGER.simChannel, switchInputChannel("SW_FINGER"));
 
   const inputResponse = await settle(playground, "edge.set_input.request", { channel: "SW_FINGER", value: 1 });
   assert.equal(inputResponse.ok, true);
@@ -663,7 +975,7 @@ test("simulation: target mismatch, failed load keeps prior session, snapshots, i
   assert.equal(store.read("edge").inputs.SW_FINGER.value, 1);
   assert.deepEqual(playground.panes.simulation.journal().at(-1), {
     timeNs: 0,
-    channel: "SW_FINGER",
+    channel: switchInputChannel("SW_FINGER"),
     value: 1,
     component: "SW_FINGER",
   });
@@ -692,23 +1004,125 @@ test("simulation: target mismatch, failed load keeps prior session, snapshots, i
 test("engine adapter: mock satisfies the documented session surface", async () => {
   const adapter = createMockLabwiredEngine();
   assert.equal(assertEngineAdapter(adapter), adapter);
+  const { chipYaml, systemYaml } = toBoardText(fixture("rc-oscilloscope-lab"), { analogStepNs: 1000 });
   const session = await adapter.createSession({
     firmware: new Uint8Array([1, 2, 3]),
-    netlist: fixture("rc-oscilloscope-lab"),
-    systemManifest: netlistToLabwiredManifest(fixture("rc-oscilloscope-lab")),
+    board: { chipYaml, systemYaml },
     options: { maxCyclesPerBudget: 1000, analogStepNs: 1000 },
   });
   for (const method of ENGINE_SESSION_METHODS) {
     assert.equal(typeof session[method], "function", `missing ${method}`);
   }
+  // Channels and inputs are read from the emitted board text.
+  assert.deepEqual((await session.readAnalogChannels()).map((c) => c.id), ["v_out", "GPIO_PA5"]);
+  assert.deepEqual((await session.listInputs()).map((i) => [i.channel, i.value]), [
+    ["ctl_pa5", 0],
+    ["drv_pa5", 0],
+  ]);
   await session.stepBudget({ cycles: 1000 });
   const batch = await session.readTrace(0, 100);
   assert.ok(batch.samples.length > 0);
   assert.equal(batch.samples[0].time_ns, 1000);
+
+  // A switch netlist exposes its `sw_<id>` input at 0 (ui.* routes start at 0).
+  const touch = toBoardText(touchNetlist({ switchClosed: true }), { analogStepNs: 1000 });
+  const touchSession = await adapter.createSession({
+    firmware: new Uint8Array([1, 2, 3]),
+    board: touch,
+    options: { maxCyclesPerBudget: 1000, analogStepNs: 1000 },
+  });
+  const switchInput = (await touchSession.listInputs()).find((i) => i.channel === switchInputChannel("SW_FINGER"));
+  assert.equal(switchInput.value, 0);
+  await touchSession.setInput({ channel: switchInput.channel, value: 1 });
+  assert.equal((await touchSession.listInputs()).find((i) => i.channel === switchInput.channel).value, 1);
+
+  // cpu_hz: chipYaml cpu_hz is the base clock; systemYaml cpu_hz overrides it.
+  const overrideNetlist = fixture("rc-oscilloscope-lab");
+  overrideNetlist.mcu.core_clock_hz = 42_000_000;
+  const override = await adapter.createSession({
+    firmware: new Uint8Array([1, 2, 3]),
+    board: toBoardText(overrideNetlist, { analogStepNs: 1000 }),
+    options: { maxCyclesPerBudget: 1000, analogStepNs: 1000 },
+  });
+  await override.stepBudget({ cycles: 1000 });
+  assert.equal(override.state().timeNs, Math.floor((1000 * 1e9) / 42_000_000));
+
   await assert.rejects(
-    () => adapter.createSession({ firmware: new Uint8Array(), netlist: fixture("rc-oscilloscope-lab"), systemManifest: {} }),
+    () => adapter.createSession({ firmware: new Uint8Array(), board: { chipYaml: "", systemYaml: "" } }),
     (err) => err.code === COMMAND_ERROR_CODES.ENGINE,
   );
+  await assert.rejects(
+    () => adapter.createSession({ firmware: new Uint8Array([1]), board: { chipYaml, systemYaml: "name: [unterminated" } }),
+    (err) => err.code === COMMAND_ERROR_CODES.ENGINE,
+  );
+  await assert.rejects(
+    () => adapter.createSession({ firmware: new Uint8Array([1]), board: { chipYaml: "name: x\n", systemYaml } }),
+    (err) => err.code === COMMAND_ERROR_CODES.ENGINE,
+  );
+});
+
+test("simulation: declared switch.closed is applied with setInput before the first step", async () => {
+  const base = createMockLabwiredEngine();
+  const setInputCalls = [];
+  const recording = {
+    abi: base.abi,
+    capabilities: () => base.capabilities(),
+    async createSession(input) {
+      const session = await base.createSession(input);
+      const setInput = session.setInput.bind(session);
+      session.setInput = async (arg) => {
+        setInputCalls.push({ ...arg });
+        return setInput(arg);
+      };
+      return session;
+    },
+  };
+  const playground = await bootPlayground({ netlist: touchNetlist({ switchClosed: true }), adapter: recording });
+  const built = await settle(playground, "editor.build.request", {
+    target: { mcu: "mcu1", chip: "stm32f401", arch: "arm" },
+    files: [{ path: "src/main.c", content: "int main(void){return 0;}\n" }],
+  });
+  assert.equal(built.payload.ok, true);
+  const loaded = await settle(playground, "editor.artifact.load.request", { artifact: built.payload.artifact });
+  assert.equal(loaded.ok, true);
+  // ui.* routes start at 0, so the declared closed state is seeded on load.
+  assert.deepEqual(setInputCalls, [{ channel: switchInputChannel("SW_FINGER"), value: 1, component: "SW_FINGER" }]);
+  // Reset rebuilds from the same board text and seeds the input again.
+  const reset = await settle(playground, "simulation.reset.request", {});
+  assert.equal(reset.payload.status, "ready");
+  assert.deepEqual(setInputCalls, [
+    { channel: switchInputChannel("SW_FINGER"), value: 1, component: "SW_FINGER" },
+    { channel: switchInputChannel("SW_FINGER"), value: 1, component: "SW_FINGER" },
+  ]);
+  await playground.dispose();
+
+  // An open switch needs no seeding: the ui.* default of 0 already matches.
+  const openCalls = [];
+  const openBase = createMockLabwiredEngine();
+  const openPlayground = await bootPlayground({
+    netlist: touchNetlist({ switchClosed: false }),
+    adapter: {
+      abi: openBase.abi,
+      capabilities: () => openBase.capabilities(),
+      async createSession(input) {
+        const session = await openBase.createSession(input);
+        const setInput = session.setInput.bind(session);
+        session.setInput = async (arg) => {
+          openCalls.push({ ...arg });
+          return setInput(arg);
+        };
+        return session;
+      },
+    },
+  });
+  const openBuilt = await settle(openPlayground, "editor.build.request", {
+    target: { mcu: "mcu1", chip: "stm32f401", arch: "arm" },
+    files: [{ path: "src/main.c", content: "int main(void){return 0;}\n" }],
+  });
+  const openLoaded = await settle(openPlayground, "editor.artifact.load.request", { artifact: openBuilt.payload.artifact });
+  assert.equal(openLoaded.ok, true);
+  assert.deepEqual(openCalls, []);
+  await openPlayground.dispose();
 });
 
 // ---------------------------------------------------------------------------
@@ -883,7 +1297,7 @@ test("wire protocol: JSON projection, version rules, topics", () => {
 
 test("edge → server → dashboard: telemetry, dedupe, freshness, config, commands", async () => {
   let clock = 1_000_000;
-  const playground = await bootPlayground({ netlist: "capacitive-touch-lab", now: () => clock });
+  const playground = await bootPlayground({ netlist: touchNetlist(), now: () => clock });
   const { store, panes } = playground;
 
   // Connect the simulated broker.
@@ -1034,7 +1448,7 @@ test("edge → server → dashboard: telemetry, dedupe, freshness, config, comma
   });
   assert.equal(inputCmd.payload.status, "confirmed");
   assert.equal(store.read("edge").inputs.SW_FINGER.value, 1);
-  assert.equal(playground.panes.simulation.journal().at(-1).channel, "SW_FINGER");
+  assert.equal(playground.panes.simulation.journal().at(-1).channel, switchInputChannel("SW_FINGER"));
 
   // Dashboard command → server.reconnect.
   const reconnect = await settle(playground, "dashboard.command.request", {

@@ -39,7 +39,9 @@ Pages serves the repository root; `DEPLOY.md` also lists Netlify/Vercel).
 - `docs/PLAYGROUND_ARCHITECTURE.md` is the contract source: netlist schema,
   message catalog, or pane slice changes must update the blueprint and
   `src/playground/` together; `nixy-edge`'s `circuit-core` crate is
-  authoritative for the Rust netlist schema.
+  authoritative for the Rust side of the Circuit Netlist 1.0 JSON projection
+  (schema, canonical JSON, ERC — no solver, no LabWired adapter). LabWired board
+  text (chip YAML + system manifest YAML) is the simulation source of truth.
 - `CHANGELOG.md` follows Keep a Changelog + SemVer; `VERSION` is the version
   source.
 

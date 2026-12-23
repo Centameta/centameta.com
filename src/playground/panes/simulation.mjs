@@ -1,14 +1,9 @@
 // Simulation Pane controller (§8): engine session lifecycle, transport
 // controls, simulated clock authority, trace/serial streams.
 
-import {
-  PlaygroundError,
-  COMMAND_ERROR_CODES,
-  validateNetlist,
-  runERC,
-  ercErrors,
-  netlistToLabwiredManifest,
-} from "../contracts.mjs";
+import { PlaygroundError, COMMAND_ERROR_CODES, isPlainObject } from "../contracts.mjs";
+import { parseYaml } from "../session.mjs";
+import { switchInputChannel } from "../board-text.mjs";
 import { assertEngineAdapter, assertEngineSession } from "../adapters/labwired.mjs";
 
 export const SIMULATION_SLICE = Object.freeze({
@@ -46,7 +41,7 @@ export function createSimulationPane({ store, bus, adapter }) {
   const engine = assertEngineAdapter(adapter);
   let session = null;
   let artifactBytes = null;
-  let loadedNetlist = null;
+  let loadedBoard = null;
   let loadOptions = {};
   const journal = [];
   let disposed = false;
@@ -146,21 +141,23 @@ export function createSimulationPane({ store, bus, adapter }) {
     return engineState;
   }
 
+  /**
+   * `ui.*` routes start at 0, so a switch the netlist declares `closed` is
+   * applied with `setInput` before the first step (§7.4). Board text carries no
+   * initial switch state; the circuit store is the source for the declared value.
+   */
+  async function seedSwitchInputs(target) {
+    const switches = (store.read("circuit").netlist.components ?? []).filter((c) => c.kind === "switch" && c.closed);
+    if (switches.length === 0) return;
+    const channels = new Set((await target.listInputs()).map((input) => input.channel));
+    for (const sw of switches) {
+      const channel = switchInputChannel(sw.id);
+      if (channels.has(channel)) await target.setInput({ channel, value: 1, component: sw.id });
+    }
+  }
+
   async function loadSession(payload) {
-    const { artifact, netlist, options = {} } = payload;
-    if (!netlist) throw new PlaygroundError(COMMAND_ERROR_CODES.VALIDATION, "simulation.load requires a netlist");
-    const validation = validateNetlist(netlist);
-    if (!validation.ok) {
-      throw new PlaygroundError(COMMAND_ERROR_CODES.NETLIST_SCHEMA, "netlist failed schema validation", {
-        details: { errors: validation.errors },
-      });
-    }
-    const erc = ercErrors(runERC(netlist));
-    if (erc.length > 0) {
-      throw new PlaygroundError(COMMAND_ERROR_CODES.ERC, "netlist failed electrical rules checks", {
-        details: { diagnostics: erc },
-      });
-    }
+    const { artifact, board, options = {} } = payload;
     if (!artifact || typeof artifact !== "object") {
       throw new PlaygroundError(COMMAND_ERROR_CODES.VALIDATION, "simulation.load requires an artifact");
     }
@@ -173,27 +170,57 @@ export function createSimulationPane({ store, bus, adapter }) {
     if (typeof artifact.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(artifact.sha256)) {
       throw new PlaygroundError(COMMAND_ERROR_CODES.VALIDATION, "artifact.sha256 must be 64 lowercase hex chars");
     }
-    if (artifact.target !== undefined && artifact.target !== netlist.mcu?.chip) {
+    if (
+      !isPlainObject(board) ||
+      typeof board.chipYaml !== "string" ||
+      board.chipYaml.trim().length === 0 ||
+      typeof board.systemYaml !== "string" ||
+      board.systemYaml.trim().length === 0
+    ) {
       throw new PlaygroundError(
-        COMMAND_ERROR_CODES.ARTIFACT_TARGET_MISMATCH,
-        `artifact targets "${artifact.target}" but netlist MCU is "${netlist.mcu?.chip}"`,
-        { details: { artifactTarget: artifact.target, mcuChip: netlist.mcu?.chip ?? null } },
+        COMMAND_ERROR_CODES.VALIDATION,
+        "simulation.load requires board: { chipYaml, systemYaml } (LabWired board text)",
       );
     }
 
-    const manifest = netlistToLabwiredManifest(netlist);
+    // Parse the board text up front: malformed YAML is a load error, not an
+    // engine surprise. `parseYaml` throws PlaygroundError(E_VALIDATION).
+    const chipDescriptor = parseYaml(board.chipYaml);
+    const systemManifest = parseYaml(board.systemYaml);
+    if (!isPlainObject(chipDescriptor) || !isPlainObject(systemManifest)) {
+      throw new PlaygroundError(COMMAND_ERROR_CODES.VALIDATION, "board text must be YAML mappings");
+    }
+    const boardChip = systemManifest.chip;
+    if (typeof boardChip !== "string" || boardChip.length === 0) {
+      throw new PlaygroundError(COMMAND_ERROR_CODES.VALIDATION, "board systemYaml must declare chip");
+    }
+    if (artifact.target !== undefined && artifact.target !== boardChip) {
+      throw new PlaygroundError(
+        COMMAND_ERROR_CODES.ARTIFACT_TARGET_MISMATCH,
+        `artifact targets "${artifact.target}" but board chip is "${boardChip}"`,
+        { details: { artifactTarget: artifact.target, boardChip } },
+      );
+    }
+
+    // Board clock: SystemManifest.cpu_hz overrides ChipDescriptor::cpu_hz.
+    const clockHz = Number.isInteger(systemManifest.cpu_hz)
+      ? systemManifest.cpu_hz
+      : Number.isFinite(chipDescriptor.cpu_hz)
+        ? chipDescriptor.cpu_hz
+        : 0;
+
     const nextSession = await engine.createSession({
       firmware: artifact.bytes,
-      netlist,
-      systemManifest: manifest,
+      board: { chipYaml: board.chipYaml, systemYaml: board.systemYaml },
       options: { maxCyclesPerBudget: options.maxCyclesPerBudget ?? 8400, analogStepNs: options.analogStepNs },
     });
     assertEngineSession(nextSession);
+    await seedSwitchInputs(nextSession);
 
     const previous = session;
     session = nextSession;
     artifactBytes = artifact.bytes;
-    loadedNetlist = netlist;
+    loadedBoard = { chipYaml: board.chipYaml, systemYaml: board.systemYaml };
     loadOptions = { ...options };
     if (previous) {
       try {
@@ -208,13 +235,13 @@ export function createSimulationPane({ store, bus, adapter }) {
     const circuitRevision = store.read("circuit").netlistRevision;
     persistEngineState(engineState, {
       status: "ready",
-      clockHz: netlist.mcu.core_clock_hz,
+      clockHz,
       artifactHash: artifact.sha256,
       artifact: {
         kind: artifact.kind,
         sha256: artifact.sha256,
         sizeBytes: artifact.bytes.length,
-        target: artifact.target ?? netlist.mcu.chip,
+        target: artifact.target ?? boardChip,
       },
       netlistRevision: circuitRevision,
       netlistStale: false,
@@ -308,18 +335,18 @@ export function createSimulationPane({ store, bus, adapter }) {
   });
 
   bus.register("simulation.reset.request", async () => {
-    if (!session || !artifactBytes || !loadedNetlist) {
+    if (!session || !artifactBytes || !loadedBoard) {
       throw new PlaygroundError(COMMAND_ERROR_CODES.STATE, "nothing to reset; no loaded session");
     }
     try {
       await session.dispose();
       const nextSession = await engine.createSession({
         firmware: artifactBytes,
-        netlist: loadedNetlist,
-        systemManifest: netlistToLabwiredManifest(loadedNetlist),
+        board: loadedBoard,
         options: { maxCyclesPerBudget: loadOptions.maxCyclesPerBudget ?? 8400, analogStepNs: loadOptions.analogStepNs },
       });
       assertEngineSession(nextSession);
+      await seedSwitchInputs(nextSession);
       session = nextSession;
       const engineState = session.state();
       persistEngineState(engineState, {

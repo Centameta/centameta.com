@@ -12,22 +12,34 @@ circuit, and simulation panels through `session.mjs` and `session-render.mjs`.
 The six-pane scaffold below stays the contract for later phases (editor,
 edge-device, server, dashboard panes, and the real LabWired engine).
 
+The simulation source of truth is **LabWired board text** (chip YAML + system
+manifest YAML, including inline `cosim_models[].config.netlist_text`), owned by
+LabWired. Circuit Netlist 1.0 in `contracts.mjs` is the JSON projection/export
+contract of that board text, mirrored from `nixy-edge` `circuit-core`; it is
+not a simulation input. The read-only page derives its circuit panel from the
+board text in `session.jsonl` and does not use Circuit Netlist 1.0. The
+editable-circuit session is board-text-driven: the Circuit pane emits chip YAML
++ system manifest YAML from the edited netlist with `toBoardText()` (§7.4), and
+the Simulation pane and engine adapter take `board: {chipYaml, systemYaml}`.
+
 ## Module map
 
 | Path | Role |
 | --- | --- |
-| `contracts.mjs` | Schema versions, pane ids, error taxonomy, Circuit Netlist 1.0 validation / ERC / canonicalization, LabWired manifest projection |
+| `contracts.mjs` | Schema versions, pane ids, error taxonomy, Circuit Netlist 1.0 (JSON projection of the LabWired board text) validation / ERC / canonicalization |
+| `board-text.mjs` | Board-text emitter (§7.4): `toBoardText(netlist, options) -> {chipYaml, systemYaml}`, `board_io`/route/SPICE-subset emission, `E_UNSUPPORTED_NETLIST` preconditions |
+| `chips/stm32f401.json` | Pinned chip catalog entry: verbatim LabWired `configs/chips/stm32f401.yaml` text plus pad metadata (`name`, `cpu_hz`, `io_voltage_v`, `gpio_output_ohms`, `analog_pins`) |
 | `events.mjs` | Envelope validation, typed bus, request/response correlation, stream frames |
 | `store.mjs` | Single-owner slices, transactions, revisions, subscriptions, snapshots |
 | `layout.mjs` | Desktop / medium / narrow layout contracts and validation |
 | `hash.mjs` | Synchronous SHA-256 for canonical netlist hashes, cache keys, artifacts |
-| `panes/circuit.mjs` | Netlist ownership, ERC, selection, undo/redo, manifest export |
-| `panes/simulation.mjs` | Engine lifecycle (`idle/ready/running/paused/failed`), clock, trace/serial streams |
+| `panes/circuit.mjs` | Netlist ownership, ERC, selection, undo/redo, `toBoardText(options)` board-text emission (§7.4) |
+| `panes/simulation.mjs` | Engine lifecycle (`idle/ready/running/paused/failed`), clock, trace/serial streams; session input is `board: {chipYaml, systemYaml}` |
 | `panes/code-editor.mjs` | Virtual file tree, CAS saves, diagnostics, build cache, artifact handoff |
 | `panes/edge-device.mjs` | Virtual inputs from netlist switches, serial/MQTT hooks, desired/applied config, OTA inspection, log ring |
 | `panes/server.mjs` | Simulated broker + fleet-server HTTP mock (`/readings`, `/config`), dedupe, payload inspector |
 | `panes/dashboard.mjs` | Widget model, bindings/transforms, freshness, allowlisted commands with requested/confirmed state |
-| `adapters/labwired.mjs` | Engine adapter contract assertions + deterministic mock engine |
+| `adapters/labwired.mjs` | Engine adapter contract assertions + deterministic mock engine reading `chipYaml`/`systemYaml` |
 | `adapters/nixy-edge.mjs` | Wire-protocol JSON projection, endpoint validation (secret rejection), MQTT topic map |
 | `index.mjs` | `createPlayground()` wiring shell slices, bus, and all six panes |
 | `session.mjs` | `session.jsonl` parsing, YAML subset + SPICE netlist parsing, three-panel derivation |
@@ -71,4 +83,8 @@ panels without code changes. The simulation panel stays hidden until the first
 `docs/PLAYGROUND_ARCHITECTURE.md` is the contract source. Any change to the
 netlist schema, message catalog, or pane slice shape must update the blueprint
 and this scaffold together, and `nixy-edge`'s `circuit-core` crate is
-authoritative for the Rust side of the netlist schema.
+authoritative for the Rust side of the Circuit Netlist 1.0 JSON projection
+(schema, canonical JSON, ERC — no solver, no LabWired adapter). LabWired board
+text (chip YAML + system manifest YAML, including inline
+`cosim_models[].config.netlist_text`) is the simulation source of truth; the
+netlist is a lossy JSON projection of it and is not a simulation input.

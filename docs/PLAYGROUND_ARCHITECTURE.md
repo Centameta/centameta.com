@@ -1,7 +1,7 @@
 # Playground Multi-Pane Architecture
 
 Status: **v1.0 architecture blueprint (locked contract)** · Scope: `centameta.com` browser playground
-Companion scaffold: [`src/playground/`](../src/playground/README.md) · Last updated: 2026-12-22
+Companion scaffold: [`src/playground/`](../src/playground/README.md) · Last updated: 2026-12-23
 
 This document defines the six-pane architecture for the Rust/WASM circuit simulation
 playground on `centameta.com`. It specifies the layout grid, state synchronization
@@ -49,11 +49,26 @@ reference contract used by tests and by later implementation tasks.
 
 | Contract | Canonical owner | What the playground consumes | Playground rule |
 | --- | --- | --- | --- |
+| LabWired board text (simulation source of truth) | `labwired` (`third_party/labwired`: chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text` SPICE subset) | Chip config, `board_io`, co-simulation models, probes, inline analog netlist text — the engine's simulation input | Read by the engine directly; in the editable-circuit phase the Circuit pane emits board text from the edited netlist (§7.4); Circuit Netlist 1.0 is a lossy JSON projection of it (§7.3) |
 | WASM engine ABI | `labwired` (`crates/wasm`: `WasmSimulator`, `WasmWorld`, `WasmFlexRuntime`) | Firmware loading, deterministic stepping, analog traces, inputs, snapshots, UART/console, MQTT fabric inspection | Wrap behind `LabwiredEngineAdapter`; never import engine internals or call `Cpu::step` directly |
-| Circuit netlist schema 1.0 | `nixy-edge` `circuit-core` crate (contract defined in §7 here) | Versioned JSON netlist, ERC diagnostics, canonical serialization | `src/playground/contracts.mjs` mirrors validation for UI; Rust crate is authoritative for solver/CLI |
+| Circuit netlist schema 1.0 | `nixy-edge` `circuit-core` crate (contract defined in §7 here) — the **JSON projection** of the board text | Versioned JSON netlist, ERC diagnostics, canonical serialization | `src/playground/contracts.mjs` mirrors validation for UI. `circuit-core` owns only the Circuit Netlist 1.0 JSON contract (schema, canonical JSON, ERC) — no solver, no board-text parser, no WASM facade, and no implemented LabWired adapter |
 | Wire protocol | `nixy-edge` `crates/wire-protocol` (Postcard, version byte, `Message` v1/v2) | `Telemetry`, `DesiredConfig`, `AppliedConfig`, `Ack`; `NodeId`/`RecordId` are 16 bytes | UI uses JSON projection only at the display boundary; transport frames stay versioned binary |
 | Fleet HTTP API | `nixy-edge` `apps/fleet-server` | `GET /readings` (`x-telemetry-status`, `cache-control: no-store`), `GET/POST /config` | Simulated Server pane mirrors status/dedupe/desired-vs-applied semantics |
 | Zenoh/MQTT topic map | `nixy-edge` bench + this doc (§11.4) | Telemetry/config keys and topic projection | Topic names are versioned; renames require a schema version bump |
+
+The simulation source of truth is **LabWired board text**: chip YAML plus
+system manifest YAML, including the inline `cosim_models[].config.netlist_text`
+SPICE subset, owned by LabWired (`third_party/labwired`). Circuit Netlist 1.0
+(§7.3) is the JSON projection/export contract of that board text, owned by
+`nixy-edge` `circuit-core`; it is not a simulation input and not a second
+source of truth. `nixy-edge`'s `sim-core` (solver) and `playground-wasm`
+(JSON/WASM facade) crates were retired and deleted; `circuit-core` contains no
+solver and no LabWired adapter (§7.4). The shipped read-only three-panel
+prototype derives its circuit view from the board text in `session.jsonl` and
+does not use Circuit Netlist 1.0. In the editable-circuit phase the engine
+session stays board-text-driven: the Circuit pane emits the two YAML texts from
+the edited netlist (§7.4) and the Simulation pane hands them to
+`WasmSimulator::new_from_config`; the netlist is never a session input.
 
 Pinned engine facts the adapter may rely on (from the `labwired` checkout):
 `WasmSimulator::new` / `new_from_config`, `step_batch`, `step_single`,
@@ -267,7 +282,7 @@ carries a monotonically increasing `revision` for change detection.
 | --- | --- | --- | --- |
 | `project` | shell | `projectId`, `name`, `schemaVersion`, `dirty`, `lastSavedAt` | Yes (metadata) |
 | `ui` | shell | active pane, pane sizes, collapsed panes, theme, inspector state | Yes (preferences) |
-| `circuit` | Circuit | canonical netlist, selection, viewport, ERC diagnostics, netlist revision | Yes (netlist) |
+| `circuit` | Circuit | Circuit Netlist 1.0 JSON projection (editable-circuit phase; the prototype derives the circuit view from LabWired board text), the board text emitted from it (§7.4), selection, viewport, ERC diagnostics, netlist revision | Yes (netlist) |
 | `simulation` | Simulation | lifecycle status, `timeNs`, `cycles`, `clockHz`, active artifact metadata, probe channels, trace cursors, fidelity gaps, last error | No (runtime); artifact ref yes |
 | `editor` | Code Editor | virtual file tree, open file, dirty buffers, diagnostics, build status, last artifact metadata | Yes (sources + non-secret config) |
 | `edge` | Edge Device | device identity, virtual peripheral inputs, serial/MQTT link state, desired/applied config, OTA state, logs | Device config yes; logs no |
@@ -324,7 +339,7 @@ store.transaction(owner, slice, mutator)
   last-writer-wins at the storage layer with a visible "reloaded from storage"
   notice; no silent merge. In-tab edits are serialized by the single owner.
 - Reset is a command, not a store wipe: `simulation.reset` rebuilds the engine
-  from the current netlist + artifact + edge config and emits
+  from the current board text + artifact + edge config and emits
   `simulation.state.changed` with `reason: "reset"`.
 
 ### 5.4 Streams and backpressure
@@ -455,14 +470,14 @@ silently ignored.
 
 | Type | From → To | Payload (key fields) | Semantics |
 | --- | --- | --- | --- |
-| `circuit.netlist.changed` | circuit → `*` | `{revision, netlistId, schemaVersion, erc: {errors, warnings}}` | Netlist or ERC changed; simulation marks artifact/netlist dirty but does not auto-reset a running engine |
+| `circuit.netlist.changed` | circuit → `*` | `{revision, netlistId, schemaVersion, sha256, erc: {errors, warnings}}` | Netlist or ERC changed; simulation marks the loaded board text stale but does not auto-reset a running engine |
 | `circuit.netlist.replace.request` | shell → circuit | `{netlist, baseRevision}` | Validate + ERC + commit atomically |
 | `circuit.selection.changed` | circuit → `*` | `{ids}` | Highlight only; not persisted |
-| `simulation.load.request` | code-editor/shell → simulation | `{artifact, netlist, options}` | Stop + rebuild engine; on failure keep previous session and return error |
+| `simulation.load.request` | code-editor/shell → simulation | `{artifact, board: {chipYaml, systemYaml}, options}` | Stop + rebuild engine from emitted LabWired board text (§7.4) + artifact; on failure keep previous session and return error |
 | `simulation.run.request` | shell/dashboard → simulation | `{budgetNs?, maxCycles?}` | Transition ready/paused → running; resume from current state |
 | `simulation.pause.request` | shell → simulation | `{}` | Pause at the next completed budget boundary |
 | `simulation.step.request` | shell → simulation | `{mode: "instruction"|"source_line"|"cycles", count?}` | Only when paused/ready; advances deterministically and returns new time |
-| `simulation.reset.request` | shell → simulation | `{clearTraces: true}` | Rebuild from current netlist + artifact; reset clock to 0 |
+| `simulation.reset.request` | shell → simulation | `{clearTraces: true}` | Rebuild from current board text + artifact; reset clock to 0 |
 | `simulation.set_input.request` | edge-device/dashboard → simulation | `{channel, value, component?}` | Validate against `list_inputs`; record in journal |
 | `simulation.snapshot.request` / `restore.request` | shell → simulation | `{label?}` / `{snapshotId}` | Uses engine snapshot journal; restore is a state replacement |
 | `simulation.state.changed` | simulation → `*` | `{status, timeNs, cycles, reason, artifactHash, fidelityGaps}` | Authoritative lifecycle/clock update |
@@ -472,7 +487,7 @@ silently ignored.
 | `editor.diagnostics.updated` | code-editor → `*` | `{revision, diagnostics: [{severity, file, line, column, code, message, source}]}` | Debounced syntax/semantic diagnostics |
 | `editor.build.request` | code-editor/shell → code-editor | `{target, files?, flags?}` | Dispatches to build worker; running simulation untouched |
 | `editor.build.completed` | code-editor → `*` | `{ok, artifact?, diagnostics, cacheKey, durationMs?}` | Artifact ready; does not load it automatically |
-| `editor.artifact.load.request` | code-editor/shell → simulation | `{artifact}` | Validate target vs netlist MCU, then `simulation.load.request` |
+| `editor.artifact.load.request` | code-editor/shell → simulation | `{artifact}` | Validate target vs the board chip, then `simulation.load.request` |
 | `edge.config.desired` | server/dashboard → edge-device | `{nodeId, revision, intervalMs}` | Wire `DesiredConfig`; shown as desired, not applied |
 | `edge.config.applied` | edge-device → `*` | `{nodeId, revision, intervalMs}` | Emitted only after the node applies; wire `AppliedConfig` |
 | `edge.telemetry.publish` | edge-device → server | `{nodeId, recordId, temperatureCentiC, timeNs}` | Wire `Telemetry`; server dedupes on `(nodeId, recordId)` |
@@ -524,14 +539,24 @@ messages use a lossless JSON projection:
 - Render the schematic/component canvas: grid, pan/zoom, selection, marquee,
   component palette, wire drawing, pin hover/selection, undo/redo stack, and
   optional layout positions. Layout is metadata and never affects simulation.
-- Own the canonical **Circuit Netlist 1.0** document and its ERC diagnostics.
+- Own the **Circuit Netlist 1.0** JSON document and its ERC diagnostics. In the
+  first prototype slice the circuit view is derived from the LabWired board
+  text in `session.jsonl` (chip YAML + system manifest YAML, §7.4) and does not
+  use Circuit Netlist 1.0; the netlist becomes this pane's canonical document
+  only in the later editable-circuit phase.
 - Map physical MCU pins to nets (`mcu_gpio` components) and expose probe targets
   (net voltage, GPIO logic level) to the Simulation pane.
-- Serialize/deserialize JSON netlists, export/import, and hand the canonical
-  document to the Simulation pane and to `circuit-core`-compatible tooling.
-- Keep `netlist.revision` monotonic; edits mark the simulation's active netlist
-  stale and require an explicit reload/reset to take effect (no silent hot-swap
-  while running).
+- Serialize/deserialize JSON netlists and export/import the **Circuit Netlist
+  1.0** JSON projection of the board text, owned on the Rust side by
+  `nixy-edge` `circuit-core` (schema, canonical JSON, ERC). The netlist is not
+  the simulation input: the pane **emits LabWired board text** (chip YAML +
+  system manifest YAML, including the inline `cosim_models[].config.netlist_text`
+  SPICE subset) from the edited netlist (§7.4) and the Simulation pane consumes
+  that board text directly; `circuit-core` contains no solver and no LabWired
+  adapter.
+- Keep `netlist.revision` monotonic; edits mark the simulation's loaded board
+  text stale and require an explicit reload/reset to take effect (no silent
+  hot-swap while running).
 
 ### 7.2 Canvas and wiring model
 
@@ -545,18 +570,32 @@ messages use a lossless JSON projection:
   net is a no-op; a net is never represented by overlapping geometry alone.
 - **Pin mapping** for an MCU is explicit: each `mcu_gpio` component names its
   `mcu`, `pin` (e.g. `PA5`), `direction`, and the net on its `pad` pin. The
-  adapter converts this to `labwired` `board_io` entries and to the co-simulation
-  `sources`/`outputs` routes.
+  board-text emitter converts this to `labwired` `board_io` bindings and to the
+  co-simulation `inputs`/`outputs` routes (§7.4), deriving port/pin and ADC
+  channel numbers from the pinned chip descriptor; the prototype reads
+  `board_io` and `netlist_text` from the board text directly.
 - **Editing rules**: invalid edits are allowed in the canvas as drafts but ERC
-  blocks `simulation.load`; diagnostics point to the offending element/net.
+  blocks board-text emission and therefore `simulation.load`; diagnostics point
+  to the offending element/net.
 - **Undo/redo** is local to the Circuit pane and bounded; it never mutates the
   simulation directly.
 
 ### 7.3 Circuit Netlist JSON schema 1.0
 
-The canonical schema is implemented in Rust by `nixy-edge`'s `circuit-core`
-crate; this section is the contract it implements. The JS scaffold validates the
-same shape for UI feedback.
+Circuit Netlist 1.0 is the **JSON projection/export contract** of the LabWired
+board text, owned on the Rust side by `nixy-edge`'s `circuit-core` crate
+(schema, canonical JSON, ERC — no solver, no board-text parser, no WASM facade,
+no LabWired adapter); this section is the contract it implements. The JS
+scaffold validates the same shape for UI feedback.
+
+The **board text** — chip YAML plus system manifest YAML, including the inline
+`cosim_models[].config.netlist_text` SPICE subset — is the authoritative
+simulation source of truth for the first prototype slice and is owned by
+LabWired (`third_party/labwired`). The netlist is a projection of that board
+text, not a simulation input and not a second source of truth. The shipped
+read-only three-panel page derives its circuit view from the board text in
+`session.jsonl` and does not use Circuit Netlist 1.0; the "canonical document"
+role described for this schema applies to the later editable-circuit phase.
 
 ```json
 {
@@ -686,8 +725,8 @@ and kind are rejected.
   sorted lexicographically.
 - Numbers are finite JSON numbers; `-0` normalizes to `0`. The Rust
   `circuit-core` serializer is authoritative for byte-identical round-trip and
-  hashing; the JS scaffold's canonicalizer follows the same ordering rules and
-  is tested for JS round-trip stability.
+  hashing of the JSON projection; the JS scaffold's canonicalizer follows the
+  same ordering rules and is tested for JS round-trip stability.
 - Unknown fields are rejected by strict deserialization (no forward-compatible
   silent fields); incompatible changes require `schema_version: "1.1"` or `"2.0"`
   with a migration.
@@ -714,26 +753,194 @@ Circuit pane but do not block. Minimum checks:
 | `W_UNUSED_COMPONENT` | warning | A component has no connection to a signal path (advisory) |
 
 The Rust `circuit-core` crate owns the authoritative ERC implementation and
-golden fixtures; the JS scaffold mirrors the blocking checks used by the UI.
+golden fixtures for the Circuit Netlist 1.0 JSON projection; the JS scaffold
+mirrors the blocking checks used by the UI. ERC applies to the projection, not
+to simulation: the prototype's simulation path is LabWired board text and runs
+no ERC.
 
-### 7.4 Adapter to `labwired`
+### 7.4 Board-text emission contract (editable-circuit session input)
 
-`circuit-core`/the Circuit pane compiles a netlist to the LabWired system
-manifest shape (YAML/JSON) without modifying LabWired:
+**Status: decided (task `t_a21f654e`); implemented in `src/playground/board-text.mjs`
+with emission goldens in `playground.test.mjs` and a native LabWired parse check
+(task `t_9de3a760`).**
 
-- `mcu.chip` → `chip` config reference; `core_clock_hz` must match the chip
-  descriptor's clock.
-- Each `mcu_gpio` → `board_io` binding (`id`, `kind`, `peripheral`, `pin`,
-  `signal`, `active_high`) and a co-simulation route.
-- `nets`/`components` → inline `cosim_models[].config.netlist_text` SPICE subset
-  for `adapter: analog` (resistors, capacitors, independent voltage sources,
-  switches, diodes) with `sources` mapped from driven GPIOs and `outputs` mapped
-  from analog inputs.
-- `probes` → `cosim_models[].config.probes` and the Simulation pane's channel
-  list.
-- Unsupported combinations (e.g., a component kind with no LabWired adapter)
-  produce a structured `E_UNSUPPORTED_NETLIST` error before engine load; the
-  engine is never asked to guess.
+**Decision.** The editable-circuit engine session is **board-text-driven**: the
+Circuit pane emits LabWired board text — chip YAML plus system manifest YAML,
+including the inline `cosim_models[].config.netlist_text` SPICE subset — from
+the edited Circuit Netlist 1.0 document, and the Simulation pane hands those
+two YAML strings to `WasmSimulator::new_from_config(systemYaml, chipYaml,
+firmware, blobs)`. The netlist is never a session input, and no
+netlist-to-manifest adapter exists or is planned.
+
+Why not a netlist-driven session (rejected):
+
+- `labwired-wasm` has no netlist entry point: its only config constructor is
+  `new_from_config(system_yaml, chip_yaml, firmware, blobs)`, so a netlist-driven
+  session would still have to emit exactly these two YAML texts.
+- There is no owner for a netlist→manifest adapter: `nixy-edge`
+  `crates/circuit-core` is narrowed to the Circuit Netlist 1.0 JSON contract
+  (schema, canonical JSON, ERC — no solver, no adapter, no board-text parser),
+  and putting LabWired board-format knowledge (manifest schema, SPICE subset,
+  route grammar, chip descriptors) in `nixy-edge` or `centameta.com` duplicates
+  LabWired's own board-text compiler outside LabWired.
+- The projection is lossy in the wrong direction: Circuit Netlist 1.0 models
+  six kinds (§7.3.3), while LabWired's `adapter: analog` engine also solves
+  inductors, mutual inductance, current sources, BJTs, JFETs, MOSFETs,
+  dependent sources, and op-amps/comparators. Making the netlist the session
+  input would cap the playground at six kinds and require dropping or guessing
+  the rest.
+- The scaffold's `netlistToLabwiredManifest` is not a usable adapter: it emits
+  `board_io.pin` as a pad-label string and `signal: "in"` where LabWired's
+  `BoardIoBinding` requires `pin: u8` and `signal: output|input` with `kind` in
+  `led|button|adc_input|pwm_output|i2c_device|spi_device|uart_device`; it emits
+  `inputs`/`outputs` as arrays where `CosimModelConfig` requires maps; its
+  switch line (`S1 a b 1 0.01 1e12`) and diode line (`D1 a k DEFAULT 0.7`) are
+  not in LabWired's SPICE subset (`S<name> n1 n2 <ctrl> ron=<r> roff=<r>`,
+  `D<name> n+ n- <model>`); and it uses component ids as SPICE element names,
+  which only parse when the id happens to start with the element letter.
+
+**Ownership.** The emitter lives in `centameta.com`
+(`src/playground/board-text.mjs`, task `t_9de3a760`) and is owned by
+the Circuit pane: `toBoardText(netlist, options) -> { chipYaml, systemYaml }`
+replaces `toManifest()`. `netlistToLabwiredManifest` in `contracts.mjs` is
+**retired** (removed in task `t_9de3a760`), not repurposed: it is a mock-shape
+projection, not a manifest, and the mock adapter switches to the board-text
+session input (§8.2). LabWired owns the board schema the emitter targets;
+`nixy-edge` `circuit-core` keeps owning only the netlist JSON projection.
+Upstream LabWired's canvas compiler (`@labwired/board-config` `compile()`,
+which emits `board_io`/`external_devices`/`cosim_models` for its diagram
+catalog) is the reference implementation, but `packages/` is not vendored in
+`third_party/labwired` or the Centameta LabWired fork, so v1 implements the
+six-kind subset below; if the subtree ever vendors `packages/`, reusing that
+compiler is preferred over growing this emitter.
+
+**Preconditions and failure modes** (all checked before any engine call):
+
+| Condition | Failure |
+| --- | --- |
+| `validateNetlist(netlist)` fails | `E_NETLIST_SCHEMA` (details: validation errors) |
+| `runERC(netlist)` has any `error` diagnostic | `E_ERC` (details: error diagnostics) |
+| no `mcu` section | `E_UNSUPPORTED_NETLIST` |
+| `mcu.chip` not in the pinned chip catalog, or a `mcu_gpio.pin` pad not resolvable in that chip descriptor | `E_UNSUPPORTED_NETLIST` |
+| more than one `ground` net (would silently tie them at node `0`) | `E_UNSUPPORTED_NETLIST` |
+| more than one distinct `power` net nominal voltage (the analog model has one `vdd`) | `E_UNSUPPORTED_NETLIST` |
+| an `analog_input` pad absent from the chip descriptor's `analog_pins:` map | `E_UNSUPPORTED_NETLIST` |
+| chip descriptor lacks `gpio_output_ohms` for a driven pad | `E_UNSUPPORTED_NETLIST` |
+| diode carrying `forward_voltage` (no exact built-in card) | `E_UNSUPPORTED_NETLIST` |
+| `current` probe on a resistor, capacitor, or switch (no SPICE branch current) | `E_UNSUPPORTED_NETLIST` |
+| no `net_voltage` or `current` probe (`config.probes` would be empty; LabWired's analog adapter refuses that) | `E_UNSUPPORTED_NETLIST` |
+
+No silent approximation: a construct the emitter cannot express exactly fails
+with `E_UNSUPPORTED_NETLIST` before engine load.
+
+**Chip YAML.** `chipYaml` is the chip descriptor vendored verbatim in the
+playground's pinned chip catalog (`src/playground/chips/<chip>.json`, carrying
+the LabWired `configs/chips/<chip>.yaml` text plus its pad metadata:
+`analog_pins:`, `gpio_output_ohms`, `io_voltage_v`, `cpu_hz`, `name`). It is
+never generated. The netlist `mcu.chip` names the catalog entry (`stm32f401` →
+the `configs/chips/stm32f401.yaml` descriptor whose `name` is `stm32f401re`);
+`artifact.target` (§9.5) is compared against that catalog id.
+
+**System manifest YAML** (deterministic field order, 2-space indent, trailing
+newline; strings quoted as needed):
+
+```yaml
+schema_version: "1.0"
+name: "<netlist.id>"
+chip: "<chip catalog id>"
+cpu_hz: <n>                 # only when mcu.core_clock_hz != descriptor cpu_hz
+external_devices: []
+board_io: [...]
+cosim_models:
+  - id: "circuit"
+    adapter: "analog"
+    step_ns: <analogStepNs> # emission option; default 100000
+    inputs: {...}
+    outputs: {...}
+    config:
+      vdd: <nominal V>      # the power net's voltage, 3.3 when none declared
+      netlist_text: |
+        ...
+      probes: {...}
+      sources: {...}
+```
+
+- `cpu_hz` is `SystemManifest.cpu_hz`, LabWired's board-level clock override
+  for `ChipDescriptor::cpu_hz`; it is omitted when it equals the descriptor's.
+- `board_io` has one `BoardIoBinding` per `mcu_gpio`, derived from the chip
+  catalog (never hand-written); `id` is the `mcu_gpio` component id, so a
+  `gpio_level` probe names its binding directly:
+  - `output` / `bidirectional`: `{id, kind: led, peripheral: gpio<port>, pin:
+    <n>, signal: output, active_high: true}` (`PA5` → `gpioa`, `5`).
+  - `input`: `{id, kind: button, peripheral: gpio<port>, pin: <n>, signal:
+    input, active_high: true}`.
+  - `analog_input`: `{id, kind: adc_input, peripheral:
+    analog_pins[pad].peripheral, pin: analog_pins[pad].channel, signal: input,
+    active_high: true}` (the channel comes from the chip descriptor's
+    `analog_pins:`, e.g. `PA0 → adc1, 0`; it is never defaulted to 0).
+- `inputs` / `outputs` are route maps keyed by model-local names:
+  - driven pad `p` (`output`/`bidirectional`): `inputs: {drv_<p>:
+    board.gpio_pad.<p>, ctl_<p>: board.gpio_driven.<p>}`, `sources: {drv_<p>:
+    Vdrv_<p>}`; `bidirectional` also adds `outputs: {in_<p>:
+    board.gpio_in.<p>}`.
+  - `input` pad `p`: `outputs: {in_<p>: board.gpio_in.<p>}`.
+  - `analog_input` pad `p`: `outputs: {<alias>: board.analog.<p>_volts}` (alias
+    is the matching probe id when present, otherwise `adc_<p>`).
+  - netlist `switch` component `id`: `inputs: {sw_<id>: ui.<id>.closed}`; the
+    declared `closed` value is applied with `set_input` before the first step
+    because `ui.*` routes start at 0. Board text carries no initial switch
+    state, so the Simulation pane seeds it on load and on reset from the
+    circuit store's declared `closed` value (`sw_<id>` channel name).
+- `netlist_text` (the SPICE subset of LabWired's in-core analog engine), one
+  line per non-`mcu_gpio` component in canonical `id` order; ground net → node
+  `0`, every other net → its net id as the node name. SPICE element names are
+  derived as `<letter><component id>` (`R1`, `Cload`, `Vsrc`, `Ssw`, `Dled`)
+  and never reuse the raw id, so the mapping is stable for any §7.3.3 id:
+
+  | Kind | Line |
+  | --- | --- |
+  | `resistor` | `R<id> <a> <b> <ohms>` |
+  | `capacitor` | `C<id> <a> <b> <F> [ic=<V>]` (`initial_voltage`) |
+  | `voltage_source` | `V<id> <pos> <neg> dc <V>` |
+  | `switch` | `S<id> <a> <b> sw_<id> ron=<on_resistance ?? 0.01> roff=<off_resistance ?? 1e12>` |
+  | `diode` | `D<id> <anode> <cathode> <model ?? "D">` (LabWired built-in card) |
+  | `mcu_gpio` (driven) | `Vdrv_<p> drv_<p> 0 dc 0` + `Sdrv_<p> drv_<p> <net> ctl_<p> ron=<gpio_output_ohms> roff=1e12` |
+
+  Values are written in SI with `spiceNumber`; `mcu_gpio` components whose
+  direction is `input`/`analog_input` add no SPICE element (their net is
+  driven/observed through `outputs`).
+- `probes`: `net_voltage` → `<probe id>: "v(<node>)"`; `current` → `<probe id>:
+  "i(<element>)"` (only voltage sources and diodes carry a branch current;
+  others fail with `E_UNSUPPORTED_NETLIST`); `gpio_level` probes are not SPICE
+  probes — they observe the `board_io` binding id and add no `config.probes`
+  entry.
+- The emitter is pure and deterministic: the same canonical netlist and options
+  produce byte-identical `chipYaml` and `systemYaml` (the session fingerprint
+  hashes both).
+
+**Lossiness in the other direction.** Importing board text into the Circuit
+pane is not part of this contract and remains unbuilt. Board text using
+LabWired kinds outside §7.3.3 (inductors, mutual inductance, BJTs, JFETs,
+MOSFETs, dependent sources, op-amps/comparators) cannot be represented as a
+Circuit Netlist 1.0 document and must be refused with `E_UNSUPPORTED_NETLIST`
+rather than dropped or guessed; editing those kinds needs a later
+`schema_version` bump. (This is the `E_UNSUPPORTED_NETLIST` failure mode the
+earlier draft placed on a netlist→manifest adapter.)
+
+**Conformance.** Emitted board text must parse as LabWired's `ChipDescriptor`
+and `SystemManifest` (serde) and its `netlist_text` must parse with
+`labwired_core::analog::netlist::parse_netlist`; the cross-repo check (native
+`labwired test` or an xtask parse) runs outside this repository's static page.
+
+Native check recorded by task `t_9de3a760` against the in-tree LabWired CLI
+(`cargo build -p labwired-cli`, no edits to `third_party/labwired` or
+`nixy-edge`): `labwired cosim-step system.yaml --steps 3 --set
+board.gpio_pad.pa5=3.3 --set board.gpio_driven.pa5=true --json` parses the
+manifest and inline SPICE subset and routes `board.analog.pa0_volts`
+(0.311 / 0.593 / 0.848 V); `labwired run --chip chip.yaml --firmware <elf>
+--max-steps 200` parses the emitted chip descriptor; `labwired run --system
+system.yaml --firmware <elf> --max-steps 2000` resolves `chip: "stm32f401"`
+from the catalog and runs.
 
 ---
 
@@ -757,8 +964,7 @@ interface LabwiredEngineAdapter {
   capabilities(): EngineCapabilities; // analog, world, flex, snapshots, mqttFabric, ...
   createSession(input: {
     firmware: Uint8Array;
-    netlist: CircuitNetlist;
-    systemManifest: unknown; // generated by Circuit adapter
+    board: { chipYaml: string; systemYaml: string }; // board text emitted per §7.4
     options: { maxCyclesPerBudget: number; analogStepNs?: number };
   }): Promise<EngineSession>;
 }
@@ -781,12 +987,15 @@ interface EngineSession {
 }
 ```
 
-The scaffold provides a mock adapter for contract tests and asserts the method
-surface for the real `labwired-wasm` adapter. The real adapter maps:
+The session input is **board text**, never a Circuit Netlist 1.0 document:
+`board.chipYaml` and `board.systemYaml` are the two YAML texts emitted by the
+Circuit pane (§7.4), passed through unchanged. The scaffold provides a mock
+adapter for contract tests and asserts the method surface for the real
+`labwired-wasm` adapter. The real adapter maps:
 
 | Adapter call | `labwired-wasm` call | Notes |
 | --- | --- | --- |
-| `createSession` | `WasmSimulator::new_from_config` / `WasmWorld::new_from_resolved` | Firmware bytes + system/chip manifest; world variant for multi-node |
+| `createSession` | `WasmSimulator::new_from_config(systemYaml, chipYaml, firmware, blobs)` / `WasmWorld::new_from_resolved` | Firmware bytes + emitted chip/system YAML text (§7.4); world variant for multi-node |
 | `stepBudget` | `step_batch(max_cycles)` / `WasmWorld.step_batch(rounds)` | Budgets bounded; `AdvanceRequest` semantics stay inside engine |
 | `stepSingle` | `step_single()` | Instruction-level step; source-line step uses source-debug APIs |
 | `readTrace` | `analog_channels`, `analog_trace_snapshot(cursor)`, `air_trace_snapshot`, `bus_trace_snapshot`, `uart_trace_snapshot` | Map to normalized probe channels; preserve timestamps |
@@ -794,7 +1003,7 @@ surface for the real `labwired-wasm` adapter. The real adapter maps:
 | `drainSerial` | `drain_uart_output()` / `drain_rtt_output()` | Bounded drain; feed Edge Device serial hook |
 | `inspectMqttFabric` | `mqtt_fabric_has_publish`, `mqtt_fabric_last_payload`, `mqtt_fabric_inspect` | Inspection only; Server pane owns broker semantics |
 | `snapshot` / `restore` | `snapshot_save` / `snapshot_list` / `snapshot_restore` | Journaled; restore replaces engine state and clock |
-| `reset` | Recreate session from netlist + artifact | Deterministic cold start; clears traces |
+| `reset` | Recreate session from the same board text + artifact | Deterministic cold start; clears traces |
 | Flex scripts | `WasmFlexRuntime` | Optional test/replay mode; no UI logic |
 
 Engine capabilities are reported explicitly (`analog`, `world`, `flex`,
@@ -815,7 +1024,8 @@ controls that the loaded engine/build does not support instead of faking them.
              any ── fatal ──► failed ── reset ──► ready
 ```
 
-- `idle` → `ready`: netlist ERC clean + artifact loaded + engine session built.
+- `idle` → `ready`: netlist ERC clean + board text emitted (§7.4) + artifact
+  loaded + engine session built.
 - `ready` → `running`: `simulation.run`; worker loops bounded budgets.
 - `running` → `paused`: `simulation.pause`; completes the in-flight budget, then
   stops at a deterministic boundary.
@@ -823,13 +1033,14 @@ controls that the loaded engine/build does not support instead of faking them.
 - `paused`/`ready` → `step`: one instruction/source line/N cycles, then remains
   `paused` (or `ready` if never run) with updated time.
 - `reset`: dispose/recreate the engine; `timeNs = 0`, traces cleared, artifact
-  and netlist revalidated; failure goes to `failed`.
+  revalidated and board text re-emitted from the current netlist; failure goes
+  to `failed`.
 - `failed`: terminal until a successful reset/load; `lastError` is structured
   and fidelity gaps remain visible.
-- Loading a new artifact or netlist while `running` requires an explicit stop;
-  `simulation.load` stops and rebuilds atomically, and on failure restores the
-  previous session handle if it is still restorable, otherwise `failed` with the
-  old artifact hash retained for diagnosis.
+- Loading a new artifact or board text while `running` requires an explicit
+  stop; `simulation.load` stops and rebuilds atomically, and on failure restores
+  the previous session handle if it is still restorable, otherwise `failed` with
+  the old artifact hash retained for diagnosis.
 
 ### 8.4 Controls and keyboard
 
@@ -987,9 +1198,12 @@ interface BuildResult {
 ### 9.5 Artifact loading handoff
 
 1. Code Editor validates the artifact target (`elf` machine/arch, entry point)
-   against `netlist.mcu.chip`/`arch`; mismatch returns `E_ARTIFACT_TARGET_MISMATCH`.
-2. It sends `simulation.load.request` with `{artifact, netlist, options}`.
-3. Simulation stops the current session, rebuilds the engine, and emits
+   against the board chip (`netlist.mcu.chip` catalog id / `arch`); mismatch
+   returns `E_ARTIFACT_TARGET_MISMATCH`.
+2. It sends `simulation.load.request` with `{artifact, board: {chipYaml,
+   systemYaml}, options}`; the board text is emitted from the netlist (§7.4).
+3. Simulation stops the current session, rebuilds the engine from the board
+   text + artifact, and emits
    `simulation.state.changed` with `artifactHash` and `status: "ready"` (or
    `failed` with a structured error).
 4. On failure, the previous artifact remains recorded in the editor and the
@@ -1263,8 +1477,10 @@ pure function from an allowlist (`identity`, `centi_to_c`, `bytes_to_kib`,
 ### 13.2 Run a circuit + firmware
 
 1. User selects/edits the netlist; Circuit emits `circuit.netlist.changed`.
-2. User loads an artifact (`editor.artifact.load.request`); Simulation
-   validates the target, builds a `labwired-wasm` session, and becomes `ready`.
+2. User loads an artifact (`editor.artifact.load.request`); the Code Editor
+   validates the target against the board chip, emits the board text (§7.4) and
+   hands it to Simulation, which checks the artifact target against the board
+   chip, builds a `labwired-wasm` session, and becomes `ready`.
 3. User presses Run; worker steps bounded budgets; trace batches and serial
    output flow to Simulation/Edge.
 4. User pauses, inspects a waveform cursor, steps one instruction, or resets.
@@ -1286,9 +1502,9 @@ pure function from an allowlist (`identity`, `centi_to_c`, `bytes_to_kib`,
 
 ### 13.4 Reset and recovery
 
-- Reset rebuilds the engine from the current netlist + artifact; traces clear,
-  `timeNs` returns to 0, and Edge/Server telemetry history resets only when the
-  user explicitly resets the simulated network (a separate command).
+- Reset rebuilds the engine from the current board text + artifact; traces
+  clear, `timeNs` returns to 0, and Edge/Server telemetry history resets only
+  when the user explicitly resets the simulated network (a separate command).
 - Core worker crash: shell shows a recoverable banner, preserves project state,
   respawns the worker, and restores the last snapshot if available; otherwise
   Simulation returns to `idle` with the error recorded.
@@ -1366,14 +1582,23 @@ pure function from an allowlist (`identity`, `centi_to_c`, `bytes_to_kib`,
    config desired-vs-applied, server endpoint validation/topic semantics, and
    dashboard binding/command flow.
 2. **Golden fixtures**: RC oscilloscope and capacitive touch netlists under
-   `src/playground/fixtures/`; JS round-trip is byte-stable; the Rust
-   `circuit-core` crate adds cross-language byte-identical round-trip and ERC
-   golden tests (child task in `nixy-edge`).
+   `src/playground/fixtures/`; JS round-trip is byte-stable. On the Rust side
+   `nixy-edge`'s `circuit-core` crate owns the Circuit Netlist 1.0 JSON
+   projection contract (schema, canonical JSON, ERC) and its golden tests; it
+   contains no solver and no LabWired adapter. The retired `sim-core` and
+   `playground-wasm` crates no longer exist, and the prototype's simulation
+   source of truth is LabWired board text (chip YAML + system manifest YAML).
+   For the editable-circuit phase, emission goldens assert that
+   `toBoardText()` output is byte-stable, parses as a LabWired system manifest
+   and chip descriptor, and that its `netlist_text` parses as LabWired's SPICE
+   subset (§7.4). The `capacitive-touch-lab` fixture declares a `current` probe
+   on resistor R1, which §7.4 refuses: its golden is emitted from the fixture
+   with that probe removed and the raw fixture asserts `E_UNSUPPORTED_NETLIST`.
 3. **Engine adapter conformance**: when `labwired-wasm` is wired, run a browser
-   test that loads the RC lab firmware, steps to a known timestamp, and compares
-   probe samples against the native `labwired` `waveform.csv` at matching
-   timestamps (no more than 1 µV difference, as in `nixy-edge`'s Circuit Lab
-   parity rule).
+   test that loads the RC lab firmware with board text emitted from the
+   equivalent netlist fixture, steps to a known timestamp, and compares probe
+   samples against the native `labwired` `waveform.csv` at matching timestamps
+   (no more than 1 µV difference, as in `nixy-edge`'s Circuit Lab parity rule).
 4. **Wire protocol parity**: Rust `wire-protocol` golden packets vs the browser
    projection/encoder; verify version-1 rejects version-2 `Ack` frames and
    duplicate `(nodeId, recordId)` dedupe.
@@ -1396,7 +1621,7 @@ pure function from an allowlist (`identity`, `centi_to_c`, `bytes_to_kib`,
 | Phase | Scope | Depends on |
 | --- | --- | --- |
 | **0. Contract scaffold (this task)** | This blueprint, `src/playground/` contracts, layout, store, bus, six pane interfaces, fixtures, contract tests | — |
-| 1. Circuit + Simulation vertical slice | Render netlist canvas; implement `LabwiredEngineAdapter` over `labwired-wasm`; load RC firmware; run/pause/step/reset; waveform view | Phase 0; `circuit-core` schema crate |
+| 1. Circuit + Simulation vertical slice | Render the circuit view from LabWired board text (as the shipped read-only three-panel page does); implement `LabwiredEngineAdapter` over `labwired-wasm`; load RC firmware; run/pause/step/reset; waveform view | Phase 0; LabWired board text (chip YAML + system manifest YAML) is the simulation source of truth; Circuit Netlist 1.0 is the JSON projection contract owned by `nixy-edge` `circuit-core` |
 | 2. Code Editor | Virtual file tree/editor; diagnostics; build worker/toolchain or artifact import; load artifact handoff | Phase 0/1 |
 | 3. Edge Device + Server | Virtual peripherals/serial hook; simulated MQTT broker/HTTP routes; desired/applied config; payload inspector | Phase 1; `wire-protocol` |
 | 4. Dashboard | Widgets/bindings; telemetry stream; command triggers; stale/freshness; accessibility | Phase 3 |
@@ -1407,6 +1632,8 @@ Scaffold file map:
 | Path | Role |
 | --- | --- |
 | `src/playground/contracts.mjs` | Schema versions, pane ids, netlist validation/ERC/canonicalization, layout grid |
+| `src/playground/board-text.mjs` | Board-text emitter `toBoardText(netlist, options) -> {chipYaml, systemYaml}` (§7.4); replaces the retired `netlistToLabwiredManifest` |
+| `src/playground/chips/stm32f401.json` | Pinned chip catalog: verbatim LabWired `configs/chips/stm32f401.yaml` text + pad metadata (`name`, `cpu_hz`, `io_voltage_v`, `gpio_output_ohms`, `analog_pins`) |
 | `src/playground/hash.mjs` | Synchronous SHA-256 for canonical netlist hashes, build cache keys, artifact ids |
 | `src/playground/events.mjs` | Envelope validation, typed event bus, correlation helpers |
 | `src/playground/store.mjs` | Single-owner slices, transactions, subscriptions, snapshots |
@@ -1419,9 +1646,16 @@ Scaffold file map:
 | `src/playground/playground.test.mjs` | Node contract tests (no external dependencies) |
 | `src/playground/README.md` | Module map and test command |
 
-The scaffold is not bundled into the static site routes yet; `index.html` and
-existing routes are untouched. A later task can add a `/playground/` page that
-imports these modules and the real engine/build assets.
+The read-only three-panel slice is already wired at
+[`/playground/`](../playground/index.html): one static page that loads a
+`session.jsonl` fixture and derives the terminal, circuit (from the board text),
+and simulation panels without the six-pane scaffold. The scaffold modules under
+`src/playground/` remain the contract for later phases (editor, edge-device,
+server, dashboard panes, and the real LabWired engine). The editable-circuit
+session contract is implemented (§7.4, task `t_9de3a760`): the Circuit pane
+emits board text with `toBoardText()`, `netlistToLabwiredManifest` is gone, and
+the scaffold's Simulation pane and mock adapter take the
+`board: {chipYaml, systemYaml}` session input.
 
 ---
 
@@ -1431,12 +1665,14 @@ imports these modules and the real engine/build assets.
 | --- | --- |
 | UI framework (vanilla/React/Leptos) | Deferred; contracts are framework-neutral. Choose in Phase 1 before building the canvas. |
 | Compiler toolchain in browser | Risk: WASM-hosted C/Rust toolchains are large and slow. Mitigation: ship artifact import first; add compiler worker when size/startup budgets are measured. |
-| Netlist SPICE subset coverage | `circuit-core` owns schema/ERC; LabWired's `adapter: analog` supports a limited subset. Unsupported elements must fail at conversion with a structured error. |
+| LabWired board text vs Circuit Netlist 1.0 | **Decided (task `t_a21f654e`).** LabWired (`third_party/labwired`) owns the board text (chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text`) — the simulation source of truth and the engine session input. `nixy-edge` `circuit-core` owns the lossy Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC). In the editable-circuit phase the Circuit pane emits board text from the edited netlist (§7.4); no netlist → manifest adapter exists and none is planned; board-text → netlist import stays unbuilt. |
+| Netlist SPICE subset coverage | **Decided (task `t_a21f654e`).** `circuit-core` owns the Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC) only — no solver, no adapter. LabWired's `adapter: analog` owns the inline `netlist_text` SPICE subset, which is the simulation source of truth. The emitter covers the six §7.3.3 kinds and fails with `E_UNSUPPORTED_NETLIST` for any construct it cannot express exactly (table in §7.4); board text with kinds outside §7.3.3 (inductors, mutual inductance, BJTs, JFETs, MOSFETs, dependent sources, op-amps) cannot be imported into Circuit Netlist 1.0 and needs a later `schema_version` bump. |
 | Multi-node worlds | `WasmWorld` supports worlds; v1 panes target one MCU + one edge device. Schema has room for a future `nodes` extension (`schema_version` bump). |
+| Board-text emitter reuse | Upstream LabWired's `@labwired/board-config` `compile()` is the reference canvas→board-text compiler, but `packages/` is not vendored in `third_party/labwired` or the Centameta LabWired fork. v1 implements the six-kind subset emitter in `centameta.com` (§7.4); revisit reuse if the subtree vendors `packages/`. |
 | External MQTT/HTTP endpoints | Disabled by default; enabling requires opt-in and credential references. Zenoh external transport is out of scope for v1. |
 | Trace storage size | Raw traces can grow; bounded ring + explicit export. Persistent trace replay is a future feature. |
 | OTA trust boundary | Inspection only; signed artifact verification/rollback remains `nixy-edge` M4 work. Do not imply verification from a hash. |
-| `nixy-edge` circuit-core field naming | Child task must read this document first; any divergence requires updating §7 and this repo's `contracts.mjs` together. |
+| `nixy-edge` circuit-core field naming | `circuit-core` owns the Circuit Netlist 1.0 JSON projection contract (no solver, no adapter). Any divergence from §7.3 requires updating §7 and this repo's `contracts.mjs` together. |
 
 ---
 
@@ -1445,6 +1681,7 @@ imports these modules and the real engine/build assets.
 | Criterion | Where specified | Where verified in scaffold |
 | --- | --- | --- |
 | Blueprint: layout grid, state sync, inter-pane contracts | §3–§6, §13 | `layout.mjs`, `store.mjs`, `events.mjs`, tests |
+| Editable-circuit session contract (board-text-driven) | §7.4, §8.2 | `board-text.mjs` (`toBoardText`), `chips/stm32f401.json`, `board: {chipYaml, systemYaml}` session input, emission goldens + `E_UNSUPPORTED_NETLIST` table in tests (task `t_9de3a760`) |
 | Circuit pane: canvas, wiring, pin mapping, serialization | §7 | `contracts.mjs` netlist/ERC, `panes/circuit.mjs`, fixtures/tests |
 | Simulation pane: labwired bridge, lifecycle, probing, clock | §8 | `adapters/labwired.mjs`, `panes/simulation.mjs`, tests |
 | Code Editor pane: C/Rust editor, build/load, diagnostics, file tree | §9 | `panes/code-editor.mjs`, tests |
