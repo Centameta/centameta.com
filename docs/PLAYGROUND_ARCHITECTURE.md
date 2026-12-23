@@ -1,7 +1,7 @@
 # Playground Multi-Pane Architecture
 
 Status: **v1.0 architecture blueprint (locked contract)** · Scope: `centameta.com` browser playground
-Companion scaffold: [`src/playground/`](../src/playground/README.md) · Last updated: 2026-12-22
+Companion scaffold: [`src/playground/`](../src/playground/README.md) · Last updated: 2026-12-23
 
 This document defines the six-pane architecture for the Rust/WASM circuit simulation
 playground on `centameta.com`. It specifies the layout grid, state synchronization
@@ -49,11 +49,23 @@ reference contract used by tests and by later implementation tasks.
 
 | Contract | Canonical owner | What the playground consumes | Playground rule |
 | --- | --- | --- | --- |
+| LabWired board text (simulation source of truth) | `labwired` (`third_party/labwired`: chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text` SPICE subset) | Chip config, `board_io`, co-simulation models, probes, inline analog netlist text — the engine's simulation input | Read by the engine directly; Circuit Netlist 1.0 is a lossy JSON projection of it (§7.3, §7.4) |
 | WASM engine ABI | `labwired` (`crates/wasm`: `WasmSimulator`, `WasmWorld`, `WasmFlexRuntime`) | Firmware loading, deterministic stepping, analog traces, inputs, snapshots, UART/console, MQTT fabric inspection | Wrap behind `LabwiredEngineAdapter`; never import engine internals or call `Cpu::step` directly |
-| Circuit netlist schema 1.0 | `nixy-edge` `circuit-core` crate (contract defined in §7 here) | Versioned JSON netlist, ERC diagnostics, canonical serialization | `src/playground/contracts.mjs` mirrors validation for UI; Rust crate is authoritative for solver/CLI |
+| Circuit netlist schema 1.0 | `nixy-edge` `circuit-core` crate (contract defined in §7 here) — the **JSON projection** of the board text | Versioned JSON netlist, ERC diagnostics, canonical serialization | `src/playground/contracts.mjs` mirrors validation for UI. `circuit-core` owns only the Circuit Netlist 1.0 JSON contract (schema, canonical JSON, ERC) — no solver, no board-text parser, no WASM facade, and no implemented LabWired adapter |
 | Wire protocol | `nixy-edge` `crates/wire-protocol` (Postcard, version byte, `Message` v1/v2) | `Telemetry`, `DesiredConfig`, `AppliedConfig`, `Ack`; `NodeId`/`RecordId` are 16 bytes | UI uses JSON projection only at the display boundary; transport frames stay versioned binary |
 | Fleet HTTP API | `nixy-edge` `apps/fleet-server` | `GET /readings` (`x-telemetry-status`, `cache-control: no-store`), `GET/POST /config` | Simulated Server pane mirrors status/dedupe/desired-vs-applied semantics |
 | Zenoh/MQTT topic map | `nixy-edge` bench + this doc (§11.4) | Telemetry/config keys and topic projection | Topic names are versioned; renames require a schema version bump |
+
+The simulation source of truth is **LabWired board text**: chip YAML plus
+system manifest YAML, including the inline `cosim_models[].config.netlist_text`
+SPICE subset, owned by LabWired (`third_party/labwired`). Circuit Netlist 1.0
+(§7.3) is the JSON projection/export contract of that board text, owned by
+`nixy-edge` `circuit-core`; it is not a simulation input and not a second
+source of truth. `nixy-edge`'s `sim-core` (solver) and `playground-wasm`
+(JSON/WASM facade) crates were retired and deleted; `circuit-core` contains no
+solver and no LabWired adapter (§7.4). The shipped read-only three-panel
+prototype derives its circuit view from the board text in `session.jsonl` and
+does not use Circuit Netlist 1.0.
 
 Pinned engine facts the adapter may rely on (from the `labwired` checkout):
 `WasmSimulator::new` / `new_from_config`, `step_batch`, `step_single`,
@@ -267,7 +279,7 @@ carries a monotonically increasing `revision` for change detection.
 | --- | --- | --- | --- |
 | `project` | shell | `projectId`, `name`, `schemaVersion`, `dirty`, `lastSavedAt` | Yes (metadata) |
 | `ui` | shell | active pane, pane sizes, collapsed panes, theme, inspector state | Yes (preferences) |
-| `circuit` | Circuit | canonical netlist, selection, viewport, ERC diagnostics, netlist revision | Yes (netlist) |
+| `circuit` | Circuit | Circuit Netlist 1.0 JSON projection (editable-circuit phase; the prototype derives the circuit view from LabWired board text), selection, viewport, ERC diagnostics, netlist revision | Yes (netlist) |
 | `simulation` | Simulation | lifecycle status, `timeNs`, `cycles`, `clockHz`, active artifact metadata, probe channels, trace cursors, fidelity gaps, last error | No (runtime); artifact ref yes |
 | `editor` | Code Editor | virtual file tree, open file, dirty buffers, diagnostics, build status, last artifact metadata | Yes (sources + non-secret config) |
 | `edge` | Edge Device | device identity, virtual peripheral inputs, serial/MQTT link state, desired/applied config, OTA state, logs | Device config yes; logs no |
@@ -524,11 +536,18 @@ messages use a lossless JSON projection:
 - Render the schematic/component canvas: grid, pan/zoom, selection, marquee,
   component palette, wire drawing, pin hover/selection, undo/redo stack, and
   optional layout positions. Layout is metadata and never affects simulation.
-- Own the canonical **Circuit Netlist 1.0** document and its ERC diagnostics.
+- Own the **Circuit Netlist 1.0** JSON document and its ERC diagnostics. In the
+  first prototype slice the circuit view is derived from the LabWired board
+  text in `session.jsonl` (chip YAML + system manifest YAML, §7.4) and does not
+  use Circuit Netlist 1.0; the netlist becomes this pane's canonical document
+  only in the later editable-circuit phase.
 - Map physical MCU pins to nets (`mcu_gpio` components) and expose probe targets
   (net voltage, GPIO logic level) to the Simulation pane.
-- Serialize/deserialize JSON netlists, export/import, and hand the canonical
-  document to the Simulation pane and to `circuit-core`-compatible tooling.
+- Serialize/deserialize JSON netlists and export/import the **Circuit Netlist
+  1.0** JSON projection of the board text, owned on the Rust side by
+  `nixy-edge` `circuit-core` (schema, canonical JSON, ERC). The netlist is not
+  the simulation input: the Simulation pane consumes LabWired board text
+  directly, and `circuit-core` contains no solver and no LabWired adapter.
 - Keep `netlist.revision` monotonic; edits mark the simulation's active netlist
   stale and require an explicit reload/reset to take effect (no silent hot-swap
   while running).
@@ -544,9 +563,11 @@ messages use a lossless JSON projection:
 - **Junctions** are implicit in net membership. Connecting two pins on the same
   net is a no-op; a net is never represented by overlapping geometry alone.
 - **Pin mapping** for an MCU is explicit: each `mcu_gpio` component names its
-  `mcu`, `pin` (e.g. `PA5`), `direction`, and the net on its `pad` pin. The
-  adapter converts this to `labwired` `board_io` entries and to the co-simulation
-  `sources`/`outputs` routes.
+  `mcu`, `pin` (e.g. `PA5`), `direction`, and the net on its `pad` pin. In the
+  later editable-circuit phase an adapter would convert this to `labwired`
+  `board_io` entries and to the co-simulation `sources`/`outputs` routes
+  (deferred, §7.4); the prototype reads `board_io` and `netlist_text` from the
+  board text directly.
 - **Editing rules**: invalid edits are allowed in the canvas as drafts but ERC
   blocks `simulation.load`; diagnostics point to the offending element/net.
 - **Undo/redo** is local to the Circuit pane and bounded; it never mutates the
@@ -554,9 +575,20 @@ messages use a lossless JSON projection:
 
 ### 7.3 Circuit Netlist JSON schema 1.0
 
-The canonical schema is implemented in Rust by `nixy-edge`'s `circuit-core`
-crate; this section is the contract it implements. The JS scaffold validates the
-same shape for UI feedback.
+Circuit Netlist 1.0 is the **JSON projection/export contract** of the LabWired
+board text, owned on the Rust side by `nixy-edge`'s `circuit-core` crate
+(schema, canonical JSON, ERC — no solver, no board-text parser, no WASM facade,
+no LabWired adapter); this section is the contract it implements. The JS
+scaffold validates the same shape for UI feedback.
+
+The **board text** — chip YAML plus system manifest YAML, including the inline
+`cosim_models[].config.netlist_text` SPICE subset — is the authoritative
+simulation source of truth for the first prototype slice and is owned by
+LabWired (`third_party/labwired`). The netlist is a projection of that board
+text, not a simulation input and not a second source of truth. The shipped
+read-only three-panel page derives its circuit view from the board text in
+`session.jsonl` and does not use Circuit Netlist 1.0; the "canonical document"
+role described for this schema applies to the later editable-circuit phase.
 
 ```json
 {
@@ -686,8 +718,8 @@ and kind are rejected.
   sorted lexicographically.
 - Numbers are finite JSON numbers; `-0` normalizes to `0`. The Rust
   `circuit-core` serializer is authoritative for byte-identical round-trip and
-  hashing; the JS scaffold's canonicalizer follows the same ordering rules and
-  is tested for JS round-trip stability.
+  hashing of the JSON projection; the JS scaffold's canonicalizer follows the
+  same ordering rules and is tested for JS round-trip stability.
 - Unknown fields are rejected by strict deserialization (no forward-compatible
   silent fields); incompatible changes require `schema_version: "1.1"` or `"2.0"`
   with a migration.
@@ -714,12 +746,34 @@ Circuit pane but do not block. Minimum checks:
 | `W_UNUSED_COMPONENT` | warning | A component has no connection to a signal path (advisory) |
 
 The Rust `circuit-core` crate owns the authoritative ERC implementation and
-golden fixtures; the JS scaffold mirrors the blocking checks used by the UI.
+golden fixtures for the Circuit Netlist 1.0 JSON projection; the JS scaffold
+mirrors the blocking checks used by the UI. ERC applies to the projection, not
+to simulation: the prototype's simulation path is LabWired board text and runs
+no ERC.
 
-### 7.4 Adapter to `labwired`
+### 7.4 Adapter to `labwired` (not implemented; deferred)
 
-`circuit-core`/the Circuit pane compiles a netlist to the LabWired system
-manifest shape (YAML/JSON) without modifying LabWired:
+**Status: not implemented and deferred.** The prototype does not convert a
+Circuit Netlist 1.0 document into a LabWired system manifest, and `nixy-edge`
+has no crate for it: `crates/sim-core` (solver) and `crates/playground-wasm`
+(JSON/WASM facade) were retired and deleted, and `crates/circuit-core` holds
+only the Circuit Netlist 1.0 JSON contract (schema, canonical JSON, ERC).
+
+The direction of the contract is the reverse: LabWired board text — chip YAML
+plus system manifest YAML, including the inline
+`cosim_models[].config.netlist_text` SPICE subset — is the simulation source of
+truth and is owned by LabWired (`third_party/labwired`). Circuit Netlist 1.0
+is a **lossy JSON projection** of that board text. The projection is lossy
+because Circuit Netlist 1.0 models six component kinds (§7.3.3), while
+LabWired's analog engine also supports inductors, mutual inductance, BJTs,
+JFETs, MOSFETs, dependent sources, and op-amps/comparators. Board text using
+any of those kinds cannot be represented in Circuit Netlist 1.0; anything that
+drops or guesses them is invalid.
+
+If a later editable-circuit phase drives the engine from a netlist, an adapter
+would compile the netlist to the LabWired system manifest shape (YAML/JSON)
+without modifying LabWired. The sketch below records the intended mapping and
+is not a commitment for the first prototype slice:
 
 - `mcu.chip` → `chip` config reference; `core_clock_hz` must match the chip
   descriptor's clock.
@@ -734,6 +788,10 @@ manifest shape (YAML/JSON) without modifying LabWired:
 - Unsupported combinations (e.g., a component kind with no LabWired adapter)
   produce a structured `E_UNSUPPORTED_NETLIST` error before engine load; the
   engine is never asked to guess.
+
+The JS scaffold keeps a reference `netlistToLabwiredManifest` projection in
+`src/playground/contracts.mjs` for mock-adapter contract tests only. It is not
+wired to the real `labwired-wasm` engine and is not the prototype path.
 
 ---
 
@@ -1366,9 +1424,12 @@ pure function from an allowlist (`identity`, `centi_to_c`, `bytes_to_kib`,
    config desired-vs-applied, server endpoint validation/topic semantics, and
    dashboard binding/command flow.
 2. **Golden fixtures**: RC oscilloscope and capacitive touch netlists under
-   `src/playground/fixtures/`; JS round-trip is byte-stable; the Rust
-   `circuit-core` crate adds cross-language byte-identical round-trip and ERC
-   golden tests (child task in `nixy-edge`).
+   `src/playground/fixtures/`; JS round-trip is byte-stable. On the Rust side
+   `nixy-edge`'s `circuit-core` crate owns the Circuit Netlist 1.0 JSON
+   projection contract (schema, canonical JSON, ERC) and its golden tests; it
+   contains no solver and no LabWired adapter. The retired `sim-core` and
+   `playground-wasm` crates no longer exist, and the prototype's simulation
+   source of truth is LabWired board text (chip YAML + system manifest YAML).
 3. **Engine adapter conformance**: when `labwired-wasm` is wired, run a browser
    test that loads the RC lab firmware, steps to a known timestamp, and compares
    probe samples against the native `labwired` `waveform.csv` at matching
@@ -1396,7 +1457,7 @@ pure function from an allowlist (`identity`, `centi_to_c`, `bytes_to_kib`,
 | Phase | Scope | Depends on |
 | --- | --- | --- |
 | **0. Contract scaffold (this task)** | This blueprint, `src/playground/` contracts, layout, store, bus, six pane interfaces, fixtures, contract tests | — |
-| 1. Circuit + Simulation vertical slice | Render netlist canvas; implement `LabwiredEngineAdapter` over `labwired-wasm`; load RC firmware; run/pause/step/reset; waveform view | Phase 0; `circuit-core` schema crate |
+| 1. Circuit + Simulation vertical slice | Render the circuit view from LabWired board text (as the shipped read-only three-panel page does); implement `LabwiredEngineAdapter` over `labwired-wasm`; load RC firmware; run/pause/step/reset; waveform view | Phase 0; LabWired board text (chip YAML + system manifest YAML) is the simulation source of truth; Circuit Netlist 1.0 is the JSON projection contract owned by `nixy-edge` `circuit-core` |
 | 2. Code Editor | Virtual file tree/editor; diagnostics; build worker/toolchain or artifact import; load artifact handoff | Phase 0/1 |
 | 3. Edge Device + Server | Virtual peripherals/serial hook; simulated MQTT broker/HTTP routes; desired/applied config; payload inspector | Phase 1; `wire-protocol` |
 | 4. Dashboard | Widgets/bindings; telemetry stream; command triggers; stale/freshness; accessibility | Phase 3 |
@@ -1419,9 +1480,12 @@ Scaffold file map:
 | `src/playground/playground.test.mjs` | Node contract tests (no external dependencies) |
 | `src/playground/README.md` | Module map and test command |
 
-The scaffold is not bundled into the static site routes yet; `index.html` and
-existing routes are untouched. A later task can add a `/playground/` page that
-imports these modules and the real engine/build assets.
+The read-only three-panel slice is already wired at
+[`/playground/`](../playground/index.html): one static page that loads a
+`session.jsonl` fixture and derives the terminal, circuit (from the board text),
+and simulation panels without the six-pane scaffold. The scaffold modules under
+`src/playground/` remain the contract for later phases (editor, edge-device,
+server, dashboard panes, and the real LabWired engine).
 
 ---
 
@@ -1431,12 +1495,13 @@ imports these modules and the real engine/build assets.
 | --- | --- |
 | UI framework (vanilla/React/Leptos) | Deferred; contracts are framework-neutral. Choose in Phase 1 before building the canvas. |
 | Compiler toolchain in browser | Risk: WASM-hosted C/Rust toolchains are large and slow. Mitigation: ship artifact import first; add compiler worker when size/startup budgets are measured. |
-| Netlist SPICE subset coverage | `circuit-core` owns schema/ERC; LabWired's `adapter: analog` supports a limited subset. Unsupported elements must fail at conversion with a structured error. |
+| LabWired board text vs Circuit Netlist 1.0 | LabWired (`third_party/labwired`) owns the board text (chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text`) — the simulation source of truth. `nixy-edge` `circuit-core` owns the lossy Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC). No board-text → netlist projector is built and the netlist → manifest adapter is deferred (§7.4). |
+| Netlist SPICE subset coverage | `circuit-core` owns the Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC) only — no solver, no LabWired adapter. LabWired's `adapter: analog` owns the inline `netlist_text` SPICE subset, which is the simulation source of truth. The board-text → netlist projection is lossy for device kinds outside the six in §7.3.3 (LabWired also supports inductors, mutual inductance, BJTs, JFETs, MOSFETs, dependent sources, op-amps); the netlist → manifest adapter is not implemented and deferred (§7.4). |
 | Multi-node worlds | `WasmWorld` supports worlds; v1 panes target one MCU + one edge device. Schema has room for a future `nodes` extension (`schema_version` bump). |
 | External MQTT/HTTP endpoints | Disabled by default; enabling requires opt-in and credential references. Zenoh external transport is out of scope for v1. |
 | Trace storage size | Raw traces can grow; bounded ring + explicit export. Persistent trace replay is a future feature. |
 | OTA trust boundary | Inspection only; signed artifact verification/rollback remains `nixy-edge` M4 work. Do not imply verification from a hash. |
-| `nixy-edge` circuit-core field naming | Child task must read this document first; any divergence requires updating §7 and this repo's `contracts.mjs` together. |
+| `nixy-edge` circuit-core field naming | `circuit-core` owns the Circuit Netlist 1.0 JSON projection contract (no solver, no adapter). Any divergence from §7.3 requires updating §7 and this repo's `contracts.mjs` together. |
 
 ---
 

@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Playground multi-pane architecture blueprint ([`docs/PLAYGROUND_ARCHITECTURE.md`](./docs/PLAYGROUND_ARCHITECTURE.md)) defining the layout grid, single-owner state model, and inter-pane message/event contracts for the Circuit, Simulation, Code Editor, Edge Device, Server, and Dashboard panes, aligned with `labwired` and `nixy-edge`.
 - Dependency-free contract scaffold under [`src/playground/`](./src/playground/README.md): netlist validation/ERC/canonicalization, envelope-validating bus, single-owner store, layout contracts, six pane controllers, engine/edge adapters, golden fixtures, and `node --test` contract tests. Existing static routes are untouched.
 
+### Changed
+
+- 2026-12-23 — Aligned the playground blueprint ([`docs/PLAYGROUND_ARCHITECTURE.md`](./docs/PLAYGROUND_ARCHITECTURE.md) §1.3, §7.1–§7.4, §17–§19) and the `src/playground/` comments (`README.md`, `contracts.mjs`) with the `nixy-edge` crate-fate decision: LabWired board text (chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text`) is the simulation source of truth; `nixy-edge` `circuit-core` owns only the Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC) with no solver; the netlist-to-LabWired-manifest adapter is marked not implemented and deferred; `sim-core` and `playground-wasm` no longer exist. Docs/comments only — no behaviour change.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

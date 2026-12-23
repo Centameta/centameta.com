@@ -12,11 +12,18 @@ circuit, and simulation panels through `session.mjs` and `session-render.mjs`.
 The six-pane scaffold below stays the contract for later phases (editor,
 edge-device, server, dashboard panes, and the real LabWired engine).
 
+The simulation source of truth is **LabWired board text** (chip YAML + system
+manifest YAML, including inline `cosim_models[].config.netlist_text`), owned by
+LabWired. Circuit Netlist 1.0 in `contracts.mjs` is the JSON projection/export
+contract of that board text, mirrored from `nixy-edge` `circuit-core`; it is
+not a simulation input. The read-only page derives its circuit panel from the
+board text in `session.jsonl` and does not use Circuit Netlist 1.0.
+
 ## Module map
 
 | Path | Role |
 | --- | --- |
-| `contracts.mjs` | Schema versions, pane ids, error taxonomy, Circuit Netlist 1.0 validation / ERC / canonicalization, LabWired manifest projection |
+| `contracts.mjs` | Schema versions, pane ids, error taxonomy, Circuit Netlist 1.0 (JSON projection of the LabWired board text) validation / ERC / canonicalization, reference LabWired manifest projection (mock-adapter tests only; real adapter deferred, §7.4) |
 | `events.mjs` | Envelope validation, typed bus, request/response correlation, stream frames |
 | `store.mjs` | Single-owner slices, transactions, revisions, subscriptions, snapshots |
 | `layout.mjs` | Desktop / medium / narrow layout contracts and validation |
@@ -71,4 +78,8 @@ panels without code changes. The simulation panel stays hidden until the first
 `docs/PLAYGROUND_ARCHITECTURE.md` is the contract source. Any change to the
 netlist schema, message catalog, or pane slice shape must update the blueprint
 and this scaffold together, and `nixy-edge`'s `circuit-core` crate is
-authoritative for the Rust side of the netlist schema.
+authoritative for the Rust side of the Circuit Netlist 1.0 JSON projection
+(schema, canonical JSON, ERC — no solver, no LabWired adapter). LabWired board
+text (chip YAML + system manifest YAML, including inline
+`cosim_models[].config.netlist_text`) is the simulation source of truth; the
+netlist is a lossy JSON projection of it and is not a simulation input.

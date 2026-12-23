@@ -1,10 +1,14 @@
 // Playground shared contracts: schema versions, pane ids, error taxonomy,
-// Circuit Netlist 1.0 validation / ERC / canonicalization, and the adapter
-// projection to the LabWired system manifest.
+// Circuit Netlist 1.0 validation / ERC / canonicalization, and the reference
+// projection to the LabWired system manifest (mock-adapter tests only; the
+// real netlist-to-manifest adapter is not implemented and deferred, §7.4).
 //
 // Contract source: docs/PLAYGROUND_ARCHITECTURE.md (§6, §7, §16).
-// The authoritative netlist schema/ERC lives in nixy-edge `circuit-core`;
-// this module mirrors the blocking checks for browser/UI feedback.
+// Circuit Netlist 1.0 is the JSON projection/export contract of the LabWired
+// board text (chip YAML + system manifest YAML), which is the simulation
+// source of truth; the netlist is not a simulation input. nixy-edge
+// `circuit-core` owns the authoritative schema/canonical JSON/ERC (no solver,
+// no adapter); this module mirrors the blocking checks for browser/UI feedback.
 
 import { sha256Hex } from "./hash.mjs";
 
@@ -774,7 +778,7 @@ export function canonicalizeNetlist(netlist) {
 }
 
 // ---------------------------------------------------------------------------
-// LabWired system manifest projection (§7.4)
+// Reference LabWired system manifest projection (§7.4 — adapter deferred)
 // ---------------------------------------------------------------------------
 
 function spiceNumber(value) {
@@ -785,9 +789,12 @@ function spiceNumber(value) {
 }
 
 /**
- * Project a netlist into the LabWired system manifest shape (adapter-only;
- * never touches the labwired repository). Throws PlaygroundError with
- * E_UNSUPPORTED_NETLIST for combinations the analog adapter cannot express.
+ * Reference projection of a netlist into the LabWired system manifest shape
+ * (mock-adapter tests only; the real netlist-to-manifest adapter is not
+ * implemented and deferred, §7.4 — the board text is the simulation source of
+ * truth and the netlist is its lossy JSON projection). Never touches the
+ * labwired repository. Throws PlaygroundError with E_UNSUPPORTED_NETLIST for
+ * combinations the analog adapter cannot express.
  */
 export function netlistToLabwiredManifest(netlist) {
   const validation = validateNetlist(netlist);
