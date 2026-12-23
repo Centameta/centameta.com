@@ -17,18 +17,22 @@ manifest YAML, including inline `cosim_models[].config.netlist_text`), owned by
 LabWired. Circuit Netlist 1.0 in `contracts.mjs` is the JSON projection/export
 contract of that board text, mirrored from `nixy-edge` `circuit-core`; it is
 not a simulation input. The read-only page derives its circuit panel from the
-board text in `session.jsonl` and does not use Circuit Netlist 1.0.
+board text in `session.jsonl` and does not use Circuit Netlist 1.0. For the
+editable-circuit phase the session stays board-text-driven: the Circuit pane
+emits chip YAML + system manifest YAML from the edited netlist (§7.4), and the
+scaffold's `board: {chipYaml, systemYaml}` session input, emitter, and
+`netlistToLabwiredManifest` removal land in a follow-up card.
 
 ## Module map
 
 | Path | Role |
 | --- | --- |
-| `contracts.mjs` | Schema versions, pane ids, error taxonomy, Circuit Netlist 1.0 (JSON projection of the LabWired board text) validation / ERC / canonicalization, reference LabWired manifest projection (mock-adapter tests only; real adapter deferred, §7.4) |
+| `contracts.mjs` | Schema versions, pane ids, error taxonomy, Circuit Netlist 1.0 (JSON projection of the LabWired board text) validation / ERC / canonicalization, reference LabWired manifest projection (mock-adapter tests only; retired by §7.4 — replaced by the board-text emitter in the follow-up card) |
 | `events.mjs` | Envelope validation, typed bus, request/response correlation, stream frames |
 | `store.mjs` | Single-owner slices, transactions, revisions, subscriptions, snapshots |
 | `layout.mjs` | Desktop / medium / narrow layout contracts and validation |
 | `hash.mjs` | Synchronous SHA-256 for canonical netlist hashes, cache keys, artifacts |
-| `panes/circuit.mjs` | Netlist ownership, ERC, selection, undo/redo, manifest export |
+| `panes/circuit.mjs` | Netlist ownership, ERC, selection, undo/redo, manifest export (becomes board-text emission per §7.4) |
 | `panes/simulation.mjs` | Engine lifecycle (`idle/ready/running/paused/failed`), clock, trace/serial streams |
 | `panes/code-editor.mjs` | Virtual file tree, CAS saves, diagnostics, build cache, artifact handoff |
 | `panes/edge-device.mjs` | Virtual inputs from netlist switches, serial/MQTT hooks, desired/applied config, OTA inspection, log ring |
