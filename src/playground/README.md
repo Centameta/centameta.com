@@ -5,10 +5,12 @@ architecture defined in [`docs/PLAYGROUND_ARCHITECTURE.md`](../../docs/PLAYGROUN
 Every module is plain ESM with no Node builtins and no npm dependencies, so the
 same files run in the browser and under `node --test`.
 
-The scaffold is **not** wired into the static site routes yet: `index.html`,
-`agent/`, `dev/`, and `blogs/` are untouched. A later phase adds a `/playground/`
-page that imports these modules plus the real `labwired-wasm` engine and build
-worker assets.
+The scaffold is **not** wired into `index.html`, `agent/`, `dev/`, or `blogs/`.
+The first read-only slice is wired at [`/playground/`](../../playground/index.html):
+one static page that loads a `session.jsonl` fixture and renders the terminal,
+circuit, and simulation panels through `session.mjs` and `session-render.mjs`.
+The six-pane scaffold below stays the contract for later phases (editor,
+edge-device, server, dashboard panes, and the real LabWired engine).
 
 ## Module map
 
@@ -28,7 +30,10 @@ worker assets.
 | `adapters/labwired.mjs` | Engine adapter contract assertions + deterministic mock engine |
 | `adapters/nixy-edge.mjs` | Wire-protocol JSON projection, endpoint validation (secret rejection), MQTT topic map |
 | `index.mjs` | `createPlayground()` wiring shell slices, bus, and all six panes |
+| `session.mjs` | `session.jsonl` parsing, YAML subset + SPICE netlist parsing, three-panel derivation |
+| `session-render.mjs` | Read-only DOM rendering of the three panels (text nodes only, no listeners) |
 | `fixtures/*.json` | Canonical RC oscilloscope and capacitive-touch netlists |
+| `fixtures/rc-oscilloscope-lab.session.jsonl` | Vendored reference session (schema 1.0) loaded by `/playground/` |
 | `playground.test.mjs` | Node contract tests (no external dependencies) |
 
 ## Test command
@@ -36,6 +41,16 @@ worker assets.
 ```sh
 node --test src/playground/playground.test.mjs
 ```
+
+## Read-only session replay page
+
+[`/playground/`](../../playground/index.html) is a static page (no server, no
+bundler) with three read-only panels — terminal transcript, circuit view, and
+simulation — all pure functions of one `session.jsonl` file. It fetches
+`fixtures/rc-oscilloscope-lab.session.jsonl` once and makes no further network
+requests; replacing that file with another valid session changes all three
+panels without code changes. The simulation panel stays hidden until the first
+`run` record. No buttons, editable fields, or state-changing handlers.
 
 ## Runtime boundaries (summary)
 

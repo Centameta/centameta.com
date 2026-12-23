@@ -46,6 +46,14 @@ import {
   findSecretFields,
 } from "./adapters/nixy-edge.mjs";
 import { createPlayground } from "./index.mjs";
+import {
+  SESSION_SCHEMA_VERSION,
+  parseSession,
+  parseYaml,
+  parseSpiceNetlist,
+  derivePanels,
+  downsample,
+} from "./session.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "..", "..");
@@ -1131,4 +1139,415 @@ test("static site: existing routes intact, blueprint and scaffold present", () =
   assert.ok(statSync(join(here, "README.md")).isFile());
   assert.ok(statSync(join(here, "fixtures", "rc-oscilloscope-lab.json")).isFile());
   assert.ok(statSync(join(here, "fixtures", "capacitive-touch-lab.json")).isFile());
+});
+
+// ---------------------------------------------------------------------------
+// 20. Session replay: one session.jsonl text state -> three read-only panels
+// ---------------------------------------------------------------------------
+
+function sessionText(records) {
+  return `${records.map((record) => JSON.stringify({ schema_version: "1.0", ...record })).join("\n")}\n`;
+}
+
+function sessionFixture() {
+  return readFileSync(join(here, "fixtures", "rc-oscilloscope-lab.session.jsonl"), "utf8");
+}
+
+test("session: reference fixture derives terminal, circuit, and simulation panels", () => {
+  const { records, errors } = parseSession(sessionFixture());
+  assert.deepEqual(errors, []);
+  assert.equal(records.length, 9);
+  const panels = derivePanels(records, { sessionErrors: errors });
+  assert.equal(panels.schemaVersion, SESSION_SCHEMA_VERSION);
+  assert.deepEqual(panels.errors, []);
+
+  // Terminal: every terminal record in seq order.
+  assert.deepEqual(panels.terminal.map((line) => line.seq), [1, 2, 3, 4]);
+  assert.equal(panels.terminal[0].text, "$ cd examples/playground/rc-oscilloscope-lab");
+  assert.match(panels.terminal[3].text, /^\$ labwired test --script test\.yaml/);
+
+  // Circuit: chip identity, board_io, and components/nets from netlist_text.
+  assert.deepEqual(panels.circuit.files.map((file) => file.role).sort(), ["chip", "system"]);
+  assert.deepEqual(panels.circuit.errors, []);
+  assert.equal(panels.circuit.mcu.name, "stm32f401re");
+  assert.equal(panels.circuit.mcu.arch, "arm");
+  assert.equal(panels.circuit.mcu.core, "cortex-m4");
+  assert.deepEqual(
+    panels.circuit.boardIo.map((io) => [io.id, io.kind, io.peripheral, io.pin, io.signal]),
+    [
+      ["rc_step_pa5", "led", "gpioa", 5, "output"],
+      ["rc_out_pa0", "adc_input", "adc1", 0, "input"],
+    ],
+  );
+  assert.equal(panels.circuit.externalDevices.length, 0);
+  assert.equal(panels.circuit.cosim.length, 1);
+  assert.equal(panels.circuit.cosim[0].id, "rc");
+  assert.equal(panels.circuit.cosim[0].adapter, "analog");
+  assert.equal(panels.circuit.cosim[0].stepNs, 100000);
+  assert.deepEqual(
+    panels.circuit.components.map((comp) => [comp.name, comp.kind, comp.nodes.join(" "), comp.value]),
+    [
+      ["Vgpio", "voltage_source", "in 0", "dc 0"],
+      ["R1", "resistor", "in out", "10k"],
+      ["C1", "capacitor", "out 0", "100n"],
+    ],
+  );
+  assert.deepEqual(panels.circuit.nets.map((net) => net.name), ["in", "0", "out"]);
+  const outNet = panels.circuit.nets.find((net) => net.name === "out");
+  assert.deepEqual(outNet.connections, [
+    { component: "R1", pin: 2 },
+    { component: "C1", pin: 1 },
+  ]);
+
+  // Simulation: opened by the run record, trace channels over time_ns, gaps.
+  const sim = panels.simulation;
+  assert.ok(sim, "simulation panel must exist once a run record is present");
+  assert.equal(sim.openedBySeq, 7);
+  assert.equal(sim.run.runId, "rc-1");
+  assert.equal(sim.run.status, "ok");
+  assert.equal(sim.run.stopReason, "max_steps");
+  assert.equal(sim.run.system, "board/system.yaml");
+  assert.equal(sim.trace.format, "csv");
+  assert.deepEqual(sim.trace.columns, ["time_ns", "rc.v_out"]);
+  assert.equal(sim.trace.sampleCount, 401);
+  assert.equal(sim.trace.skippedRows, 0);
+  assert.equal(sim.trace.tMinNs, 0);
+  assert.equal(sim.trace.tMaxNs, 40000000);
+  assert.equal(sim.trace.channels.length, 1);
+  const channel = sim.trace.channels[0];
+  assert.equal(channel.name, "rc.v_out");
+  assert.equal(channel.points.length, 401);
+  assert.equal(channel.min, 0);
+  assert.equal(channel.max, 3.277362);
+  assert.equal(channel.last, 3.277362);
+  assert.deepEqual(sim.fidelity.gaps, []);
+  assert.deepEqual(sim.errors, []);
+});
+
+test("session: simulation panel stays hidden until the first run record", () => {
+  const withoutRun = parseSession(
+    sessionText([
+      { seq: 1, kind: "terminal", text: "$ ls" },
+      { seq: 2, kind: "file", path: "board/chip.yaml", content: "name: demo\narch: arm\ncore: cortex-m0\n" },
+    ]),
+  );
+  assert.deepEqual(withoutRun.errors, []);
+  const panels = derivePanels(withoutRun.records);
+  assert.equal(panels.simulation, null);
+  assert.equal(panels.circuit.mcu.name, "demo");
+  assert.equal(panels.circuit.files.length, 1);
+
+  // A run record with no matching trace or fidelity still opens the panel.
+  const withRun = parseSession(
+    sessionText([
+      {
+        seq: 1,
+        kind: "run",
+        run_id: "r-9",
+        system: "board/system.yaml",
+        firmware: "fw.elf",
+        status: "error",
+        stop_reason: "timeout",
+      },
+      { seq: 2, kind: "trace", run_id: "other-run", format: "csv", columns: ["time_ns", "x"], data: "0,1\n" },
+    ]),
+  );
+  const sim = derivePanels(withRun.records).simulation;
+  assert.ok(sim);
+  assert.equal(sim.run.runId, "r-9");
+  assert.equal(sim.run.status, "error");
+  assert.equal(sim.run.stopReason, "timeout");
+  assert.equal(sim.trace, null);
+  assert.equal(sim.fidelity, null);
+});
+
+test("session: latest file record per path wins and another session changes all three panels", () => {
+  const firstSystem = [
+    "name: first",
+    "chip: board/chip.yaml",
+    "external_devices:",
+    "  - id: fan-1",
+    "    kind: pwm_fan",
+    "board_io:",
+    "  - id: led_a",
+    "    kind: led",
+    "    peripheral: gpioa",
+    "    pin: 1",
+    "    signal: output",
+    "cosim_models:",
+    "  - id: rc",
+    "    adapter: analog",
+    "    step_ns: 1000",
+    "    config:",
+    "      netlist_text: |",
+    "        R1 in out 1k",
+    "        C1 out 0 1u",
+  ].join("\n");
+  const secondSystem = firstSystem
+    .replace("        R1 in out 1k", "        R1 in out 2k\n        R2 out 0 4k7")
+    .replace("    pin: 1", "    pin: 7");
+
+  const sessionA = parseSession(
+    sessionText([
+      { seq: 1, kind: "terminal", text: "$ run a" },
+      { seq: 2, kind: "file", path: "board/chip.yaml", content: "name: chip-a\narch: arm\ncore: cortex-m4\n" },
+      { seq: 3, kind: "file", path: "board/system.yaml", content: firstSystem },
+      { seq: 4, kind: "file", path: "board/system.yaml", content: secondSystem },
+      { seq: 5, kind: "run", run_id: "a-1", system: "board/system.yaml", firmware: "a.elf", status: "ok", stop_reason: "max_steps" },
+      { seq: 6, kind: "trace", run_id: "a-1", format: "csv", columns: ["time_ns", "rc.v_out"], data: "0,0\n1000,1.5\n" },
+      { seq: 7, kind: "fidelity", run_id: "a-1", gaps: [{ kind: "unmapped_mmio", detail: "read 0x40000000", pc: 134233720, address: 1073741824 }] },
+    ]),
+  );
+  const sessionB = parseSession(
+    sessionText([
+      { seq: 1, kind: "terminal", text: "$ run b" },
+      { seq: 2, kind: "file", path: "board/chip.yaml", content: "name: chip-b\narch: riscv\ncore: rv32imac\n" },
+      {
+        seq: 3,
+        kind: "file",
+        path: "board/system.yaml",
+        content: [
+          "name: second",
+          "chip: board/chip.yaml",
+          "board_io:",
+          "  - id: sensor_b",
+          "    kind: i2c_sensor",
+          "    peripheral: i2c1",
+          "    pin: 3",
+          "    signal: input",
+          "cosim_models:",
+          "  - id: filter",
+          "    adapter: analog",
+          "    step_ns: 50000",
+          "    config:",
+          "      netlist_text: |",
+          "        L1 in mid 10m",
+          "        C2 mid 0 47n",
+        ].join("\n"),
+      },
+      { seq: 4, kind: "run", run_id: "b-2", system: "board/system.yaml", firmware: "b.elf", status: "ok", stop_reason: "halt" },
+      { seq: 5, kind: "trace", run_id: "b-2", format: "csv", columns: ["time_ns", "filter.v_mid", "filter.v_out"], data: "0,0,0\n50000,1,2\n" },
+      { seq: 6, kind: "fidelity", run_id: "b-2", gaps: [] },
+    ]),
+  );
+
+  const panelsA = derivePanels(sessionA.records);
+  const panelsB = derivePanels(sessionB.records);
+
+  // Latest file record per path wins: the second system.yaml (seq 4) replaces the first.
+  const systemA = panelsA.circuit.files.find((file) => file.path === "board/system.yaml");
+  assert.equal(systemA.seq, 4);
+  assert.deepEqual(panelsA.circuit.components.map((comp) => `${comp.name}=${comp.value}`), ["R1=2k", "R2=4k7", "C1=1u"]);
+  assert.equal(panelsA.circuit.boardIo[0].pin, 7);
+  assert.deepEqual(panelsA.circuit.externalDevices.map((device) => device.value.id), ["fan-1"]);
+  assert.equal(panelsA.simulation.fidelity.gaps[0].kind, "unmapped_mmio");
+
+  // Every panel differs between the two valid sessions with no code change.
+  assert.notEqual(panelsA.terminal[0].text, panelsB.terminal[0].text);
+  assert.equal(panelsB.terminal[0].text, "$ run b");
+  assert.notEqual(panelsA.circuit.mcu.name, panelsB.circuit.mcu.name);
+  assert.equal(panelsB.circuit.mcu.name, "chip-b");
+  assert.equal(panelsB.circuit.mcu.core, "rv32imac");
+  assert.deepEqual(panelsB.circuit.components.map((comp) => comp.name), ["L1", "C2"]);
+  assert.deepEqual(panelsB.circuit.boardIo.map((io) => io.id), ["sensor_b"]);
+  assert.equal(panelsB.circuit.cosim[0].id, "filter");
+  assert.notEqual(panelsA.simulation.run.runId, panelsB.simulation.run.runId);
+  assert.equal(panelsB.simulation.run.runId, "b-2");
+  assert.equal(panelsB.simulation.run.stopReason, "halt");
+  assert.deepEqual(panelsB.simulation.trace.columns, ["time_ns", "filter.v_mid", "filter.v_out"]);
+  assert.equal(panelsB.simulation.trace.channels.length, 2);
+  assert.deepEqual(panelsB.simulation.fidelity.gaps, []);
+});
+
+test("session: board YAML, SPICE, and JSON parse errors are returned as text, not thrown", () => {
+  const text = sessionText([
+    { seq: 1, kind: "file", path: "board/chip.yaml", content: 'name: "unterminated\narch: arm\n' },
+    {
+      seq: 2,
+      kind: "file",
+      path: "board/system.yaml",
+      content: [
+        "name: broken",
+        "chip: board/chip.yaml",
+        "board_io:",
+        "  - id: led_a",
+        "    kind: led",
+        "    peripheral: gpioa",
+        "    pin: 2",
+        "    signal: output",
+        "cosim_models:",
+        "  - id: rc",
+        "    adapter: analog",
+        "    config:",
+        "      netlist_text: |",
+        "        R1 in out",
+        "        C1 out 0 100n",
+      ].join("\n"),
+    },
+  ]);
+  const { records, errors } = parseSession(text);
+  assert.deepEqual(errors, []);
+  const panels = derivePanels(records);
+
+  const chip = panels.circuit.files.find((file) => file.path === "board/chip.yaml");
+  assert.match(chip.error, /YAML parse error at line 1: unterminated double-quoted string/);
+  assert.match(chip.raw, /unterminated/);
+  assert.equal(panels.circuit.mcu, null);
+  assert.ok(panels.circuit.errors.some((err) => err.source === "yaml" && err.path === "board/chip.yaml"));
+
+  // The malformed SPICE element is reported as text; the valid element still parses.
+  assert.ok(
+    panels.circuit.errors.some(
+      (err) => err.source === "spice" && /cosim model "rc"/.test(err.message) && /missing a value or model/.test(err.message),
+    ),
+  );
+  assert.deepEqual(panels.circuit.components.map((comp) => comp.name), ["C1"]);
+  assert.equal(panels.circuit.boardIo[0].id, "led_a");
+
+  // Malformed JSON lines are reported with line numbers; valid records survive.
+  const mixed = parseSession(
+    [
+      '{"schema_version":"1.0","seq":1,"kind":"terminal","text":"ok"}',
+      "not json",
+      '{"schema_version":"9.9","seq":2,"kind":"terminal","text":"old"}',
+      '{"schema_version":"1.0","seq":3,"kind":"bogus"}',
+    ].join("\n"),
+  );
+  assert.equal(mixed.records.length, 1);
+  assert.equal(mixed.errors.length, 3);
+  assert.equal(mixed.errors[0].line, 2);
+  assert.match(mixed.errors[0].message, /invalid JSON/);
+  assert.match(mixed.errors[1].message, /unsupported schema_version/);
+  assert.match(mixed.errors[2].message, /unknown record kind/);
+
+  // Unsupported YAML constructs raise structured errors with the line number.
+  assert.throws(
+    () => parseYaml("name: x\n\tarch: y"),
+    (err) => err.code === "E_VALIDATION" && /tab indentation/.test(err.message),
+  );
+  assert.throws(
+    () => parseYaml("name: x\nnot a mapping"),
+    (err) => err.code === "E_VALIDATION" && /expected "key: value"/.test(err.message),
+  );
+  assert.throws(
+    () => parseYaml("a: {b: 1"),
+    (err) => err.code === "E_VALIDATION" && /flow mapping/.test(err.message),
+  );
+  assert.throws(
+    () => parseYaml("list:\n  - a\n   - b"),
+    (err) => err.code === "E_VALIDATION" && /unexpected indentation in sequence/.test(err.message),
+  );
+
+  // SPICE parser: comments skipped, directives listed, bad elements reported.
+  const spice = parseSpiceNetlist("* comment\n.model D D\nR1 in out\nV1 in 0 dc 5\nZ1 a b c\n");
+  assert.equal(spice.components.length, 2);
+  assert.equal(spice.directives[0].text, ".model D D");
+  assert.equal(spice.errors.length, 2);
+  assert.match(spice.errors[0].message, /missing a value or model/);
+  assert.match(spice.errors[1].message, /unsupported element type "Z"/);
+});
+
+test("session: malformed trace rows are reported and valid rows kept", () => {
+  const text = sessionText([
+    { seq: 1, kind: "run", run_id: "r1", system: "s.yaml", firmware: "f.elf", status: "ok", stop_reason: "max_steps" },
+    { seq: 2, kind: "trace", run_id: "r1", format: "csv", columns: ["time_ns", "a", "b"], data: "0,1,2\n10,oops,3\n20,4\n30,5,6\n" },
+  ]);
+  const panels = derivePanels(parseSession(text).records);
+  const trace = panels.simulation.trace;
+  assert.equal(trace.sampleCount, 2);
+  assert.equal(trace.skippedRows, 2);
+  assert.equal(trace.channels.length, 2);
+  assert.deepEqual(trace.channels[0].points, [
+    [0, 1],
+    [30, 5],
+  ]);
+  assert.deepEqual(trace.channels[1].points, [
+    [0, 2],
+    [30, 6],
+  ]);
+  assert.equal(trace.tMinNs, 0);
+  assert.equal(trace.tMaxNs, 30);
+  assert.equal(panels.simulation.errors.length, 2);
+  assert.match(panels.simulation.errors[0].message, /trace row 2: non-numeric a "oops"/);
+  assert.match(panels.simulation.errors[1].message, /trace row 3: expected 3 values, found 2/);
+
+  // Unsupported trace format and missing columns are reported, not thrown.
+  const odd = derivePanels(
+    parseSession(
+      sessionText([
+        { seq: 1, kind: "run", run_id: "r2", system: "s.yaml", firmware: "f.elf", status: "ok", stop_reason: "max_steps" },
+        { seq: 2, kind: "trace", run_id: "r2", format: "vcd", columns: ["time_ns", "a"], data: "" },
+        { seq: 3, kind: "fidelity", run_id: "r2", gaps: "none" },
+      ]),
+    ).records,
+  );
+  assert.match(odd.simulation.errors[0].message, /unsupported format "vcd"/);
+  assert.ok(odd.simulation.errors.some((err) => /gaps must be a list/.test(err.message)));
+  assert.deepEqual(odd.simulation.fidelity.gaps, []);
+});
+
+test("session: downsample keeps endpoints and bounds the chart polyline", () => {
+  const points = Array.from({ length: 401 }, (_, i) => [i * 100000, Math.sin(i / 10)]);
+  const thinned = downsample(points, 10);
+  assert.equal(thinned.length, 10);
+  assert.deepEqual(thinned[0], points[0]);
+  assert.deepEqual(thinned[9], points[400]);
+  assert.equal(downsample(points, 401), points);
+  assert.equal(downsample(points, 1000), points);
+});
+
+test("session page: static, read-only, and no network after the initial asset load", () => {
+  const html = readFileSync(join(repoRoot, "playground", "index.html"), "utf8");
+
+  // Three panels; the simulation panel starts hidden until a run record renders.
+  for (const panel of ["terminal", "circuit", "simulation"]) {
+    assert.ok(html.includes(`data-panel="${panel}"`), `page missing ${panel} panel`);
+    assert.ok(html.includes(`data-slot="${panel}"`), `page missing ${panel} slot`);
+  }
+  assert.match(html, /data-panel="simulation"[^>]*hidden/);
+
+  // No buttons, no editable fields, no state-changing pointer/keyboard handlers.
+  for (const forbidden of [
+    /<button\b/i,
+    /<input\b/i,
+    /<textarea\b/i,
+    /<select\b/i,
+    /contenteditable/i,
+    /addEventListener/,
+    /\bon(click|input|change|keydown|keyup|pointerdown|mousedown)\s*=/i,
+  ]) {
+    assert.equal(forbidden.test(html), false, `page must not contain ${forbidden}`);
+  }
+
+  // One fetch (the session asset); no polling, sockets, or extra requests.
+  assert.equal((html.match(/\bfetch\(/g) ?? []).length, 1);
+  for (const forbidden of [/XMLHttpRequest/, /WebSocket/, /EventSource/, /sendBeacon/, /setInterval/, /setTimeout/]) {
+    assert.equal(forbidden.test(html), false, `page must not use ${forbidden}`);
+  }
+  assert.ok(html.includes("../src/playground/fixtures/rc-oscilloscope-lab.session.jsonl"));
+  assert.ok(html.includes("../src/playground/session.mjs"));
+  assert.ok(html.includes("../src/playground/session-render.mjs"));
+
+  // Derivation and render modules stay pure: no network, no listeners, no innerHTML.
+  for (const module of ["session.mjs", "session-render.mjs"]) {
+    const source = readFileSync(join(here, module), "utf8");
+    for (const forbidden of [
+      /\bfetch\(/,
+      /XMLHttpRequest/,
+      /WebSocket/,
+      /EventSource/,
+      /addEventListener/,
+      /innerHTML/,
+      /setInterval/,
+      /setTimeout/,
+    ]) {
+      assert.equal(forbidden.test(source), false, `${module} must not contain ${forbidden}`);
+    }
+  }
+
+  // The vendored fixture is the one the page loads and derives all three panels.
+  const panels = derivePanels(parseSession(sessionFixture()).records);
+  assert.equal(panels.terminal.length, 4);
+  assert.equal(panels.circuit.components.length, 3);
+  assert.ok(panels.simulation);
 });
