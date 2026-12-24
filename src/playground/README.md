@@ -1,5 +1,13 @@
 # Playground Scaffold (`src/playground/`)
 
+> **Superseded (2026-12-23):** This legacy 6-pane JS architecture is **superseded as the default path** by `Centameta/nixy-edge` decision `t_20261223_2x3_showcase` (`Hermes/reference/2026-12-23-centameta-2x3-browser-showcase-design.md`).
+>
+> - **Active v1 stack:** **LabWired-first** (`third_party/labwired/` at `0.26.0 @ 4b5288d`) + **Leptos + Rust + WASM** wired to `crates/wasm`.
+> - **Active v1 layout:** Dynamic 7-pane window model opening on a **2×3 grid** (`terminal-1`, `circuit`, `simulation` on Row 1 for node; `terminal-2`, `edge-device`, `dashboard` on Row 2 for edge/cloud).
+> - **Active v1 scope:** **Pure browser, strictly deterministic (no LLM, no backend servers, no API keys)**, with basic playback controls (`play`, `pause`, `reset`, `step`) emitting the same command strings as the terminals.
+> - **Naming & route:** **`Live Preview`** or **`System Preview`** (route `/preview` or `/demo`), NOT "Playground" or "Prototype".
+> - **Historical files:** The historical JS files in `src/playground/` are preserved for reference only—do not expand or delete them.
+
 Executable, dependency-free reference contract for the six-pane playground
 architecture defined in [`docs/PLAYGROUND_ARCHITECTURE.md`](../../docs/PLAYGROUND_ARCHITECTURE.md).
 Every module is plain ESM with no Node builtins and no npm dependencies, so the
