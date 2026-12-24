@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Preview | Centameta</title>
+  <meta name="description" content="Read-only replay of a LabWired node simulation and simulated edge telemetry.">
+  <link rel="canonical" href="https://centameta.com/preview/">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="./preview.css">
+</head>
+<body>
+  <p id="preview-loading" role="status">Loading Live Preview…</p>
+  <noscript>Live Preview needs JavaScript and WebAssembly to play the local recording.</noscript>
+  <script type="module">
+    const loading = document.getElementById("preview-loading");
+    try {
+      const {default: init, start} = await import("./assets/centameta_preview.js");
+      const response = await fetch("./demo.json");
+      if (!response.ok) throw new Error(`Scenario request failed: ${response.status}`);
+      await init();
+      start(await response.text());
+      loading.remove();
+    } catch (error) {
+      loading.setAttribute("role", "alert");
+      loading.textContent = "Live Preview could not load its browser assets.";
+      console.error("Live Preview initialization failed", error);
+    }
+  </script>
+</body>
+</html>
