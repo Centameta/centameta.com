@@ -2,9 +2,9 @@
 
 # Centameta
 
-**Building Intelligent Systems.**
+**Embedded systems, firmware, edge telemetry, and custom analytics software.**
 
-Centameta designs and builds software platforms, embedded systems, and analytics pipelines that power intelligent products. We provide engineering depth across the full technology stack — from firmware to cloud — enabling seamless, end-to-end solutions.
+Centameta designs and builds embedded systems, firmware, edge telemetry, and custom analytics software that power intelligent products. We provide engineering depth from circuit and firmware to edge and cloud — enabling seamless, end-to-end solutions.
 
 ---
 
@@ -12,7 +12,7 @@ Centameta designs and builds software platforms, embedded systems, and analytics
 
 - **Website:** [centameta.com](https://centameta.com)
 - **Based in:** San Francisco, California
-- **Core domains:** Software · Embedded Systems · Analytics
+- **Core domains:** Embedded Systems · Firmware · Edge Telemetry · Analytics
 
 ---
 
@@ -22,12 +22,8 @@ Active and upcoming projects:
 
 | Project | Status |
 |---|---|
-| Research Assistant | Coming Soon |
-| Travel Assistant | Coming Soon |
-| Journaling App | Coming Soon |
-| Therapy Games | Coming Soon |
-| Embedded System Design | Coming Soon |
-| Edge Solutions & Data Analytics | Coming Soon |
+| Embedded Systems & Firmware | Coming Soon |
+| Edge Telemetry & Data Analytics | Coming Soon |
 | Unified Rust-First Fleet & AI | [Architecture Blueprint](https://centameta.com/blogs/2026/12/09_unified_rust_devices.html) |
 | Playground Multi-Pane Architecture | [Blueprint](docs/PLAYGROUND_ARCHITECTURE.md) |
 
@@ -42,7 +38,7 @@ Active and upcoming projects:
 
 ## Channels
 
-[GitHub](https://github.com/centameta) · [LinkedIn](https://linkedin.com/company/centameta) · [Discord](https://discord.gg/mF3qkVnHtY) · [X / Twitter](https://twitter.com/centameta) · [Reddit](https://www.reddit.com/r/centameta/) · [YouTube](https://youtube.com/@centameta) · [Instagram](https://instagram.com/centameta) · [Hugging Face](https://huggingface.co/centameta)
+[GitHub](https://github.com/centameta) · [LinkedIn](https://www.linkedin.com/company/centameta) · [Engineering Blog](https://centameta.com/blogs/)
 
 ---
 
