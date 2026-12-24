@@ -1,5 +1,13 @@
 # Playground Multi-Pane Architecture
 
+> **Superseded (2026-12-23):** This legacy 6-pane JS architecture is **superseded as the default path** by `Centameta/nixy-edge` decision `t_20261223_2x3_showcase` (`Hermes/reference/2026-12-23-centameta-2x3-browser-showcase-design.md`).
+>
+> - **Active v1 stack:** **LabWired-first** (`third_party/labwired/` at `0.26.0 @ 4b5288d`) + **Leptos + Rust + WASM** wired to `crates/wasm`.
+> - **Active v1 layout:** Dynamic 7-pane window model opening on a **2×3 grid** (`terminal-1`, `circuit`, `simulation` on Row 1 for node; `terminal-2`, `edge-device`, `dashboard` on Row 2 for edge/cloud).
+> - **Active v1 scope:** **Pure browser, strictly deterministic (no LLM, no backend servers, no API keys)**, with basic playback controls (`play`, `pause`, `reset`, `step`) emitting the same command strings as the terminals.
+> - **Naming & route:** **`Live Preview`** or **`System Preview`** (route `/preview` or `/demo`), NOT "Playground" or "Prototype".
+> - **Historical files:** The historical JS files in `src/playground/` are preserved for reference only—do not expand or delete them.
+
 Status: **v1.0 architecture blueprint (locked contract)** · Scope: `centameta.com` browser playground
 Companion scaffold: [`src/playground/`](../src/playground/README.md) · Last updated: 2026-12-23
 
