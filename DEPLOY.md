@@ -26,6 +26,34 @@ to the [full Markdown guide](./agent.txt). The [Dev view](./dev/index.html)
 provides shell quickstarts, and [`/llms.txt`](./llms.txt) lists agent resources.
 Keep `.nojekyll` so GitHub Pages serves the files as-is, including the Markdown
 front matter in `agent.txt`.
+
+The [Live Preview](./preview/) is also served as static files. To refresh its
+Leptos assets, use Rust 1.98.1 with the `wasm32-unknown-unknown` target and
+`wasm-bindgen-cli` 0.2.130. From the repository root:
+
+```sh
+cargo +1.98.1 test --manifest-path src/preview/Cargo.toml --locked
+cargo +1.98.1 build --manifest-path src/preview/Cargo.toml --locked \
+  --target wasm32-unknown-unknown --release
+wasm-bindgen --target web --no-typescript --out-dir preview/assets \
+  src/preview/target/wasm32-unknown-unknown/release/centameta_preview.wasm
+```
+
+Publish the generated JavaScript and WASM together. This does not add a build
+step to the rest of the site. `preview/demo.json` is copied from
+`nixy-edge/examples/live-preview/demo.json`; the browser never contacts that
+repository or a live device. ESP32-C3 UART and the separate STM32 RC waveform
+are recorded LabWired outputs. MQTT telemetry is simulated.
+Replace `preview/demo.json` to publish a different fixture and command log
+without rebuilding WASM. The preview loads it once before playback.
+With the static server running, judge the release using Node 22+, Chromium,
+and the native waveform CSV printed by `nixy-edge`'s `cargo xtask circuit-check`:
+
+```sh
+node src/preview/check-browser.mjs /path/to/chromium http://127.0.0.1:8000/preview/ \
+  /path/to/native-run/waveform.csv
+```
+
 Device Creator and the Architectural Blueprint share their brand tokens in
 [`brand-theme.css`](./brand-theme.css).
 
