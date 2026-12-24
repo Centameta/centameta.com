@@ -1,45 +1,24 @@
-:root {
-  color-scheme: dark;
-  --paper: #10191a;
-  --panel: #142021;
-  --line: #39504d;
-  --text: #ebede0;
-  --muted: #adbbb3;
-  --copper: #f3bf80;
+.preview {
+  --paper: var(--recessed);
+  --panel: var(--surface);
+  --text: var(--ink);
+  --muted: var(--silver);
+  --copper: var(--champagne);
   --mint: #a4d6be;
-  --display: Rockwell, Charter, Georgia, serif;
-  --mono: "Lucida Console", "Courier New", monospace;
 }
 
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  color: var(--text);
-  background-color: var(--paper);
-  background-image: radial-gradient(circle at 1px 1px, #324743 1px, transparent 0);
-  background-size: 24px 24px;
-  font: 15px/1.5 var(--mono);
+.preview-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
 }
-.preview { width: min(96%, 90rem); margin: auto; }
-.masthead, .hero { display: flex; justify-content: space-between; gap: 1.5rem; }
-.masthead {
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  padding: .8rem 0;
-  color: var(--muted);
-  font-size: .73rem;
-  letter-spacing: .12em;
-}
-.brand { color: var(--text); font-weight: bold; text-decoration: none; }
-.hero { background: var(--paper); align-items: end; padding: 1rem 0 1.25rem; }
-h1 {
-  font: 600 clamp(2.8rem, 6vw, 5.4rem)/1 var(--display);
-  letter-spacing: -.05em;
-  margin: .15em 0;
-}
+.preview h1 { margin-block: .45rem .65rem; }
+.toolbar, .provenance, .pane-body, .pane-head p { font: .9rem/1.5 var(--mono); }
 .eyebrow, .provenance strong { color: var(--copper); }
 .eyebrow, .subtitle, .caption { margin: 0; }
-.subtitle { max-width: 46rem; color: var(--muted); font: 1.04rem/1.4 var(--display); }
+.subtitle { max-width: 46rem; color: var(--muted); line-height: 1.5; }
 .provenance { display: grid; gap: .3rem; padding: .35rem .8rem; border-left: 2px solid var(--copper); white-space: nowrap; }
 .provenance span { font-size: .74rem; color: var(--muted); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .7rem; }
@@ -81,7 +60,7 @@ button:hover:enabled, summary:hover { border-color: var(--copper); }
   padding: .45rem .7rem;
 }
 .pane-head p { color: var(--muted); font-size: .65rem; letter-spacing: .15em; margin: 0; }
-h2 { font: 600 1.42rem/1.1 var(--display); margin: .15rem 0; }
+.pane-head h2 { font-size: 1.2rem; margin: .15rem 0; }
 .moves { display: flex; gap: .2rem; }
 .moves button { padding: .2rem .38rem; }
 .pane-body { min-height: 9.5rem; padding: .55rem .7rem; }
@@ -90,7 +69,7 @@ h2 { font: 600 1.42rem/1.1 var(--display); margin: .15rem 0; }
 form { display: flex; gap: .35rem; }
 input[type="text"] { min-width: 0; flex: 1; background: var(--paper); font-size: .73rem; }
 .error { margin: .3rem 0 0; color: #ffb59e; font-size: .74rem; }
-.caption, .empty, footer { font-size: .73rem; color: var(--muted); overflow-wrap: anywhere; }
+.caption, .empty, .replay-note { font-size: .73rem; color: var(--muted); overflow-wrap: anywhere; }
 .badge { color: var(--copper); margin: 0; font-size: .74rem; }
 .diagram, .waveform { width: 100%; max-height: 5.5rem; display: block; }
 .diagram rect, .diagram path, .diagram circle, .waveform polyline { stroke: var(--mint); fill: none; }
@@ -100,11 +79,18 @@ input[type="text"] { min-width: 0; flex: 1; background: var(--paper); font-size:
 .pipeline { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .4rem 0 .65rem; }
 .pipeline li { border: 1px dashed var(--line); color: var(--muted); padding: .25rem .4rem; font-size: .74rem; }
 .pipeline .ready { border-style: solid; border-color: var(--mint); color: var(--mint); }
-.metric { font: 2.45rem/1.2 var(--display); color: var(--mint); margin: .3rem 0; }
-footer { background: var(--paper); border-top: 1px solid var(--line); margin-top: .75rem; padding: .55rem 0; letter-spacing: .09em; }
+.metric { font: 2.45rem/1.2 var(--brand-body); color: var(--mint); margin: .3rem 0; }
+.replay-note { padding-block: .85rem; font-family: var(--mono); letter-spacing: .09em; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #preview-loading { padding: 1rem; }
 @media (max-width: 800px) {
   .grid { grid-template-columns: 1fr; }
-  .hero { align-items: start; flex-direction: column; gap: .8rem; }
+  .preview-hero { align-items: start; flex-direction: column; gap: .8rem; }
+}
+@media (max-width: 40rem) {
+  .preview-page .modes a { padding-inline: .4rem; }
+}
+@media (max-width: 28rem) {
+  .preview-page .site-header { grid-template-columns: minmax(0, 1fr); }
+  .preview-page .site-header > .site-links { justify-self: start; }
 }
