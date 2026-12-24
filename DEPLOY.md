@@ -54,8 +54,10 @@ node src/preview/check-browser.mjs /path/to/chromium http://127.0.0.1:8000/previ
   /path/to/native-run/waveform.csv
 ```
 
-Device Creator and the Architectural Blueprint share their brand tokens in
-[`brand-theme.css`](./brand-theme.css).
+Device Creator, Live Preview, and the Architectural Blueprint share their brand
+tokens in [`brand-theme.css`](./brand-theme.css). Live Preview also uses the
+shared header and footer styles in [`style.css`](./style.css); its replay
+layout stays in [`preview.css`](./preview/preview.css).
 
 ## Notes
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`.

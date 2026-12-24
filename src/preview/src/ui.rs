@@ -62,12 +62,28 @@ fn showcase(demo: Arc<Demo>) -> impl IntoView {
     let end = demo.end(Pane::Terminal1) + demo.end(Pane::Terminal2);
     let engine = demo.engine.clone();
     view! {
-        <main class="preview">
-            <header class="masthead">
-                <a class="brand" href="../">"CENTAMETA"</a>
-                <span>"FIELD NOTES / SYSTEM 01"</span>
-            </header>
-            <div class="hero">
+        <a class="skip" href="#main">"Skip to content"</a>
+        <header class="frame site-header">
+            <a class="brand" href="../">
+                <img class="brand-mark" src="../logo_basic.png" width="36" height="36" alt=""/>
+                <span class="brand-name">"Centameta"</span>
+            </a>
+            <nav class="modes" aria-label="Ways to explore">
+                <a href="../#human">"Human"</a>
+                <a href="../agent/">"Agent"</a>
+                <a href="../dev/">"Dev"</a>
+                <a href="./" aria-current="page">"Live Preview"</a>
+            </nav>
+            <nav class="site-links" aria-label="Centameta resources">
+                <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">
+                    "Playground"<span class="visually-hidden">" (opens in a new tab)"</span>
+                </a>
+                <a href="../#blog">"Blog"</a>
+                <a href="#contact">"Contact"</a>
+            </nav>
+        </header>
+        <main class="frame preview" id="main">
+            <div class="preview-hero">
                 <div>
                     <p class="eyebrow">"SYSTEM 01 / NODE → EDGE → CLOUD"</p>
                     <h1>"Live Preview"</h1>
@@ -131,8 +147,29 @@ fn showcase(demo: Arc<Demo>) -> impl IntoView {
             <Show when=move || layout.with(Vec::is_empty)>
                 <p class="empty">"No windows open. Use Windows to restore a pane."</p>
             </Show>
-            <footer>"LOCAL REPLAY / NO LIVE DEVICES OR SERVICES"</footer>
+            <p class="replay-note">"LOCAL REPLAY / NO LIVE DEVICES OR SERVICES"</p>
         </main>
+        <footer class="frame site-footer">
+            <div class="footer-columns">
+                <section id="contact" aria-labelledby="contact-title">
+                    <h2 id="contact-title">"Contact"</h2>
+                    <ul class="channel-list">
+                        <li><a href="mailto:info@centameta.com">"info@centameta.com"</a></li>
+                        <li><a href="tel:+14154759666">"+1 415 475 9666"</a></li>
+                        <li>"San Francisco, California"</li>
+                    </ul>
+                </section>
+                <section aria-labelledby="channels-title">
+                    <h2 id="channels-title">"Channels"</h2>
+                    <ul class="channel-list">
+                        <li><a href="https://github.com/centameta">"GitHub"</a></li>
+                        <li><a href="https://www.linkedin.com/company/centameta">"LinkedIn"</a></li>
+                        <li><a href="../blogs/">"Engineering blog"</a></li>
+                    </ul>
+                </section>
+            </div>
+            <p>"Centameta · Embedded systems, firmware, edge telemetry, and analytics"</p>
+        </footer>
     }
 }
 
