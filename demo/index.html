@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#BDA06A">
+  <title>Diagnostic demo | Centameta</title>
+  <meta name="description" content="Read-only diagnostic engine demo: pick one of three sample datasets and inspect the deterministic fault states and robust z-score anomalies the engine reports.">
+  <link rel="canonical" href="https://centameta.com/demo/">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../brand-theme.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body class="demo-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="frame site-header">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../logo_basic.png" width="36" height="36" alt="">
+      <span class="brand-name">Centameta</span>
+    </a>
+    <nav class="modes" aria-label="Ways to explore">
+      <a href="../index.html#human">Human</a>
+      <a href="../agent/index.html">Agent</a>
+      <a href="../dev/index.html">Dev</a>
+      <a href="../preview/">Live Preview</a>
+      <a href="./" aria-current="page">Demo</a>
+    </nav>
+    <nav class="site-links" aria-label="Centameta resources">
+      <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">Playground<span class="visually-hidden"> (opens in a new tab)</span></a>
+      <a href="../index.html#blog">Blog</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="frame" id="main">
+    <section class="demo-hero" aria-labelledby="demo-title">
+      <p class="eyebrow"><span class="indicator"></span> Diagnostic engine / Read-only demo</p>
+      <h1 id="demo-title">Pick a sample dataset. <em>See what the engine flags.</em></h1>
+      <p class="lede">The diagnostic engine normalizes raw telemetry, logs and traces into one record model, then applies deterministic threshold rules and a robust z-score baseline. This page shows its precomputed output for three synthetic sample datasets.</p>
+    </section>
+
+    <section class="demo-panel" aria-labelledby="picker-title">
+      <div class="panel-heading">
+        <h2 id="picker-title">Sample datasets</h2>
+        <span>Pick one</span>
+      </div>
+      <div class="dataset-picker" role="group" aria-label="Sample datasets">
+        <button type="button" class="dataset-button" data-dataset="vehicle-obd-sample" aria-pressed="true" disabled>
+          <span class="dataset-name">Vehicle OBD-II/CAN</span>
+          <span class="dataset-meta">CSV telemetry</span>
+        </button>
+        <button type="button" class="dataset-button" data-dataset="industrial-sensor-sample" aria-pressed="false" disabled>
+          <span class="dataset-name">Industrial sensor</span>
+          <span class="dataset-meta">JSON telemetry</span>
+        </button>
+        <button type="button" class="dataset-button" data-dataset="server-error-sample" aria-pressed="false" disabled>
+          <span class="dataset-name">Server error log</span>
+          <span class="dataset-meta">JSON Lines logs &amp; traces</span>
+        </button>
+      </div>
+      <p class="picker-status" id="picker-status" role="status">Loading sample results…</p>
+      <noscript><p class="picker-status">This demo reads the engine's local results file and needs JavaScript enabled.</p></noscript>
+    </section>
+
+    <p class="visually-hidden" id="result-status" role="status"></p>
+
+    <section class="demo-result" id="result" aria-labelledby="result-title" hidden></section>
+
+    <section class="demo-footnote" aria-labelledby="footnote-title">
+      <h2 id="footnote-title">About these results</h2>
+      <p>Every fault state and anomaly above comes from deterministic threshold rules and a robust z-score baseline. There is no LLM in the analysis path; the optional Hybrid LLM summary view is not part of v1 and is not shown here.</p>
+      <p>This page is read-only and static. It loads one local file, <a href="./data/results.json"><code>demo/data/results.json</code></a>, makes no other network requests, sends nothing to a server, and adds no cookies or analytics. The three datasets are synthetic fixtures committed with the engine, and that JSON is the engine's verbatim output.</p>
+      <p>Engine source and documentation: <a href="https://github.com/Centameta/agent_tracker/tree/main/services/diagnostic-engine">services/diagnostic-engine</a>.</p>
+    </section>
+  </main>
+
+  <footer class="frame site-footer">
+    <a href="../index.html">Back to Centameta</a>
+    <p>Diagnostic engine · read-only demo</p>
+  </footer>
+
+  <script type="module">
+    // The only request this page makes: the engine's precomputed results for
+    // the three sample datasets. No backend, API keys, LLM calls or analytics.
+    const RESULTS_URL = "./data/results.json";
+    const DATASET_LABELS = {
+      "vehicle-obd-sample": "Vehicle OBD-II/CAN",
+      "industrial-sensor-sample": "Industrial sensor",
+      "server-error-sample": "Server error log",
+    };
+
+    const buttons = [...document.querySelectorAll("button[data-dataset]")];
+    const pickerStatus = document.getElementById("picker-status");
+    const result = document.getElementById("result");
+    const resultStatus = document.getElementById("result-status");
+    const datasets = new Map();
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function cell(content, className) {
+      const td = element("td", className);
+      if (content instanceof Node) td.append(content);
+      else td.textContent = content;
+      return td;
+    }
+
+    function timeNode(value) {
+      const node = element("time", "mono", value);
+      node.dateTime = value;
+      return node;
+    }
+
+    function severityBadge(severity) {
+      return element("span", `severity severity-${severity}`, severity);
+    }
+
+    // Show whole numbers the way the engine's JSON does (180.0, not 180).
+    function formatNumber(value) {
+      return Number.isInteger(value) ? value.toFixed(1) : String(value);
+    }
+
+    function buildTable(caption, columns, rows) {
+      const table = element("table", "result-table");
+      table.append(element("caption", "visually-hidden", caption));
+      const head = element("thead");
+      const headRow = element("tr");
+      for (const column of columns) {
+        const th = element("th", column.numeric ? "num" : undefined, column.label);
+        th.scope = "col";
+        headRow.append(th);
+      }
+      head.append(headRow);
+      const body = element("tbody");
+      for (const row of rows) {
+        const tr = element("tr");
+        tr.append(...row);
+        body.append(tr);
+      }
+      table.append(head, body);
+      const wrap = element("div", "table-wrap");
+      wrap.append(table);
+      return wrap;
+    }
+
+    function summaryItem(term, value) {
+      const item = element("div", "summary-item");
+      const dd = element("dd");
+      if (value instanceof Node) dd.append(value);
+      else dd.textContent = value;
+      item.append(element("dt", undefined, term), dd);
+      return item;
+    }
+
+    function renderResult(doc) {
+      const { dataset, summary, fault_states: faultStates, anomalies } = doc;
+      const label = DATASET_LABELS[dataset.dataset_id] ?? dataset.title;
+      result.replaceChildren();
+
+      const header = element("div", "result-header");
+      header.append(element("p", "eyebrow", `${label} / ${dataset.dataset_id}`));
+      const heading = element("h2", undefined, dataset.title);
+      heading.id = "result-title";
+      header.append(heading);
+      result.append(header);
+
+      const summaryList = element("dl", "summary-grid");
+      summaryList.append(
+        summaryItem("Records", `${summary.record_count} total · ${summary.measurement_count} measurement · ${summary.log_count} log · ${summary.trace_count} trace`),
+        summaryItem("Time range", `${summary.time_start} → ${summary.time_end}`),
+        summaryItem("Channels", summary.channels.join(", ")),
+        summaryItem("Source", `${dataset.source.source_type} · ${dataset.source.asset_id} · ${dataset.source.source_id}`),
+        summaryItem("Fault states", String(summary.fault_state_count)),
+        summaryItem("Anomalies", String(summary.anomaly_count)),
+      );
+      result.append(summaryList);
+
+      const faultSection = element("section", "result-section");
+      faultSection.append(element("h3", undefined, "Fault states"));
+      if (faultStates.length === 0) {
+        faultSection.append(element("p", "empty-state", "No fault states matched the rule table for this dataset."));
+      } else {
+        const columns = [
+          { label: "Code" },
+          { label: "Severity" },
+          { label: "Title" },
+          { label: "First seen" },
+          { label: "Last seen" },
+          { label: "Evidence" },
+        ];
+        const rows = faultStates.map((state) => {
+          const titleCell = element("div");
+          titleCell.append(element("span", undefined, state.title), element("span", "cell-sub", state.fault_state_id));
+          const evidence = element("div", "evidence");
+          const count = state.evidence_record_ids.length;
+          evidence.append(
+            element("span", "evidence-count", `${count} record${count === 1 ? "" : "s"}`),
+            element("span", "evidence-ids", state.evidence_record_ids.join(", ")),
+          );
+          return [
+            cell(element("code", undefined, state.code)),
+            cell(severityBadge(state.severity)),
+            cell(titleCell),
+            cell(timeNode(state.first_seen)),
+            cell(timeNode(state.last_seen)),
+            cell(evidence),
+          ];
+        });
+        faultSection.append(buildTable(`Fault states for ${dataset.title}`, columns, rows));
+      }
+      result.append(faultSection);
+
+      const anomalySection = element("section", "result-section");
+      anomalySection.append(element("h3", undefined, "Anomalies"));
+      if (anomalies.length === 0) {
+        anomalySection.append(element("p", "empty-state", "No baseline anomalies were flagged for this dataset."));
+      } else {
+        const columns = [
+          { label: "Channel" },
+          { label: "Method" },
+          { label: "Severity" },
+          { label: "Observed", numeric: true },
+          { label: "Baseline median", numeric: true },
+          { label: "Baseline MAD", numeric: true },
+          { label: "Score", numeric: true },
+          { label: "Timestamp" },
+          { label: "Record" },
+        ];
+        const rows = anomalies.map((anomaly) => [
+          cell(element("code", undefined, anomaly.channel)),
+          cell(element("code", undefined, anomaly.method)),
+          cell(severityBadge(anomaly.severity)),
+          cell(formatNumber(anomaly.observed), "num"),
+          cell(formatNumber(anomaly.baseline_median), "num"),
+          cell(formatNumber(anomaly.baseline_mad), "num"),
+          cell(formatNumber(anomaly.score), "num"),
+          cell(timeNode(anomaly.timestamp)),
+          cell(element("code", undefined, anomaly.record_id)),
+        ]);
+        anomalySection.append(buildTable(`Anomalies for ${dataset.title}`, columns, rows));
+      }
+      result.append(anomalySection);
+
+      result.hidden = false;
+      resultStatus.textContent = `Showing ${label} sample results.`;
+    }
+
+    function selectDataset(datasetId) {
+      const doc = datasets.get(datasetId);
+      if (!doc) return;
+      for (const button of buttons) {
+        button.setAttribute("aria-pressed", String(button.dataset.dataset === datasetId));
+      }
+      renderResult(doc);
+    }
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => selectDataset(button.dataset.dataset));
+    }
+
+    try {
+      const response = await fetch(RESULTS_URL);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      if (payload?.schema !== "centameta.diagnostic.demo/1" || !Array.isArray(payload.datasets)) {
+        throw new Error("unexpected results document");
+      }
+      for (const doc of payload.datasets) datasets.set(doc.dataset.dataset_id, doc);
+      if (datasets.size === 0) throw new Error("no datasets in results document");
+      for (const button of buttons) {
+        const doc = datasets.get(button.dataset.dataset);
+        button.disabled = !doc;
+        if (doc) {
+          const meta = button.querySelector(".dataset-meta");
+          if (meta) {
+            const anomalyWord = doc.summary.anomaly_count === 1 ? "anomaly" : "anomalies";
+            meta.textContent = `${doc.summary.record_count} records · ${doc.summary.fault_state_count} fault states · ${doc.summary.anomaly_count} ${anomalyWord}`;
+          }
+        }
+      }
+      pickerStatus.hidden = true;
+      selectDataset(datasets.keys().next().value);
+    } catch (error) {
+      pickerStatus.hidden = false;
+      pickerStatus.classList.add("demo-error");
+      pickerStatus.setAttribute("role", "alert");
+      pickerStatus.textContent = `Could not load ${RESULTS_URL}: ${error instanceof Error ? error.message : String(error)}`;
+    }
+  </script>
+</body>
+</html>

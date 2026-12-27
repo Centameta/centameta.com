@@ -57,7 +57,15 @@ node src/preview/check-browser.mjs /path/to/chromium http://127.0.0.1:8000/previ
 Device Creator, Live Preview, and the Architectural Blueprint share their brand
 tokens in [`brand-theme.css`](./brand-theme.css). Live Preview also uses the
 shared header and footer styles in [`style.css`](./style.css); its replay
-layout stays in [`preview.css`](./preview/preview.css).
+layout stays in [`preview/preview.css`](./preview/preview.css).
+
+The [Diagnostic demo](./demo/) is static files too: `demo/index.html`,
+`demo/demo.css` and `demo/data/results.json`. The JSON wraps the verbatim
+output of the diagnostic engine (`agent_tracker/services/diagnostic-engine`)
+for its three sample fixtures as `centameta.diagnostic.demo/1`; regenerate it by
+running `python3 services/diagnostic-engine/diagnose.py` on each fixture and
+re-wrapping the three result documents. The page loads only that local file —
+no backend, API keys or LLM calls.
 
 ## Notes
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`.
