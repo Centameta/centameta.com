@@ -1,0 +1,274 @@
+{
+  "datasets": [
+    {
+      "anomalies": [
+        {
+          "anomaly_id": "ANOM-intake_pressure-veh-0029",
+          "baseline_mad": 1.0,
+          "baseline_median": 65.0,
+          "channel": "intake_pressure",
+          "method": "robust_zscore",
+          "observed": 180.0,
+          "record_id": "veh-0029",
+          "score": 77.567,
+          "severity": "critical",
+          "timestamp": "2026-01-01T00:00:25Z"
+        }
+      ],
+      "dataset": {
+        "dataset_id": "vehicle-obd-sample",
+        "source": {
+          "asset_id": "SYNTH-VEH-001",
+          "source_id": "vehicle-obd-sample",
+          "source_type": "vehicle_obd2_can"
+        },
+        "title": "Vehicle OBD-II/CAN sample log"
+      },
+      "fault_states": [
+        {
+          "channel": "battery_v",
+          "code": "BATTERY_LOW",
+          "evidence_record_ids": [
+            "veh-0023",
+            "veh-0028",
+            "veh-0033",
+            "veh-0038"
+          ],
+          "fault_state_id": "VEH-BATTERY-LOW-veh-0023",
+          "first_seen": "2026-01-01T00:00:20Z",
+          "last_seen": "2026-01-01T00:00:35Z",
+          "rule_id": "VEH-BATTERY-LOW",
+          "severity": "warn",
+          "title": "Battery voltage below 12.0 V for 3 consecutive samples"
+        },
+        {
+          "channel": "coolant_temp",
+          "code": "COOLANT_OVERHEAT",
+          "evidence_record_ids": [
+            "veh-0032",
+            "veh-0037",
+            "veh-0042"
+          ],
+          "fault_state_id": "VEH-COOLANT-OVERHEAT-veh-0032",
+          "first_seen": "2026-01-01T00:00:30Z",
+          "last_seen": "2026-01-01T00:00:40Z",
+          "rule_id": "VEH-COOLANT-OVERHEAT",
+          "severity": "critical",
+          "title": "Coolant temperature above 105 degC for 3 consecutive samples"
+        }
+      ],
+      "schema": "centameta.diagnostic.result/1",
+      "summary": {
+        "anomaly_count": 1,
+        "channels": [
+          "battery_v",
+          "coolant_temp",
+          "engine_rpm",
+          "intake_pressure",
+          "throttle_pct"
+        ],
+        "fault_state_count": 2,
+        "log_count": 0,
+        "measurement_count": 50,
+        "record_count": 50,
+        "time_end": "2026-01-01T00:00:45Z",
+        "time_start": "2026-01-01T00:00:00Z",
+        "trace_count": 0
+      }
+    },
+    {
+      "anomalies": [
+        {
+          "anomaly_id": "ANOM-tank_level-ind-0020",
+          "baseline_mad": 1.0,
+          "baseline_median": 57.0,
+          "channel": "tank_level",
+          "method": "robust_zscore",
+          "observed": 42.0,
+          "record_id": "ind-0020",
+          "score": -10.117,
+          "severity": "critical",
+          "timestamp": "2026-02-01T12:02:00Z"
+        },
+        {
+          "anomaly_id": "ANOM-tank_level-ind-0024",
+          "baseline_mad": 1.0,
+          "baseline_median": 57.0,
+          "channel": "tank_level",
+          "method": "robust_zscore",
+          "observed": 40.0,
+          "record_id": "ind-0024",
+          "score": -11.466,
+          "severity": "critical",
+          "timestamp": "2026-02-01T12:02:30Z"
+        }
+      ],
+      "dataset": {
+        "dataset_id": "industrial-sensor-sample",
+        "source": {
+          "asset_id": "SYNTH-IND-001",
+          "source_id": "industrial-sensor-sample",
+          "source_type": "industrial_sensor"
+        },
+        "title": "Industrial sensor sample log"
+      },
+      "fault_states": [
+        {
+          "channel": "pump_1_vibration",
+          "code": "BEARING_WEAR_SUSPECTED",
+          "evidence_record_ids": [
+            "ind-0017",
+            "ind-0021",
+            "ind-0025"
+          ],
+          "fault_state_id": "IND-VIBRATION-HIGH-ind-0017",
+          "first_seen": "2026-02-01T12:02:00Z",
+          "last_seen": "2026-02-01T12:03:00Z",
+          "rule_id": "IND-VIBRATION-HIGH",
+          "severity": "warn",
+          "title": "Pump 1 vibration above 4.5 mm/s for 3 consecutive samples"
+        },
+        {
+          "channel": "pump_1_bearing_temp",
+          "code": "BEARING_OVERHEAT",
+          "evidence_record_ids": [
+            "ind-0022",
+            "ind-0026"
+          ],
+          "fault_state_id": "IND-BEARING-OVERTEMP-ind-0022",
+          "first_seen": "2026-02-01T12:02:30Z",
+          "last_seen": "2026-02-01T12:03:00Z",
+          "rule_id": "IND-BEARING-OVERTEMP",
+          "severity": "critical",
+          "title": "Pump 1 bearing temperature above 85 degC for 2 consecutive samples"
+        },
+        {
+          "channel": "line_pressure",
+          "code": "LINE_PRESSURE_LOW",
+          "evidence_record_ids": [
+            "ind-0027",
+            "ind-0031",
+            "ind-0035"
+          ],
+          "fault_state_id": "IND-PRESSURE-LOW-ind-0027",
+          "first_seen": "2026-02-01T12:03:00Z",
+          "last_seen": "2026-02-01T12:04:00Z",
+          "rule_id": "IND-PRESSURE-LOW",
+          "severity": "critical",
+          "title": "Line pressure below 200 kPa for 3 consecutive samples"
+        }
+      ],
+      "schema": "centameta.diagnostic.result/1",
+      "summary": {
+        "anomaly_count": 2,
+        "channels": [
+          "line_pressure",
+          "pump_1_bearing_temp",
+          "pump_1_vibration",
+          "tank_level"
+        ],
+        "fault_state_count": 3,
+        "log_count": 0,
+        "measurement_count": 40,
+        "record_count": 40,
+        "time_end": "2026-02-01T12:04:30Z",
+        "time_start": "2026-02-01T12:00:00Z",
+        "trace_count": 0
+      }
+    },
+    {
+      "anomalies": [
+        {
+          "anomaly_id": "ANOM-http_p99_latency_ms-srv-0018",
+          "baseline_mad": 7.5,
+          "baseline_median": 173.5,
+          "channel": "http_p99_latency_ms",
+          "method": "robust_zscore",
+          "observed": 2400.0,
+          "record_id": "srv-0018",
+          "score": 200.237,
+          "severity": "critical",
+          "timestamp": "2026-03-01T09:00:40Z"
+        }
+      ],
+      "dataset": {
+        "dataset_id": "server-error-sample",
+        "source": {
+          "asset_id": "SYNTH-SRV-001",
+          "source_id": "server-error-sample",
+          "source_type": "server_log"
+        },
+        "title": "Server error log sample"
+      },
+      "fault_states": [
+        {
+          "channel": null,
+          "code": "ELEVATED_ERROR_RATE",
+          "evidence_record_ids": [
+            "srv-0016",
+            "srv-0019",
+            "srv-0021",
+            "srv-0024",
+            "srv-0027",
+            "srv-0029",
+            "srv-0032",
+            "srv-0033",
+            "srv-0034"
+          ],
+          "fault_state_id": "SRV-ERROR-RATE-srv-0016",
+          "first_seen": "2026-03-01T09:00:32Z",
+          "last_seen": "2026-03-01T09:01:18Z",
+          "rule_id": "SRV-ERROR-RATE",
+          "severity": "critical",
+          "title": "5 or more error or critical records within 60 s"
+        },
+        {
+          "channel": null,
+          "code": "UPSTREAM_TIMEOUT_BURST",
+          "evidence_record_ids": [
+            "srv-0019",
+            "srv-0024",
+            "srv-0033"
+          ],
+          "fault_state_id": "SRV-TIMEOUT-BURST-srv-0019",
+          "first_seen": "2026-03-01T09:00:40Z",
+          "last_seen": "2026-03-01T09:01:15Z",
+          "rule_id": "SRV-TIMEOUT-BURST",
+          "severity": "warn",
+          "title": "3 or more upstream timeout events within 60 s"
+        },
+        {
+          "channel": null,
+          "code": "DISK_FULL",
+          "evidence_record_ids": [
+            "srv-0032"
+          ],
+          "fault_state_id": "SRV-DISK-FULL-srv-0032",
+          "first_seen": "2026-03-01T09:01:10Z",
+          "last_seen": "2026-03-01T09:01:10Z",
+          "rule_id": "SRV-DISK-FULL",
+          "severity": "critical",
+          "title": "No space left on device"
+        }
+      ],
+      "schema": "centameta.diagnostic.result/1",
+      "summary": {
+        "anomaly_count": 1,
+        "channels": [
+          "api.gateway",
+          "db.pool",
+          "http_p99_latency_ms",
+          "worker"
+        ],
+        "fault_state_count": 3,
+        "log_count": 24,
+        "measurement_count": 12,
+        "record_count": 42,
+        "time_end": "2026-03-01T09:01:50Z",
+        "time_start": "2026-03-01T09:00:00Z",
+        "trace_count": 6
+      }
+    }
+  ],
+  "schema": "centameta.diagnostic.demo/1"
+}
