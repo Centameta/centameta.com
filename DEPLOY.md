@@ -67,6 +67,14 @@ running `python3 services/diagnostic-engine/diagnose.py` on each fixture and
 re-wrapping the three result documents. The page loads only that local file —
 no backend, API keys or LLM calls.
 
+The [Product page](./product/) explains the Core Diagnostic Engine
+architecture in `product/index.html` and `product/product.css`: deterministic
+rule table plus robust z-score baseline, unified ingestion schema, and the
+optional Hybrid LLM summary layer labelled future/optional. It is plain static
+HTML/CSS with no scripts, links to the [demo](./demo/) and the public
+[engine docs](https://github.com/Centameta/agent_tracker/tree/main/services/diagnostic-engine),
+and shares `brand-theme.css` and `style.css` with the rest of the site.
+
 ## Notes
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`.
 - Update `blogs/index.html` when adding posts.

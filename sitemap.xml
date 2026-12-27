@@ -18,6 +18,9 @@
     <loc>https://centameta.com/demo/</loc>
   </url>
   <url>
+    <loc>https://centameta.com/product/</loc>
+  </url>
+  <url>
     <loc>https://centameta.com/blogs/</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
