@@ -1,0 +1,7 @@
+{
+  "readability": { "fleschMin": 80, "gradeMax": 8 },
+  "lighthouse": { "min": 90 },
+  "contrast": { "normal": 4.5, "large": 3, "longTextAim": 7 },
+  "layout": { "minFontPx": 16, "minLineHeight": 1.5, "maxCharsPerLine": 80 },
+  "webVitals": { "lcpMs": 2500, "cls": 0.1, "tbtMs": 200 }
+}
