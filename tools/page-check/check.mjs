@@ -21,6 +21,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 import puppeteer from 'puppeteer';
 import lighthouse from 'lighthouse';
@@ -62,8 +63,15 @@ const server = createServer(async (req, res) => {
     let file = normalize(join(ROOT, path));
     if (!file.startsWith(ROOT)) throw new Error('outside root');
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'max-age=600' });
+    let body = await readFile(file);
+    const type = TYPES[extname(file)] || 'application/octet-stream';
+    const headers = { 'content-type': type, 'cache-control': 'max-age=600' };
+    // GitHub Pages compresses text files and WebAssembly, so the local server does too.
+    if (/text|javascript|json|xml|svg|wasm/.test(type) && /gzip/.test(req.headers['accept-encoding'] || '')) {
+      body = gzipSync(body);
+      headers['content-encoding'] = 'gzip';
+    }
+    res.writeHead(200, headers);
     res.end(body);
   } catch {
     res.writeHead(404, { 'content-type': 'text/plain' });
@@ -356,6 +364,9 @@ async function runLighthouse(path, device) {
       lcpMs: Math.round(audits['largest-contentful-paint'].numericValue),
       cls: Math.round(audits['cumulative-layout-shift'].numericValue * 1000) / 1000,
       tbtMs: Math.round(audits['total-blocking-time'].numericValue),
+      lcpElement: audits['largest-contentful-paint-element']?.details?.items?.[0]?.items?.[0]?.node?.selector
+        ?? audits['largest-contentful-paint-element']?.details?.items?.[0]?.node?.selector ?? null,
+      shifts: (audits['layout-shifts']?.details?.items ?? []).slice(0, 3).map((i) => i.node?.selector).filter(Boolean),
       failed: Object.values(audits)
         .filter((a) => a.score !== null && a.score < 0.9 && ['binary', 'numeric', 'metricSavings'].includes(a.scoreDisplayMode))
         .map((a) => a.id),
@@ -363,7 +374,8 @@ async function runLighthouse(path, device) {
   }
   const pick = (k) => median(results.map((x) => x[k]));
   return { performance: pick('performance'), accessibility: pick('accessibility'), bestPractices: pick('bestPractices'),
-    seo: pick('seo'), lcpMs: pick('lcpMs'), cls: pick('cls'), tbtMs: pick('tbtMs'), failed: results[0].failed };
+    seo: pick('seo'), lcpMs: pick('lcpMs'), cls: pick('cls'), tbtMs: pick('tbtMs'), failed: results[0].failed,
+    lcpElement: results[0].lcpElement, shifts: results[0].shifts };
 }
 
 // ---------- main ----------
@@ -377,8 +389,10 @@ if (!skip.has('links')) {
   await checker.check({
     path: `${BASE}/`, recurse: true, concurrency: 8, timeout: 15000,
     // LinkedIn answers automated checks with status 999, so it is skipped.
+    // Links to a reader's own machine (such as a local dev server in a guide)
+    // can't be checked from here, so they are skipped too.
     linksToSkip: flag('external')
-      ? ['mailto:', 'tel:', 'linkedin\\.com']
+      ? ['mailto:', 'tel:', 'linkedin\\.com', `^https?://(localhost|127\\.0\\.0\\.1)(?!:${server.address().port})`]
       : [`^(?!${BASE.replace(/[.]/g, '\\.')})`, 'mailto:', 'tel:'],
   }).then((r) => {
     for (const l of r.links) if (l.state === 'BROKEN') broken.push({ url: l.url, from: l.parent, status: l.status });
@@ -414,7 +428,7 @@ for (const p of pages) {
     row.axe = {
       violations: axe.violations.length,
       nodes: axe.violations.reduce((n, v) => n + v.nodes.length, 0),
-      rules: axe.violations.map((v) => `${v.id} (${v.impact}, ${v.nodes.length})`),
+      rules: axe.violations.map((v) => `${v.id} (${v.impact}, ${v.nodes.length}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join('; ')})`),
       needsReview: axe.incomplete.length,
     };
   }
@@ -472,6 +486,15 @@ for (const [path, r] of Object.entries(report.pages)) {
   if (!r.lighthouse) continue;
   const m = r.lighthouse.mobile;
   lines.push(`| ${path} | ${m.lcpMs}${ok(m.lcpMs <= T.webVitals.lcpMs, path, `LCP ${m.lcpMs} ms`)} | ${m.cls}${ok(m.cls <= T.webVitals.cls, path, `CLS ${m.cls}`)} | ${m.tbtMs}${ok(m.tbtMs <= T.webVitals.tbtMs, path, `TBT ${m.tbtMs} ms`)} |`);
+}
+lines.push('', '## Lighthouse details (pages below 100)', '');
+for (const [path, r] of Object.entries(report.pages)) {
+  if (!r.lighthouse) continue;
+  for (const d of ['mobile', 'desktop']) {
+    const x = r.lighthouse[d];
+    if (['performance', 'accessibility', 'bestPractices', 'seo'].every((k) => x[k] === 100)) continue;
+    lines.push(`- ${path} (${d === 'mobile' ? 'phone' : d}): audits below 0.9: ${x.failed.join(', ') || 'none'}; LCP element: ${x.lcpElement ?? '–'}; layout shifts: ${x.shifts.join(', ') || 'none'}`);
+  }
 }
 lines.push('', `## Misses (${misses.length})`, '', ...(misses.length ? misses.map((m) => `- ${m}`) : ['None.']));
 report.misses = misses;
