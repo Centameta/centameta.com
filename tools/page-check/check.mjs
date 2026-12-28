@@ -113,96 +113,49 @@ function scoreText(text) {
 }
 
 // Runs in the page: the prose a reader reads, one line per block.
+// Left out: navigation, header, footer, code, data tables, drawings and
+// screen-reader-only text.
 function extractProse() {
-  const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'NAV', 'HEADER', 'FOOTER', 'PRE', 'CODE', 'SVG',
-    'TEMPLATE', 'BUTTON', 'SELECT', 'TEXTAREA', 'KBD', 'SAMP']);
+  // Data tables and code blocks are not prose, so they are left out. Inline
+  // code inside a sentence counts as one short word, so an identifier such
+  // as a file name does not count as a long word.
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'NAV', 'HEADER', 'FOOTER', 'PRE', 'SVG',
+    'TEMPLATE', 'BUTTON', 'SELECT', 'TEXTAREA', 'KBD', 'SAMP', 'TABLE', 'OUTPUT']);
   const BLOCK = new Set(['P', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TD', 'TH', 'DT', 'DD', 'FIGCAPTION',
     'BLOCKQUOTE', 'CAPTION', 'SUMMARY', 'LABEL', 'LEGEND', 'DIV', 'SECTION', 'ARTICLE', 'ASIDE', 'MAIN',
-    'OL', 'UL', 'DL', 'TABLE', 'TR', 'BR', 'FIGURE']);
+    'OL', 'UL', 'DL', 'TR', 'BR', 'FIGURE']);
+  const BREAK = '\u0001';
   const parts = [];
   const walk = (node) => {
     for (const child of node.childNodes) {
-      if (child.nodeType === 3) { parts.push(child.textContent); continue; }
+      if (child.nodeType === 3) { parts.push(child.textContent.replace(/\s+/g, ' ')); continue; }
       if (child.nodeType !== 1) continue;
       const tag = child.tagName.toUpperCase();
       if (SKIP.has(tag)) { parts.push(' '); continue; }
       if (child.matches('.visually-hidden, .sr-only, .skip, [aria-hidden="true"], [hidden]')) { parts.push(' '); continue; }
+      if (tag === 'CODE') { parts.push(' this '); continue; }
       const block = BLOCK.has(tag);
-      if (block) parts.push('\n');
+      if (block) parts.push(BREAK);
       walk(child);
-      if (block) parts.push('\n');
+      if (block) parts.push(BREAK);
     }
   };
   walk(document.querySelector('main') || document.body);
-  return parts.join('').split('\n')
+  return parts.join('').split(BREAK)
     .map((l) => l.replace(/[→↗↓←↑]/g, '').replace(/\s+/g, ' ').trim())
     .filter((l) => /[A-Za-z]/.test(l))
     .map((l) => (/[.!?:;]$/.test(l) ? l : `${l}.`))
     .join(' ');
 }
 
-// ---------- contrast and text layout (runs in the page) ----------
-function measureTextColors() {
+// ---------- contrast (runs in the page) ----------
+// Step 1: list every visible text node with its colour, size and box.
+function listTextItems() {
   const parse = (c) => {
     const m = c.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
     const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
     return { r, g, b, a };
-  };
-  const over = (top, under) => {
-    const a = top.a + under.a * (1 - top.a);
-    if (!a) return { r: 0, g: 0, b: 0, a: 0 };
-    const mix = (k) => (top[k] * top.a + under[k] * under.a * (1 - top.a)) / a;
-    return { r: mix('r'), g: mix('g'), b: mix('b'), a };
-  };
-  const lum = ({ r, g, b }) => {
-    const ch = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
-  };
-  const ratio = (a, b) => {
-    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-    return (x + 0.05) / (y + 0.05);
-  };
-  // Split "a(...), b(...)" into layers at top-level commas.
-  const layers = (bgImage) => {
-    const out = []; let depth = 0; let cur = '';
-    for (const ch of bgImage) {
-      if (ch === '(') depth += 1;
-      if (ch === ')') depth -= 1;
-      if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
-    }
-    if (cur.trim()) out.push(cur);
-    return out.map((l) => l.trim());
-  };
-  const stopsOf = (layer) => (layer.match(/rgba?\([^)]+\)/g) || []).map(parse).filter(Boolean);
-  // Every background the text could sit on: from the page up to the text,
-  // paint each background colour, then each image layer bottom first. A
-  // gradient layer could put any of its colour stops behind the text, so
-  // each stop is a candidate and the report keeps the worst one.
-  const backgrounds = (el) => {
-    const chain = [];
-    for (let n = el; n && n.nodeType === 1; n = n.parentElement) chain.push(n);
-    let candidates = [{ r: 255, g: 255, b: 255, a: 1 }];
-    let image = false;
-    for (let i = chain.length - 1; i >= 0; i -= 1) {
-      const cs = getComputedStyle(chain[i]);
-      const col = parse(cs.backgroundColor);
-      if (col && col.a > 0) candidates = candidates.map((c) => over(col, c));
-      const bgImg = cs.backgroundImage;
-      if (bgImg && bgImg !== 'none') {
-        for (const layer of layers(bgImg).reverse()) {
-          if (/url\(/.test(layer)) { image = true; continue; }
-          const stops = stopsOf(layer);
-          if (stops.length) candidates = candidates.flatMap((c) => stops.map((s) => over(s, c)));
-        }
-      }
-      if (candidates.length > 64) {
-        // keep the lightest and darkest few; the worst ratio comes from an extreme
-        candidates.sort((a, b) => lum(a) - lum(b));
-        candidates = [...candidates.slice(0, 16), ...candidates.slice(-16)];
-      }
-    }
-    return { candidates, image };
   };
   const visible = (el) => {
     const r = el.getBoundingClientRect();
@@ -211,8 +164,7 @@ function measureTextColors() {
     return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05;
   };
   const items = [];
-  const all = document.body.querySelectorAll('*');
-  for (const el of all) {
+  for (const el of document.body.querySelectorAll('*')) {
     if (el.closest('[aria-hidden="true"], .visually-hidden, .sr-only, script, style, noscript, title, desc')) continue;
     const ownText = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     if (!/[A-Za-z0-9]/.test(ownText) || !visible(el)) continue;
@@ -220,22 +172,95 @@ function measureTextColors() {
     const isSvg = el instanceof SVGElement;
     let fg = parse(isSvg ? cs.fill : cs.color);
     if (!fg) continue;
-    const { candidates, image } = backgrounds(el);
     let opacity = 1;
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
     fg = { ...fg, a: fg.a * opacity };
-    const worst = Math.min(...candidates.map((bg) => ratio(over(fg, bg), bg)));
+    // Box of the text itself, not of the whole element.
+    const range = document.createRange();
+    const textNode = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    range.selectNodeContents(textNode);
+    const box = range.getBoundingClientRect();
     let size = parseFloat(cs.fontSize);
     if (isSvg) {
       const m = el.getScreenCTM();
       if (m) size *= Math.hypot(m.a, m.b);
     }
     const weight = Number(cs.fontWeight) || 400;
-    const large = size >= 24 || (size >= 18.66 && weight >= 700);
-    const long = !isSvg && ['P', 'LI', 'DD', 'TD', 'BLOCKQUOTE'].includes(el.tagName) && ownText.length >= 80;
-    items.push({ tag: el.tagName.toLowerCase(), text: ownText.slice(0, 60), ratio: Math.round(worst * 100) / 100, size: Math.round(size * 10) / 10, large, long, image });
+    items.push({
+      tag: el.tagName.toLowerCase(), text: ownText.slice(0, 60), fg,
+      box: { x: box.left + scrollX, y: box.top + scrollY, w: box.width, h: box.height },
+      size: Math.round(size * 10) / 10,
+      large: size >= 24 || (size >= 18.66 && weight >= 700),
+      long: !isSvg && ['P', 'LI', 'DD', 'TD', 'BLOCKQUOTE'].includes(el.tagName) && ownText.length >= 80,
+    });
   }
   return items;
+}
+
+// Step 2 hides all text, so a screenshot shows only what is behind it.
+const HIDE_TEXT = `*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important; text-decoration-color: transparent !important; caret-color: transparent !important; }
+  svg text, svg tspan { fill: transparent !important; stroke: transparent !important; }`;
+
+// Step 3 (in a blank page): sample the pixels behind each text box and keep
+// the contrast that 90% of the box meets, so thin lines behind text don't
+// dominate but a light patch does.
+async function sampleContrast(png, items) {
+  const img = new Image();
+  img.src = `data:image/png;base64,${png}`;
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width; canvas.height = img.height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const lum = ({ r, g, b }) => {
+    const ch = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+  };
+  return items.map((it) => {
+    const x0 = Math.max(0, Math.floor(it.box.x)); const y0 = Math.max(0, Math.floor(it.box.y));
+    const w = Math.min(canvas.width - x0, Math.ceil(it.box.w)); const h = Math.min(canvas.height - y0, Math.ceil(it.box.h));
+    if (w < 1 || h < 1) return null;
+    const data = ctx.getImageData(x0, y0, w, h).data;
+    const step = Math.max(1, Math.floor(Math.sqrt((w * h) / 600)));
+    const ratios = [];
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        const i = (y * w + x) * 4;
+        const bg = { r: data[i], g: data[i + 1], b: data[i + 2] };
+        const a = it.fg.a;
+        const fg = { r: it.fg.r * a + bg.r * (1 - a), g: it.fg.g * a + bg.g * (1 - a), b: it.fg.b * a + bg.b * (1 - a) };
+        const [hi, lo] = [lum(fg), lum(bg)].sort((p, q) => q - p);
+        ratios.push((hi + 0.05) / (lo + 0.05));
+      }
+    }
+    ratios.sort((p, q) => p - q);
+    return Math.round(ratios[Math.floor(ratios.length * 0.1)] * 100) / 100;
+  });
+}
+
+async function measureContrast(path, scheme) {
+  const page = await browser.newPage();
+  try {
+    await page.setViewport({ width: 1366, height: 900, deviceScaleFactor: 1 });
+    await page.emulateMediaFeatures([
+      { name: 'prefers-color-scheme', value: scheme },
+      { name: 'prefers-reduced-motion', value: 'reduce' },
+    ]);
+    await page.goto(BASE + path, { waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 500));
+    const items = await page.evaluate(listTextItems);
+    await page.addStyleTag({ content: HIDE_TEXT });
+    await new Promise((r) => setTimeout(r, 200));
+    const png = await page.screenshot({ fullPage: true, encoding: 'base64', captureBeyondViewport: true });
+    const blank = await browser.newPage();
+    const ratios = await blank.evaluate(sampleContrast, png, items.map(({ fg, box }) => ({ fg, box })));
+    await blank.close();
+    return items.map((it, i) => ({ tag: it.tag, text: it.text, size: it.size, large: it.large, long: it.long, ratio: ratios[i] }))
+      .filter((it) => it.ratio !== null);
+  } finally {
+    await page.close();
+  }
 }
 
 function measureLayout() {
@@ -243,7 +268,13 @@ function measureLayout() {
   const ctx = canvas.getContext('2d');
   const sample = 'the quick brown fox jumps over the lazy dog ';
   const out = [];
-  for (const el of document.querySelectorAll('main p, main li, main dd, main td, main blockquote')) {
+  // Prose blocks only: data tables and code are left out, like the reading score.
+  // Blocks that hold other blocks, and monospace text such as terminal output,
+  // are skipped too.
+  for (const el of document.querySelectorAll('main p, main li, main blockquote')) {
+    if (el.closest('table, pre, nav, [aria-hidden="true"]')) continue;
+    if (el.querySelector('p, div, h1, h2, h3, h4, h5, h6, ul, ol, dl, pre, table, svg')) continue;
+    if (/mono|courier|consolas/i.test(getComputedStyle(el).fontFamily.split(',')[0])) continue;
     const text = el.textContent.trim();
     if (text.length < 60) continue;
     const r = el.getBoundingClientRect();
@@ -254,7 +285,7 @@ function measureLayout() {
     const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     const size = parseFloat(cs.fontSize);
     const lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight) / size;
-    out.push({ size, lineHeight: Math.round(lh * 100) / 100, chars: Math.round((r.width - pad) / charWidth) });
+    out.push({ size, lineHeight: Math.round(lh * 100) / 100, chars: Math.round((r.width - pad) / charWidth), text: text.slice(0, 50) });
   }
   if (!out.length) return null;
   return {
@@ -262,6 +293,9 @@ function measureLayout() {
     minFontPx: Math.min(...out.map((o) => o.size)),
     minLineHeight: Math.min(...out.map((o) => o.lineHeight)),
     maxCharsPerLine: Math.max(...out.map((o) => o.chars)),
+    smallest: out.reduce((m, o) => (o.size < m.size ? o : m)).text,
+    tightest: out.reduce((m, o) => (o.lineHeight < m.lineHeight ? o : m)).text,
+    widest: out.reduce((m, o) => (o.chars > m.chars ? o : m)).text,
   };
 }
 
@@ -300,7 +334,6 @@ function summarizeContrast(items) {
     normalBelow: normal.filter((i) => i.ratio < TARGETS.contrast.normal).length,
     largeBelow: large.filter((i) => i.ratio < TARGETS.contrast.large).length,
     longBelowAim: long.filter((i) => i.ratio < TARGETS.contrast.longTextAim).length,
-    overImage: items.filter((i) => i.image).length,
     worst: [...items].sort((a, b) => a.ratio - b.ratio).slice(0, 5),
   };
 }
@@ -366,7 +399,7 @@ for (const p of pages) {
     const schemes = (await hasDarkAndLight(p.path)) ? ['light', 'dark'] : ['dark'];
     row.contrast = {};
     for (const s of schemes) {
-      row.contrast[s] = summarizeContrast(await withPage(p.path, desktop, s, (page) => page.evaluate(measureTextColors)));
+      row.contrast[s] = summarizeContrast(await measureContrast(p.path, s));
     }
   }
   if (!skip.has('layout')) {
