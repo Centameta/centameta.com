@@ -213,6 +213,8 @@ code { font: .85rem/1.6 var(--mono); }
 
 @media (max-width: 40rem) {
   .signal-overlay { --signal-cycle: 56s; }
+  /* Room for the hero text's final height, so it doesn't push the page down when the web font loads. */
+  .hero-copy .lede { min-height: 10.85em; }
   .modes { width: 100%; }
   .modes a { flex: 1; text-align: center; padding-inline: .5rem; }
   .path-grid, .pillars, .entry-grid { grid-template-columns: 1fr; }
