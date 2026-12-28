@@ -57,12 +57,12 @@
     .article h1 { font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
     .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
     .article h2 { margin-top: 30px; font-family: "Syncopate", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
-    .article p { color: #cbd3de; margin-top: 14px; max-width: 70ch; font-size: 0.96rem; }
-    .article ul { margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 0.96rem; }
+    .article p { color: #cbd3de; margin-top: 14px; max-width: 35em; font-size: 1rem; }
+    .article ul { max-width: 35em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
     .article li { margin-top: 8px; }
     .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
     .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
-    .article blockquote { color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
+    .article blockquote { max-width: 35em; color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
     .article a { color: var(--gold); text-decoration: none; }
     .article a:hover { color: var(--champagne); text-decoration: underline; }
     table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
@@ -84,6 +84,7 @@
         <a href="/blogs/">Blog</a>
       </nav>
     </header>
+    <main id="main">
     <article class="article">
       <a class="back" href="/blogs/">&larr; Back to Blog</a>
       <h1>CAN bus arbitration: why the lowest ID wins</h1>
@@ -98,7 +99,7 @@
         CAN uses a pair of wires with two states. Dominant (logic 0) is actively driven. Recessive (logic 1) is passive. When one node drives dominant while another leaves the line recessive, the bus reads dominant. This is called a wired-AND. It is why a clash on CAN does no harm to the winning message.
       </p>
 
-      <h2>Bitwise arbitration</h2>
+      <h2>Who wins, bit by bit</h2>
       <p>
         Every message (frame) starts with its ID, highest bit first. Each sender listens while it sends. The moment a node sends a recessive 1 but reads a dominant 0, it knows another node has the bus. It stops sending and becomes a listener. The winner finishes its frame in one piece.
       </p>
@@ -120,6 +121,7 @@ Bus               0 0 0 0 0 0 1 0 0 1 0  &lt;- A wins, B backs off</code></pre>
         Priority on CAN is not a scheduler you configure. It is the identifier you choose, enforced one bit at a time.
       </blockquote>
     </article>
+    </main>
     <footer class="footer">
       <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
     </footer>

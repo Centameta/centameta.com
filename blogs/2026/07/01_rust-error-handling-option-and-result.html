@@ -56,16 +56,17 @@
     .article h1 { font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
     .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
     .article h2 { margin-top: 30px; font-family: "Syncopate", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
-    .article p { color: #cbd3de; margin-top: 14px; max-width: 70ch; font-size: 0.96rem; }
-    .article ul { margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 0.96rem; }
+    .article p { color: #cbd3de; margin-top: 14px; max-width: 35em; font-size: 1rem; }
+    .article ul { max-width: 35em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
     .article li { margin-top: 8px; }
     .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
     .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
-    .article blockquote { color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
+    .article blockquote { max-width: 35em; color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
     .article a { color: var(--gold); text-decoration: none; }
     .article a:hover { color: var(--champagne); text-decoration: underline; }
     table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
-    td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    td, th { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    th { text-align: left; font-weight: 600; }
     footer.footer { border-top: 1px solid var(--line); padding: 22px 0 40px; margin-top: 54px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
     footer.footer a { color: inherit; text-decoration: none; }
     footer.footer a:hover { color: var(--champagne); }
@@ -83,6 +84,7 @@
         <a href="/blogs/">Blog</a>
       </nav>
     </header>
+    <main id="main">
     <article class="article">
       <a class="back" href="/blogs/">&larr; Back to Blog</a>
       <h1>Rust error handling: Option and Result</h1>
@@ -133,7 +135,7 @@ let t = text.unwrap_or("default");</code></pre>
       <p>The closest thing to try/catch, with a different action for each error, is <code>match</code> on <code>Result</code>.</p>
 
       <table>
-        <tr><td>Pattern</td><td>Purpose</td></tr>
+        <tr><th scope="col">Pattern</th><th scope="col">Purpose</th></tr>
         <tr><td><code>match result { ... }</code></td><td>Handle every error case</td></tr>
         <tr><td><code>if let Err(e) = result { ... }</code></td><td>Handle one variant</td></tr>
         <tr><td><code>result.map_err(|e| handle(e))?</code></td><td>Change the error, then pass it up</td></tr>
@@ -169,6 +171,7 @@ let t = text.unwrap_or("default");</code></pre>
         Save panics for broken rules the program cannot recover from.
       </blockquote>
     </article>
+    </main>
     <footer class="footer">
       <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
     </footer>
