@@ -237,7 +237,7 @@
             What Happens When You Go All In on Rust?
           </h2>
           <p id="hero-summary" class="text-stone-600 leading-relaxed text-sm sm:text-base">
-            Because your platform spans <strong>STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference</strong>, paying the upfront Rust learning curve creates compounding leverage. A single Cargo workspace shares exact <code>#![no_std]</code> wire schemas and feature transforms from bare-metal sensors all the way into your cloud AI anomaly detectors and notification engine—with zero serialization drift, zero GC pauses, and tiny memory footprints.
+            Your platform runs on <strong>STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference</strong>. Rust takes time to learn up front, but that cost pays back more and more across all of these. One Cargo workspace shares the exact same <code>#![no_std]</code> wire formats and data steps, from bare-metal sensors all the way to your cloud AI anomaly checks and alerts. Nothing drifts out of sync between tiers, there are no garbage-collection pauses, and memory use stays small.
           </p>
         </div>
 
@@ -294,40 +294,40 @@
           Where &amp; How Rust Runs Across All 6 System Tiers
         </h2>
         <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
-          Click any tier below—from bare-metal STM32 sensors up to ML training and real-time anomaly notifications—to inspect the exact Rust crates, Nix packaging, and role in your architecture.
+          Click any tier below, from bare-metal STM32 sensors up to ML training and live anomaly alerts. Each one shows the exact Rust crates, the Nix packaging, and its role in your design.
         </p>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <button id="tier-btn-0" onclick="selectTier(0)" class="p-3.5 rounded-xl border-2 border-teal-700 bg-teal-50/50 text-left transition-all">
-          <div class="text-xs font-bold text-teal-700">TIER 01</div>
-          <div class="font-bold text-stone-900 text-sm mt-0.5">STM32 MCU</div>
-          <div class="text-[11px] text-stone-500 mt-0.5">Embassy no_std</div>
+          <span class="block text-xs font-bold text-teal-700">TIER 01</span>
+          <span class="block font-bold text-stone-900 text-sm mt-0.5">STM32 MCU</span>
+          <span class="block text-[11px] text-stone-500 mt-0.5">Embassy no_std</span>
         </button>
         <button id="tier-btn-1" onclick="selectTier(1)" class="p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-          <div class="text-xs font-bold text-stone-500">TIER 02</div>
-          <div class="font-bold text-stone-900 text-sm mt-0.5">8 GB Edge SBC</div>
-          <div class="text-[11px] text-stone-500 mt-0.5">NixOS + Rust Agent</div>
+          <span class="block text-xs font-bold text-stone-500">TIER 02</span>
+          <span class="block font-bold text-stone-900 text-sm mt-0.5">8 GB Edge SBC</span>
+          <span class="block text-[11px] text-stone-500 mt-0.5">NixOS + Rust Agent</span>
         </button>
         <button id="tier-btn-2" onclick="selectTier(2)" class="p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-          <div class="text-xs font-bold text-stone-500">TIER 03</div>
-          <div class="font-bold text-stone-900 text-sm mt-0.5">Mesh &amp; Sync</div>
-          <div class="text-[11px] text-stone-500 mt-0.5">Zenoh + Attic</div>
+          <span class="block text-xs font-bold text-stone-500">TIER 03</span>
+          <span class="block font-bold text-stone-900 text-sm mt-0.5">Mesh &amp; Sync</span>
+          <span class="block text-[11px] text-stone-500 mt-0.5">Zenoh + Attic</span>
         </button>
         <button id="tier-btn-3" onclick="selectTier(3)" class="p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-          <div class="text-xs font-bold text-stone-500">TIER 04</div>
-          <div class="font-bold text-stone-900 text-sm mt-0.5">Web &amp; DB Core</div>
-          <div class="text-[11px] text-stone-500 mt-0.5">Axum + SQLx</div>
+          <span class="block text-xs font-bold text-stone-500">TIER 04</span>
+          <span class="block font-bold text-stone-900 text-sm mt-0.5">Web &amp; DB Core</span>
+          <span class="block text-[11px] text-stone-500 mt-0.5">Axum + SQLx</span>
         </button>
         <button id="tier-btn-4" onclick="selectTier(4)" class="p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-          <div class="text-xs font-bold text-stone-500">TIER 05</div>
-          <div class="font-bold text-stone-900 text-sm mt-0.5">ML &amp; AI Alerts</div>
-          <div class="text-[11px] text-stone-500 mt-0.5">Burn + Polars + ort</div>
+          <span class="block text-xs font-bold text-stone-500">TIER 05</span>
+          <span class="block font-bold text-stone-900 text-sm mt-0.5">ML &amp; AI Alerts</span>
+          <span class="block text-[11px] text-stone-500 mt-0.5">Burn + Polars + ort</span>
         </button>
         <button id="tier-btn-5" onclick="selectTier(5)" class="p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all">
-          <div class="text-xs font-bold text-stone-500">TIER 06</div>
-          <div class="font-bold text-stone-900 text-sm mt-0.5">Fleet Dashboard</div>
-          <div class="text-[11px] text-stone-500 mt-0.5">Leptos WASM UI</div>
+          <span class="block text-xs font-bold text-stone-500">TIER 06</span>
+          <span class="block font-bold text-stone-900 text-sm mt-0.5">Fleet Dashboard</span>
+          <span class="block text-[11px] text-stone-500 mt-0.5">Leptos WASM UI</span>
         </button>
       </div>
 
@@ -355,45 +355,45 @@
           4-Goal Execution Roadmap (From Monorepo to AI Anomaly Alerts &amp; RTOS)
         </h2>
         <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
-          Follow your four sequential milestones below. Notice how <strong>Goal 3</strong> directly incorporates your <strong>web servers, databases, ML training, and AI inference notification loop</strong> once dashboard telemetry begins arriving, before extending down to <strong>STM32 RTOS</strong> in <strong>Goal 4</strong>.
+          Follow your four milestones below, in order. <strong>Goal 3</strong> adds your <strong>web servers, databases, ML training, and AI alert loop</strong> once dashboard data starts to arrive. Only then does <strong>Goal 4</strong> extend down to the <strong>STM32 RTOS</strong>.
         </p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <button id="goal-tab-1" onclick="setGoal(1)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-teal-700 shadow-sm">
-          <div class="flex items-center justify-between">
+          <span class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Goal 01</span>
             <span class="text-base">&#128230;</span>
-          </div>
-          <div class="font-bold text-stone-900 mt-1">Cargo + Nix Monorepo</div>
-          <div class="text-xs text-stone-500 mt-1">Unified workspace, Attic binary cache &amp; WireGuard</div>
+          </span>
+          <span class="block font-bold text-stone-900 mt-1">Cargo + Nix Monorepo</span>
+          <span class="block text-xs text-stone-500 mt-1">Unified workspace, Attic binary cache &amp; WireGuard</span>
         </button>
 
         <button id="goal-tab-2" onclick="setGoal(2)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-stone-200 hover:border-stone-300">
-          <div class="flex items-center justify-between">
+          <span class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Goal 02</span>
             <span class="text-base">&#128187;</span>
-          </div>
-          <div class="font-bold text-stone-900 mt-1">Linux, Mac &amp; RPi Edge</div>
-          <div class="text-xs text-stone-500 mt-1">Cross-OS Rust builds, 8 GB NixOS &amp; chunked OTA</div>
+          </span>
+          <span class="block font-bold text-stone-900 mt-1">Linux, Mac &amp; RPi Edge</span>
+          <span class="block text-xs text-stone-500 mt-1">Cross-OS Rust builds, 8 GB NixOS &amp; chunked OTA</span>
         </button>
 
         <button id="goal-tab-3" onclick="setGoal(3)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-stone-200 hover:border-stone-300">
-          <div class="flex items-center justify-between">
+          <span class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Goal 03</span>
             <span class="text-base">&#129504;</span>
-          </div>
-          <div class="font-bold text-stone-900 mt-1">Server, DB, Dashboard &amp; AI</div>
-          <div class="text-xs text-stone-500 mt-1">Zenoh, Axum, TimescaleDB, ML training &amp; AI alerts</div>
+          </span>
+          <span class="block font-bold text-stone-900 mt-1">Server, DB, Dashboard &amp; AI</span>
+          <span class="block text-xs text-stone-500 mt-1">Zenoh, Axum, TimescaleDB, ML training &amp; AI alerts</span>
         </button>
 
         <button id="goal-tab-4" onclick="setGoal(4)" class="text-left p-4 rounded-xl border-2 transition-all bg-white border-stone-200 hover:border-stone-300">
-          <div class="flex items-center justify-between">
+          <span class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Goal 04</span>
             <span class="text-base">&#9889;</span>
-          </div>
-          <div class="font-bold text-stone-900 mt-1">RTOS Microcontroller</div>
-          <div class="text-xs text-stone-500 mt-1">Embassy STM32 firmware, BLE OTA &amp; edge sensor link</div>
+          </span>
+          <span class="block font-bold text-stone-900 mt-1">RTOS Microcontroller</span>
+          <span class="block text-xs text-stone-500 mt-1">Embassy STM32 firmware, BLE OTA &amp; edge sensor link</span>
         </button>
       </div>
 
@@ -447,7 +447,7 @@
             100% Pure Rust (Primary) vs. Polyglot Zephyr + Python ML
           </h3>
           <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
-            Comparing both stacks across six full-lifecycle metrics: end-to-end type &amp; memory safety, real-time AI inference latency/footprint, single-language leverage across MCU-to-AI, 8 GB edge flash compactness, vendor driver breadth, and turnkey BLE OTA.
+            The two stacks are compared on six measures that cover the whole life of the product: type and memory safety from end to end, AI inference speed and size, the gain from one language from MCU to AI, how well it fits in 8 GB of edge flash, how many vendor drivers exist, and ready-made BLE OTA.
           </p>
         </div>
 
@@ -458,7 +458,7 @@
         </div>
 
         <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 text-xs text-stone-600 leading-relaxed">
-          <strong>Why Rust Wins Long-Term:</strong> Once dashboard data starts flowing, keeping feature engineering (Polars), model training/inference (Burn / Candle / ort), and edge scoring in the same Rust workspace eliminates Python runtime overhead on servers and edge SBCs.
+          <strong>Why Rust Wins Long-Term:</strong> Once dashboard data starts to flow, keep data prep (Polars), model training and inference (Burn / Candle / ort), and edge scoring in the same Rust workspace. That removes the cost of running Python on servers and edge SBCs.
         </div>
       </div>
 
@@ -516,7 +516,7 @@
           Hardware-to-AI Stack Specification
         </h2>
         <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
-          Every layer of your platform mapped side by side, highlighting your primary <strong>100% Pure Rust</strong> stack across hardware, servers, databases, ML training, real-time AI inference, and user notifications.
+          Every layer of your platform, side by side. Your main <strong>100% Pure Rust</strong> stack is marked across hardware, servers, databases, ML training, live AI inference, and user alerts.
         </p>
       </div>
 
@@ -671,7 +671,7 @@ pub fn LiveAnomalyFeed(alerts: ReadSignal<Vec<Alert>>) -> impl IntoView {
       RUST: {
         badge: '★ Primary Selected Architecture • End-to-End Rust (MCU → Edge → Cloud → AI)',
         heroTitle: 'What Happens When You Go All In on Rust?',
-        heroSummary: 'Because your platform spans STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference, paying the upfront Rust learning curve creates compounding leverage. A single Cargo workspace shares exact #![no_std] wire schemas and feature transforms from bare-metal sensors all the way into your cloud AI anomaly detectors and notification engine.',
+        heroSummary: 'Your platform runs on STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference. Rust takes time to learn up front, but that cost pays back more and more across all of these. One Cargo workspace shares the exact same #![no_std] wire formats and data steps, from bare-metal sensors all the way to your cloud AI anomaly checks and alerts. Nothing drifts out of sync between tiers, there are no garbage-collection pauses, and memory use stays small.',
         lang: '100% Rust',
         langSub: 'MCU, Edge, Web, AI, UI',
         footprint: '~1.3 GB',
@@ -679,8 +679,8 @@ pub fn LiveAnomalyFeed(alerts: ReadSignal<Vec<Alert>>) -> impl IntoView {
         aiSub: 'Polars + ONNX (ort)',
         rtos: 'Embassy + Zenoh',
         rtosSub: 'Async no_std + Offline Sync',
-        verdictMl: 'Burn (pure-Rust deep learning framework with WGPU/CUDA/NdArray backends) and Candle / ort run training and low-latency inference inside the same Axum/Zenoh binary—and can even push compact quantized models down to your Raspberry Pi/Radxa edge nodes.',
-        verdictTradeoff: 'Goals 1–3 build 100% in Rust immediately. At Goal 4, Embassy keeps your MCU 100% Rust—while keeping hardware logic in a clean core-logic crate means Zephyr remains an effortless fallback if an exotic STM32 peripheral ever demands it.',
+        verdictMl: 'Burn (a pure-Rust deep learning framework with WGPU/CUDA/NdArray backends) and Candle / ort run training and fast inference inside the same Axum/Zenoh binary. They can even push small quantized models down to your Raspberry Pi/Radxa edge nodes.',
+        verdictTradeoff: 'Goals 1–3 build 100% in Rust from the start. At Goal 4, Embassy keeps your MCU 100% Rust. Hardware logic stays in a clean core-logic crate, so Zephyr is still an easy fallback if a rare STM32 peripheral ever needs it.',
         goals: {
           1: {
             title: 'Goal 1: Unified Cargo + Nix Monorepo & Self-Hosted Attic Cache',
@@ -856,14 +856,14 @@ CONFIG_ZENOH_PICO=y`
       currentTier = idx;
       for (let i = 0; i < 6; i++) {
         const btn = document.getElementById(`tier-btn-${i}`);
-        const label = btn.querySelector('div');
+        const label = btn.querySelector('span');
         btn.setAttribute('aria-pressed', i === idx);
         if (i === idx) {
           btn.className = 'p-3.5 rounded-xl border-2 border-teal-700 bg-teal-50/50 text-left transition-all shadow-sm';
-          label.className = 'text-xs font-bold text-teal-700';
+          label.className = 'block text-xs font-bold text-teal-700';
         } else {
           btn.className = 'p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 text-left transition-all';
-          label.className = 'text-xs font-bold text-stone-500';
+          label.className = 'block text-xs font-bold text-stone-500';
         }
       }
       const t = tierDetails[idx];
@@ -915,7 +915,7 @@ CONFIG_ZENOH_PICO=y`
     function renderGoal() {
       for (let i = 1; i <= 4; i++) {
         const tab = document.getElementById(`goal-tab-${i}`);
-        const label = tab.querySelector('span');
+        const label = tab.querySelector('span > span');
         tab.setAttribute('aria-pressed', i === currentGoal);
         if (i === currentGoal) {
           tab.className = currentTrack === 'RUST'

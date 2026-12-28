@@ -108,7 +108,7 @@
   background: var(--brand-panel);
 }
 .demo-footnote h2 { margin-bottom: .5rem; font-size: 1rem; }
-.demo-footnote p { color: var(--silver); font-size: .86rem; line-height: 1.6; }
+.demo-footnote p { max-width: 60ch; color: var(--silver); font-size: 1rem; line-height: 1.6; }
 .demo-footnote p + p { margin-top: .5rem; }
 .demo-footnote code { font-size: .8rem; }
 .demo-footnote a { color: var(--champagne); text-underline-offset: .25em; }

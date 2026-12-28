@@ -89,8 +89,8 @@
       <div class="meta">July 02, 2026</div>
 
       <p>
-        Rust gives you three ways to define a struct. Each exists because sometimes naming a field is helpful,
-        sometimes position is enough, and sometimes you only need a named type with no data.
+        Rust gives you three ways to define a struct. Sometimes a name for each field helps.
+        Sometimes the position of a field is enough. And sometimes you only need a named type with no data.
       </p>
 
       <pre><code>struct Regular {
@@ -118,7 +118,7 @@ let green = ColorRegularStruct {
 
 println!("{}", green.red);</code></pre>
 
-      <p>Named fields make code self-documenting. When you see <code>green.red</code>, intent is explicit.</p>
+      <p>Named fields make code explain itself. When you see <code>green.red</code>, the meaning is clear.</p>
 
       <h2>Tuple struct — positional fields</h2>
       <p>Fields have positions instead of names. Access them with <code>.0</code>, <code>.1</code>, <code>.2</code>.</p>
@@ -129,7 +129,7 @@ println!("{}", green.0);</code></pre>
 
       <p>
         Unlike a bare tuple <code>(u8, u8, u8)</code>, a tuple struct is its own type.
-        You cannot accidentally interchange it with another tuple struct of the same field shapes.
+        You cannot mix it up by mistake with another tuple struct that has the same field types.
       </p>
 
       <pre><code>struct Rgb(u8, u8, u8);
@@ -139,7 +139,7 @@ let c = Rgb(255, 0, 0);
 let d = Hsv(0.0, 1.0, 0.5);
 // c = d; // type mismatch</code></pre>
 
-      <h2>The C embedded analogy</h2>
+      <h2>How it maps to embedded C</h2>
       <p>In C, named structs and positional arrays are common:</p>
       <pre><code>struct sensor {
     uint32_t raw;
@@ -150,8 +150,8 @@ uint8_t rgb[3] = {0, 255, 0};
 rgb[0];</code></pre>
 
       <p>
-        Rust tuple structs keep positional access while adding type identity, which prevents accidental mixing
-        of unrelated values that share the same primitive layout.
+        Rust tuple structs keep access by position, but each one is its own type. So two sets of values
+        that look the same in memory, but mean different things, cannot be mixed by mistake.
       </p>
 
       <table>
@@ -167,7 +167,7 @@ rgb[0];</code></pre>
 let unit = UnitStruct;
 println!("{:?}s are fun!", unit);</code></pre>
 
-      <p>Unit structs are useful for type-state and marker-style APIs with zero runtime storage.</p>
+      <p>Unit structs are handy as markers, for example to track the state of a type. They take up no memory when the program runs.</p>
       <pre><code>trait Register {
     fn address(&self) -&gt; u32;
 }
@@ -193,8 +193,8 @@ impl Register for DmaConfig {
 
       <h2>The core lesson</h2>
       <p>
-        These forms represent different levels of type identity. Pick the least ceremony that still makes incorrect code
-        look incorrect to the compiler.
+        Each form gives a type a different amount of identity. Pick the simplest one that still makes wrong code
+        look wrong to the compiler.
       </p>
     </article>
     <footer class="footer">
