@@ -1,0 +1,38 @@
+name: Page check
+
+# Scores every page on each change: readability, Lighthouse (phone and
+# desktop), colour contrast, axe accessibility, text layout, HTML validity
+# and broken links. The report shows on the run's summary page and is kept
+# as a downloadable artifact. Report only: it does not block a merge.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/page-check/package-lock.json
+      - name: Run page checks
+        run: tools/page-check/check.sh --runs 3 --external
+      - name: Add report to summary
+        if: always()
+        run: cat tools/page-check/out/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: page-check-report
+          path: tools/page-check/out/

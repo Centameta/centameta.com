@@ -38,7 +38,7 @@
     <section class="product-hero" aria-labelledby="product-title">
       <p class="eyebrow"><span class="indicator"></span> Core Diagnostic Engine / Product overview</p>
       <h1 id="product-title">From raw telemetry to <em>deterministic fault states.</em></h1>
-      <p class="lede">Centameta's Core Diagnostic Engine normalizes CSV and JSON telemetry, logs, and traces into one record model, then applies a deterministic rule table and a data-driven anomaly baseline. There is no LLM in the raw-data path, and the same input always produces byte-identical output.</p>
+      <p class="lede">Centameta's Core Diagnostic Engine finds faults in machine data. It reads sensor data (telemetry), logs, and traces from CSV and JSON files and puts them all in one record format. Then it runs two checks: a fixed rule table and a baseline that spots odd values. No AI language model (LLM) touches the raw data. The same input always gives the exact same output, byte for byte. That is what deterministic means here.</p>
       <div class="hero-actions">
         <a class="button" href="../demo/">Open the read-only demo <span aria-hidden="true">→</span></a>
         <a class="button button-secondary" href="https://github.com/Centameta/agent_tracker/tree/main/services/diagnostic-engine" target="_blank" rel="noopener noreferrer">Engine docs on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -47,51 +47,51 @@
 
     <section class="section" aria-labelledby="pipeline-title">
       <p class="eyebrow">01 / Pipeline</p>
-      <h2 id="pipeline-title">Four deterministic stages.</h2>
-      <p class="lede">Every run follows the same path from raw file to versioned JSON.</p>
+      <h2 id="pipeline-title">Four fixed steps.</h2>
+      <p class="lede">Every run takes the same path, from a raw file to a versioned JSON file.</p>
       <ol class="pipeline">
         <li class="pipeline-step">
           <p class="step-index">01 / Load + validate</p>
-          <h3>Normalize to canonical records</h3>
-          <p>Small loaders read CSV telemetry, JSON telemetry, and JSON Lines logs or traces into the <code>centameta.diagnostic.record/1</code> model. Validation rejects duplicate record ids, non-UTC timestamps, unknown units, mixed units per channel, and non-scalar attributes.</p>
+          <h3>Turn each file into standard records</h3>
+          <p>Small loaders read CSV telemetry, JSON telemetry, and JSON Lines logs or traces into the <code>centameta.diagnostic.record/1</code> model. A check then rejects bad input: repeated record ids, times not in UTC, unknown units, more than one unit on a channel, and attributes that are not single values.</p>
         </li>
         <li class="pipeline-step">
-          <p class="step-index">02 / Deterministic rules</p>
-          <h3>Evaluate the static rule table</h3>
-          <p>Measurements are checked for a threshold held over consecutive samples; logs and traces are checked for a predicate within a sliding window. Matches become fault states with first/last seen timestamps and evidence record ids.</p>
+          <p class="step-index">02 / Fixed rules</p>
+          <h3>Check the fixed rule table</h3>
+          <p>For measurements, a rule fires when a value stays past a limit for several samples in a row. For logs and traces, a rule fires when enough matching records land inside a moving time window. Each match becomes a fault state. It notes when the fault was first and last seen, and the ids of the records that prove it.</p>
         </li>
         <li class="pipeline-step">
           <p class="step-index">03 / Anomaly baseline</p>
           <h3>Score each channel against its own median</h3>
-          <p>An independent robust z-score baseline runs on every measurement channel with at least 8 samples. It flags samples with <code>|score| &gt; 4.5</code> as anomalies, without fixed per-channel thresholds.</p>
+          <p>A separate baseline, called a robust z-score, runs on every measurement channel with at least 8 samples. It marks a sample as an anomaly when <code>|score| &gt; 4.5</code>. It needs no fixed limit for each channel.</p>
         </li>
         <li class="pipeline-step">
           <p class="step-index">04 / Emit</p>
           <h3>One versioned result document</h3>
-          <p>The engine writes one <code>centameta.diagnostic.result/1</code> JSON document with a summary, fault states, and anomalies. Lists and keys are sorted, numbers are rounded to 3 decimals, and there are no wall-clock fields.</p>
+          <p>The engine writes one <code>centameta.diagnostic.result/1</code> JSON document with a summary, fault states, and anomalies. Lists and keys are sorted. Numbers are rounded to 3 decimals. No field holds the time of the run.</p>
         </li>
       </ol>
     </section>
 
     <section class="section" aria-labelledby="engine-title">
       <p class="eyebrow">02 / Core engine</p>
-      <h2 id="engine-title">Deterministic rules for known failure modes. A baseline for the rest.</h2>
+      <h2 id="engine-title">Fixed rules for known faults. A baseline for the rest.</h2>
       <div class="pillars">
         <article class="pillar">
           <p class="card-index">01 <span>Rules</span></p>
           <h3>Threshold and window rules</h3>
-          <p>A static rule table keyed by source type. Measurement rules require a threshold to hold for a minimum run of consecutive samples; log and trace rules require a minimum count of matching records inside a time window. Each fault state records its code, severity, rule id, first/last seen, and every evidence record id.</p>
+          <p>A fixed rule table, sorted by source type. A measurement rule needs a value past its limit for a set number of samples in a row. A log or trace rule needs a set number of matching records inside a time window. Each fault state keeps its code, severity, rule id, first and last seen times, and the id of every record that proves it.</p>
         </article>
         <article class="pillar">
           <p class="card-index">02 <span>Baseline</span></p>
           <h3>Data-driven robust z-score</h3>
-          <p>For each numeric measurement channel, the baseline computes the median and median absolute deviation (MAD). A sample is flagged when <code>|0.6745 × (x − median) / scale| &gt; 4.5</code>, with <code>warn</code> above 4.5 and <code>critical</code> above 8.0. Channels with fewer than 8 samples are skipped.</p>
-          <p>When MAD is zero, scale falls back to 5% of <code>max(|median|, 1.0)</code>. The baseline is independent of the rule table, so a sustained value can appear in both outputs.</p>
+          <p>For each number channel, the baseline finds the median and the median absolute deviation (MAD), which is how far values usually sit from the median. A sample is flagged when <code>|0.6745 × (x − median) / scale| &gt; 4.5</code>, with <code>warn</code> above 4.5 and <code>critical</code> above 8.0. Channels with fewer than 8 samples are skipped.</p>
+          <p>When MAD is zero, scale falls back to 5% of <code>max(|median|, 1.0)</code>. The baseline does not depend on the rule table, so a value that stays high can show up in both outputs.</p>
         </article>
         <article class="pillar">
-          <p class="card-index">03 <span>Determinism</span></p>
+          <p class="card-index">03 <span>Same result every time</span></p>
           <h3>No LLM, randomness, network, or wall clock</h3>
-          <p>The engine is an offline Python 3 standard-library CLI. Fault states are sorted by first seen and code; anomalies by timestamp, channel, and record id. The same input always produces byte-identical output, so the golden files in the repository pin the exact findings.</p>
+          <p>The engine is an offline command-line tool (CLI) that uses only the Python 3 standard library. Fault states are sorted by first seen time and code. Anomalies are sorted by time, channel, and record id. The same input always gives the exact same output, so the saved "golden" result files in the repository lock in the exact findings.</p>
         </article>
       </div>
 
@@ -158,9 +158,9 @@
     </section>
 
     <section class="section" aria-labelledby="schema-title">
-      <p class="eyebrow">03 / Ingestion</p>
+      <p class="eyebrow">03 / Input</p>
       <h2 id="schema-title">One schema for telemetry, logs, and traces.</h2>
-      <p class="lede">Raw formats are normalized by small loaders; the engine only sees validated canonical records. Every record carries the same fields whether it came from a sensor sample, a log line, or an error trace.</p>
+      <p class="lede">Small loaders turn each raw format into one standard record. The engine only sees records that passed the checks. Every record has the same fields, whether it came from a sensor sample, a log line, or an error trace.</p>
       <div class="table-wrap">
         <table class="spec-table">
           <caption class="visually-hidden">Raw inputs and normalized record kinds</caption>
@@ -216,8 +216,8 @@
       <div class="future-layer">
         <p class="layer-tag">Future · optional · not in v1 or the demo</p>
         <h2 id="llm-title">Hybrid LLM summary layer</h2>
-        <p>The roadmap's optional Hybrid LLM summary view is not implemented in v1 and is not part of the demo. The engine and demo ship no LLM call, API key, prompt, or placeholder for it.</p>
-        <p>If it is added later, it will consume the structured <code>centameta.diagnostic.result/1</code> document as a separate, clearly labelled summary layer. It will never sit in the raw-data path: every fault state and anomaly will continue to come from the deterministic rules and the robust z-score baseline.</p>
+        <p>The roadmap lists an optional Hybrid LLM summary view. It is not built in v1 and is not part of the demo. The engine and demo ship no LLM call, API key, prompt, or placeholder for it.</p>
+        <p>If it is added later, it will read the finished <code>centameta.diagnostic.result/1</code> document and show a separate summary with a clear label. It will never touch the raw data. Every fault state and anomaly will still come from the fixed rules and the robust z-score baseline.</p>
       </div>
     </section>
 
@@ -228,7 +228,7 @@
         <article class="entry">
           <p class="card-index"><span>Demo</span> Read-only · static</p>
           <h3>Pick a sample dataset.</h3>
-          <p>The demo at <code>centameta.com/demo/</code> renders the engine's precomputed output for three synthetic fixtures. Each view shows the dataset summary, fault-state table, and anomaly table straight from <code>demo/data/results.json</code>.</p>
+          <p>The demo at <code>centameta.com/demo/</code> shows the engine's saved output for three made-up sample datasets. Each view shows the dataset summary, the fault-state table, and the anomaly table, taken straight from <code>demo/data/results.json</code>.</p>
           <ul>
             <li>Vehicle OBD-II/CAN (CSV telemetry): <code>COOLANT_OVERHEAT</code> critical, <code>BATTERY_LOW</code> warn, and an <code>intake_pressure</code> spike.</li>
             <li>Industrial sensor (JSON telemetry): <code>BEARING_WEAR_SUSPECTED</code> warn, <code>BEARING_OVERHEAT</code> critical, <code>LINE_PRESSURE_LOW</code> critical, and a <code>tank_level</code> drop.</li>
@@ -239,7 +239,7 @@
         <article class="entry">
           <p class="card-index"><span>Docs</span> Public GitHub</p>
           <h3>Engine source and documentation.</h3>
-          <p>The public engine README documents the canonical record and dataset schemas, the full rule table, the robust z-score baseline, CLI usage, fixtures, and expected findings. The MVP plan and golden results live beside the code in <code>agent_tracker</code>.</p>
+          <p>The public engine README covers the record and dataset formats, the full rule table, the robust z-score baseline, how to use the CLI, the sample data, and the expected findings. The first-version (MVP) plan and the golden results sit next to the code in <code>agent_tracker</code>.</p>
           <a class="text-link" href="https://github.com/Centameta/agent_tracker/tree/main/services/diagnostic-engine" target="_blank" rel="noopener noreferrer">services/diagnostic-engine on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </article>
       </div>
@@ -247,8 +247,8 @@
 
     <section class="product-footnote" aria-labelledby="scope-title">
       <h2 id="scope-title">Scope and data</h2>
-      <p>Version 1 is an offline CLI with three synthetic fixtures; no deployment files, streaming ingestion, persistence, auth, or real customer data ship yet. The engine runs on the Python 3 standard library and imports nothing from the rest of the repository.</p>
-      <p>The demo is a static page that loads one local JSON file and makes no other network requests — no backend, API keys, cookies, analytics, or LLM calls. Every fault state and anomaly shown there comes from the deterministic rules and the robust z-score baseline.</p>
+      <p>Version 1 is an offline CLI with three made-up sample datasets. It does not yet ship deployment files, live streaming input, stored data, sign-in, or real customer data. The engine runs on the Python 3 standard library and imports nothing from the rest of the repository.</p>
+      <p>The demo is a static page. It loads one local JSON file and makes no other network requests: no backend, API keys, cookies, analytics, or LLM calls. Every fault state and anomaly it shows comes from the fixed rules and the robust z-score baseline.</p>
     </section>
   </main>
 

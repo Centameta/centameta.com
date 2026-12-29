@@ -51,7 +51,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Syncopate:wght@400;700&display=optional" rel="stylesheet" />
   <style>
     :root {
       --bg: #050506;
@@ -98,16 +98,18 @@
     .article h1 { font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
     .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
     .article h2 { margin-top: 30px; font-family: "Syncopate", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
-    .article p { color: #cbd3de; margin-top: 14px; max-width: 70ch; font-size: 0.96rem; }
-    .article ul { margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 0.96rem; }
+    .article p { color: #cbd3de; margin-top: 14px; max-width: 38em; font-size: 1rem; }
+    .article ul { max-width: 38em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
     .article li { margin-top: 8px; }
     .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
     .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
-    .article blockquote { color: #cad3df; border-left: 3px solid rgba(229, 209, 166, 0.6); padding-left: 14px; margin-top: 18px; }
+    .article blockquote { max-width: 38em; color: #cad3df; border-left: 3px solid rgba(229, 209, 166, 0.6); padding-left: 14px; margin-top: 18px; }
     .article a { color: var(--gold); text-decoration: none; }
     .article a:hover { color: var(--champagne); text-decoration: underline; }
     table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
-    td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    .table-wrap { max-width: 100%; overflow-x: auto; }
+    td, th { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    th { text-align: left; font-weight: 600; }
     footer.footer { border-top: 1px solid var(--line); padding: 22px 0 40px; margin-top: 54px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
     footer.footer a { color: inherit; text-decoration: none; }
     footer.footer a:hover { color: var(--champagne); }
@@ -128,28 +130,29 @@
       </nav>
     </header>
 
+    <main id="main">
     <article class="article">
       <a class="back" href="/blogs/">&larr; Back to Blog</a>
       <h1>Essential Nix commands for Rust projects</h1>
       <div class="meta">July 06, 2026</div>
 
       <p>
-        Nix gives you reproducible Rust toolchains without polluting your system. The modern CLI splits responsibilities
-        into four commands you will use repeatedly: <code>nix develop</code>, <code>nix shell</code>, <code>nix run</code>, and <code>nix build</code>.
+        With Nix, every machine gets the same Rust toolchain, and your system stays clean. The modern CLI splits the work
+        into four commands you will use again and again: <code>nix develop</code>, <code>nix shell</code>, <code>nix run</code>, and <code>nix build</code>.
       </p>
 
-      <blockquote>Four commands, four intents: develop, consume, execute, package.</blockquote>
+      <blockquote>Four commands, four jobs: work on code, use a tool, run a program, ship a build.</blockquote>
 
       <h2>Why this matters for Rust</h2>
       <p>
-        Nix replaces ad-hoc global tooling with per-project environments. Each project declares its toolchain in a
-        flake or <code>shell.nix</code>, and Nix materializes it on demand.
+        Nix swaps tools installed by hand for the whole machine with a setup for each project. Each project lists its toolchain in a
+        flake or <code>shell.nix</code>, and Nix builds that setup when you ask for it.
       </p>
 
       <h2>nix develop: the project workspace</h2>
       <p>
-        <code>nix develop</code> starts an interactive shell with the dependencies your project expects. It does not run your
-        build automatically; it gives you the environment so you can run your own commands.
+        <code>nix develop</code> opens a shell with the tools your project needs. It does not run your
+        build for you. It just gives you the setup, so you can run your own commands.
       </p>
       <pre><code># Enter the default dev shell
 nix develop
@@ -164,7 +167,7 @@ cargo test</code></pre>
 
       <h2>nix shell: the one-off tool</h2>
       <p>
-        <code>nix shell</code> is for consuming tools without installing them globally.
+        <code>nix shell</code> lets you use a tool without installing it for the whole machine.
       </p>
       <pre><code># Run a single tool without global install
 nix shell nixpkgs#cargo-watch
@@ -174,9 +177,9 @@ cargo-watch -x test
 nix shell nixpkgs#cargo
 cargo --version</code></pre>
 
-      <h2>nix run: execute without entering</h2>
+      <h2>nix run: run it without a shell</h2>
       <p>
-        <code>nix run</code> resolves and executes in one step.
+        <code>nix run</code> finds a program and runs it in one step.
       </p>
       <pre><code># Run from nixpkgs
 nix run nixpkgs#cargo-audit -- audit
@@ -185,9 +188,9 @@ nix run nixpkgs#cargo-audit -- audit
 nix run .
 nix run .#my-cli -- --help</code></pre>
 
-      <h2>nix build: produce the artifact</h2>
+      <h2>nix build: make the build output</h2>
       <p>
-        <code>nix build</code> compiles and stores deterministic outputs in the Nix store.
+        <code>nix build</code> builds your program and stores the result in the Nix store. The same input gives the same output every time.
       </p>
       <pre><code># Build default package
 nix build
@@ -200,13 +203,15 @@ ls -l ./result
 ./result/bin/my-app --version</code></pre>
 
       <h2>The command matrix</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Nix command comparison">
       <table>
-        <tr><td>Intent</td><td>Command</td><td>Stops before build</td><td>Gives binary</td><td>Use case</td></tr>
+        <tr><th scope="col">Intent</th><th scope="col">Command</th><th scope="col">Stops before build</th><th scope="col">Gives binary</th><th scope="col">Use case</th></tr>
         <tr><td>Write or debug</td><td><code>nix develop</code></td><td>Yes</td><td>No</td><td>Dependency-heavy Rust work</td></tr>
         <tr><td>Use a tool</td><td><code>nix shell</code></td><td>Yes</td><td>Yes</td><td>Ad-hoc binaries</td></tr>
         <tr><td>Run and exit</td><td><code>nix run</code></td><td>No</td><td>No</td><td>One-shot commands</td></tr>
         <tr><td>Compile artifact</td><td><code>nix build</code></td><td>No</td><td>Yes</td><td>Reproducible outputs</td></tr>
       </table>
+      </div>
 
       <h2>Practical Rust workflow</h2>
       <pre><code># 1) Enter dev environment
@@ -225,10 +230,11 @@ nix build .#my-app
 nix run .#my-app</code></pre>
 
       <blockquote>
-        Core lesson: <code>nix develop</code> writes software, <code>nix shell</code> provides tools,
-        <code>nix run</code> executes, and <code>nix build</code> ships.
+        Main lesson: <code>nix develop</code> is for writing code, <code>nix shell</code> gives you tools,
+        <code>nix run</code> runs things, and <code>nix build</code> ships.
       </blockquote>
     </article>
+    </main>
 
     <footer class="footer">
       <a href="/">Centameta</a> · Engineering Depth for Intelligent Products

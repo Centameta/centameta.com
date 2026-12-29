@@ -24,10 +24,14 @@ Pages serves the repository root; `DEPLOY.md` also lists Netlify/Vercel).
 - `node --test src/playground/playground.test.mjs` — contract tests for the
   dependency-free playground scaffold (documented in
   `src/playground/README.md`).
-- **No lint command, test script, or CI workflow is defined in this repo.**
-  There is no `.github/workflows/` and no `package.json`. The HTML/CSS
-  balance checks mentioned in `docs/INDEX.md` are manual, not scripted here.
-  Do not invent a lint or build command.
+- `tools/page-check/check.sh` — scores every page for readability,
+  Lighthouse (phone and desktop), colour contrast, axe accessibility, text
+  layout, HTML validity and broken links (see `tools/page-check/README.md`).
+  The **Page check** workflow (`.github/workflows/page-check.yml`) runs it on
+  every push. Its pinned npm tools live only in `tools/page-check/` and are
+  dev-only; the served site has no `package.json` or runtime dependencies.
+  Add every new page to `tools/page-check/pages.json`.
+- Apart from these, no lint or build command is defined. Do not invent one.
 
 ## Code style and conventions
 
@@ -60,7 +64,8 @@ Pages serves the repository root; `DEPLOY.md` also lists Netlify/Vercel).
 - `.nojekyll` — must stay so GitHub Pages serves files as-is (including the
   Markdown front matter in `agent.txt`).
 - `CNAME` — sets the `centameta.com` custom domain.
-- Do not add a build step, bundler, or npm dependencies to the static site.
+- Do not add a build step, bundler, or npm dependencies to the static site
+  (the dev-only tools in `tools/page-check/` are not served dependencies).
 - Do not edit playground contract behavior without updating
   `docs/PLAYGROUND_ARCHITECTURE.md` and coordinating with `nixy-edge`.
 

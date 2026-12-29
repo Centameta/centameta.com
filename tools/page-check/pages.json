@@ -1,0 +1,19 @@
+{
+  "comment": "Every page the site serves. Add new pages here. 'kind' sets the reading target: 'plain' pages are for everyone; 'technical' pages are engineering guides and posts, where needed terms may keep the score below target (the report shows the best reached).",
+  "pages": [
+    {"path": "/", "file": "index.html", "kind": "plain"},
+    {"path": "/product/", "file": "product/index.html", "kind": "plain"},
+    {"path": "/demo/", "file": "demo/index.html", "kind": "plain"},
+    {"path": "/preview/", "file": "preview/index.html", "kind": "plain"},
+    {"path": "/playground/", "file": "playground/index.html", "kind": "technical"},
+    {"path": "/agent/", "file": "agent/index.html", "kind": "technical"},
+    {"path": "/dev/", "file": "dev/index.html", "kind": "technical"},
+    {"path": "/blogs/", "file": "blogs/index.html", "kind": "plain"},
+    {"path": "/blogs/2026/12/22_can-bus-arbitration.html", "file": "blogs/2026/12/22_can-bus-arbitration.html", "kind": "technical"},
+    {"path": "/blogs/2026/12/09_unified_rust_devices.html", "file": "blogs/2026/12/09_unified_rust_devices.html", "kind": "technical"},
+    {"path": "/blogs/2026/07/06_essential-nix-commands-for-rust-projects.html", "file": "blogs/2026/07/06_essential-nix-commands-for-rust-projects.html", "kind": "technical"},
+    {"path": "/blogs/2026/07/02_rust-struct-types-regular-tuple-and-unit.html", "file": "blogs/2026/07/02_rust-struct-types-regular-tuple-and-unit.html", "kind": "technical"},
+    {"path": "/blogs/2026/07/01_rust-error-handling-option-and-result.html", "file": "blogs/2026/07/01_rust-error-handling-option-and-result.html", "kind": "technical"},
+    {"path": "/blogs/2026/06/01_features-and-use-cases-of-hermes-agent.html", "file": "blogs/2026/06/01_features-and-use-cases-of-hermes-agent.html", "kind": "technical"}
+  ]
+}

@@ -56,16 +56,17 @@
     .article h1 { font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
     .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
     .article h2 { margin-top: 30px; font-family: "Syncopate", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
-    .article p { color: #cbd3de; margin-top: 14px; max-width: 70ch; font-size: 0.96rem; }
-    .article ul { margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 0.96rem; }
+    .article p { color: #cbd3de; margin-top: 14px; max-width: 35em; font-size: 1rem; }
+    .article ul { max-width: 35em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
     .article li { margin-top: 8px; }
     .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
     .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
-    .article blockquote { color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
+    .article blockquote { max-width: 35em; color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
     .article a { color: var(--gold); text-decoration: none; }
     .article a:hover { color: var(--champagne); text-decoration: underline; }
     table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
-    td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    td, th { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    th { text-align: left; font-weight: 600; }
     footer.footer { border-top: 1px solid var(--line); padding: 22px 0 40px; margin-top: 54px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
     footer.footer a { color: inherit; text-decoration: none; }
     footer.footer a:hover { color: var(--champagne); }
@@ -83,14 +84,15 @@
         <a href="/blogs/">Blog</a>
       </nav>
     </header>
+    <main id="main">
     <article class="article">
       <a class="back" href="/blogs/">&larr; Back to Blog</a>
       <h1>Rust struct types — regular, tuple, and unit</h1>
       <div class="meta">July 02, 2026</div>
 
       <p>
-        Rust gives you three ways to define a struct. Each exists because sometimes naming a field is helpful,
-        sometimes position is enough, and sometimes you only need a named type with no data.
+        Rust gives you three ways to define a struct. Sometimes a name for each field helps.
+        Sometimes the position of a field is enough. And sometimes you only need a named type with no data.
       </p>
 
       <pre><code>struct Regular {
@@ -118,7 +120,7 @@ let green = ColorRegularStruct {
 
 println!("{}", green.red);</code></pre>
 
-      <p>Named fields make code self-documenting. When you see <code>green.red</code>, intent is explicit.</p>
+      <p>Named fields make code explain itself. When you see <code>green.red</code>, the meaning is clear.</p>
 
       <h2>Tuple struct — positional fields</h2>
       <p>Fields have positions instead of names. Access them with <code>.0</code>, <code>.1</code>, <code>.2</code>.</p>
@@ -129,7 +131,7 @@ println!("{}", green.0);</code></pre>
 
       <p>
         Unlike a bare tuple <code>(u8, u8, u8)</code>, a tuple struct is its own type.
-        You cannot accidentally interchange it with another tuple struct of the same field shapes.
+        You cannot mix it up by mistake with another tuple struct that has the same field types.
       </p>
 
       <pre><code>struct Rgb(u8, u8, u8);
@@ -139,7 +141,7 @@ let c = Rgb(255, 0, 0);
 let d = Hsv(0.0, 1.0, 0.5);
 // c = d; // type mismatch</code></pre>
 
-      <h2>The C embedded analogy</h2>
+      <h2>How it maps to embedded C</h2>
       <p>In C, named structs and positional arrays are common:</p>
       <pre><code>struct sensor {
     uint32_t raw;
@@ -150,12 +152,12 @@ uint8_t rgb[3] = {0, 255, 0};
 rgb[0];</code></pre>
 
       <p>
-        Rust tuple structs keep positional access while adding type identity, which prevents accidental mixing
-        of unrelated values that share the same primitive layout.
+        Rust tuple structs keep access by position, but each one is its own type. So two sets of values
+        that look the same in memory, but mean different things, cannot be mixed by mistake.
       </p>
 
       <table>
-        <tr><td>C concept</td><td>Rust equivalent</td><td>Type safety</td></tr>
+        <tr><th scope="col">C concept</th><th scope="col">Rust equivalent</th><th scope="col">Type safety</th></tr>
         <tr><td><code>struct { uint8_t r, g, b; }</code></td><td>Regular struct with named fields</td><td>Field access by name</td></tr>
         <tr><td><code>uint8_t arr[3]</code></td><td>Tuple struct with positional fields</td><td>Named type identity</td></tr>
         <tr><td><code>typedef struct {} Empty</code></td><td>Unit struct</td><td>Named zero-size type</td></tr>
@@ -167,7 +169,7 @@ rgb[0];</code></pre>
 let unit = UnitStruct;
 println!("{:?}s are fun!", unit);</code></pre>
 
-      <p>Unit structs are useful for type-state and marker-style APIs with zero runtime storage.</p>
+      <p>Unit structs are handy as markers, for example to track the state of a type. They take up no memory when the program runs.</p>
       <pre><code>trait Register {
     fn address(&self) -&gt; u32;
 }
@@ -184,7 +186,7 @@ impl Register for DmaConfig {
 
       <h2>Which one to use</h2>
       <table>
-        <tr><td>Situation</td><td>Struct type</td></tr>
+        <tr><th scope="col">Situation</th><th scope="col">Struct type</th></tr>
         <tr><td>Each field has distinct meaning</td><td>Regular struct</td></tr>
         <tr><td>Position conveys meaning (RGB, XY)</td><td>Tuple struct</td></tr>
         <tr><td>Distinct type with no data</td><td>Unit struct</td></tr>
@@ -193,10 +195,11 @@ impl Register for DmaConfig {
 
       <h2>The core lesson</h2>
       <p>
-        These forms represent different levels of type identity. Pick the least ceremony that still makes incorrect code
-        look incorrect to the compiler.
+        Each form gives a type a different amount of identity. Pick the simplest one that still makes wrong code
+        look wrong to the compiler.
       </p>
     </article>
+    </main>
     <footer class="footer">
       <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
     </footer>

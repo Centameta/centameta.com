@@ -190,15 +190,16 @@
     .article p {
       color: #cbd3de;
       margin-top: 14px;
-      max-width: 70ch;
-      font-size: 0.96rem;
+      max-width: 38em;
+      font-size: 1rem;
     }
 
     .article ul {
+      max-width: 38em;
       margin-top: 16px;
       padding-left: 18px;
       color: #c8d0dc;
-      font-size: 0.96rem;
+      font-size: 1rem;
     }
 
     .article li { margin-top: 8px; }
@@ -235,40 +236,42 @@
       </nav>
     </header>
 
+    <main id="main">
     <article class="article">
       <a class="back" href="/blogs/">&larr; Back to Blog</a>
       <h1>Features and Use Cases of Hermes Agent</h1>
       <div class="meta">June 1, 2026</div>
 
       <p>
-        Hermes Agent is a smart, locally aware assistant built to stay in the user’s workflow instead of forcing a separate app model on top of it. That design choice shows up in how it handles memory, tool use, scheduling, and messaging integrations. On a machine like a Linux workstation paired with Telegram, those features translate into a practical automation layer rather than just a chatbot.
+        Hermes Agent is a smart assistant that runs on your own machine. It is built to fit into the way you already work, not to make you use a separate app. You can see this in how it handles memory, tools, schedules, and chat apps. On a Linux workstation linked to Telegram, these features add up to a real helper that gets work done, not just a chatbot.
       </p>
 
       <h2>What it does well</h2>
       <ul>
-        <li>Mixes long-term memory with current task context so preferences, environment details, and prior decisions persist across sessions.</li>
-        <li>Executes shell and Python work through controlled tool calls, which makes it possible to inspect files, run scripts, or manage repos without context switching.</li>
-        <li>Handles scheduled automation through cron jobs with notification support, so periodic checks and reminders run even when the user is not actively chatting.</li>
-        <li>Runs browser automation when a page needs interactive inspection, not just raw extraction, which is useful for dynamic dashboards and form workflows.</li>
-        <li>Keeps a remote messaging presence through Telegram, Discord, and other supported channels while still being able to work with local projects.</li>
+        <li>It mixes long-term memory with what you are doing now. Your preferences, setup details, and past decisions carry over from one session to the next.</li>
+        <li>It runs shell and Python work through controlled tool calls. That lets it look at files, run scripts, or manage repos without you switching windows.</li>
+        <li>It runs jobs on a schedule with cron and can send you a notice. Regular checks and reminders still run when you are not chatting with it.</li>
+        <li>It can drive a browser when a page needs clicks, not just a copy of its text. This helps with live dashboards and forms.</li>
+        <li>You can reach it through Telegram, Discord, and other supported chat apps, while it keeps working on your local projects.</li>
       </ul>
 
       <h2>Where it fits</h2>
       <p>
-        Use it as a lightweight developer companion rather than a task manager with a fixed schema. It fits best when the work already lives in files, repos, and terminals, and the goal is to reduce repetitive context building instead of replacing the underlying tools.
+        Use it as a light helper for developers, not as a task manager with fixed fields. It fits best when your work already lives in files, repos, and terminals. The goal is to save you from setting up the same context again and again, not to replace the tools you use.
       </p>
 
       <h2>Limitations to keep in mind</h2>
       <ul>
-        <li>It does not replace dedicated monitoring systems, databases, or CI pipelines; it is a coordinating layer in front of them, not the backend.</li>
-        <li>Long sessions should still be pruned or summarized proactively, because raw transcript history grows faster than context windows.</li>
-        <li>External network calls are bounded by the platform and provider enabled for the session, so feature availability can change by deployment.</li>
+        <li>It does not replace real monitoring systems, databases, or CI pipelines. It sits in front of them and coordinates. It is not the backend.</li>
+        <li>Trim or sum up long sessions early. The chat history grows faster than the model’s context window can hold.</li>
+        <li>What it can reach on the network depends on the platform and provider set up for the session. So the features you get can change from one setup to the next.</li>
       </ul>
 
       <p>
-        The practical takeaway is to treat Hermes Agent as an always-available local and messaging-side automation layer: part editor, part terminal, part note keeper, and part dispatcher.
+        The main point: treat Hermes Agent as a helper that is always on, on your machine and in your chat apps. It is part editor, part terminal, part note keeper, and part dispatcher.
       </p>
     </article>
+    </main>
 
     <footer class="footer">
       <a href="/">Centameta</a> · Engineering Depth for Intelligent Products

@@ -38,7 +38,7 @@
     <section class="demo-hero" aria-labelledby="demo-title">
       <p class="eyebrow"><span class="indicator"></span> Diagnostic engine / Read-only demo</p>
       <h1 id="demo-title">Pick a sample dataset. <em>See what the engine flags.</em></h1>
-      <p class="lede">The diagnostic engine normalizes raw telemetry, logs and traces into one record model, then applies deterministic threshold rules and a robust z-score baseline. This page shows its precomputed output for three synthetic sample datasets.</p>
+      <p class="lede">The diagnostic engine finds faults in machine data. It reads sensor data (telemetry), logs, and traces, and puts them all in one format. Then it checks them in two ways: with fixed limit rules, and with a baseline that spots odd values (a robust z-score). This page shows what it found in three made-up sample datasets.</p>
     </section>
 
     <section class="demo-panel" aria-labelledby="picker-title">
@@ -70,8 +70,8 @@
 
     <section class="demo-footnote" aria-labelledby="footnote-title">
       <h2 id="footnote-title">About these results</h2>
-      <p>Every fault state and anomaly above comes from deterministic threshold rules and a robust z-score baseline. There is no LLM in the analysis path; the optional Hybrid LLM summary view is not part of v1 and is not shown here.</p>
-      <p>This page is read-only and static. It loads one local file, <a href="./data/results.json"><code>demo/data/results.json</code></a>, makes no other network requests, sends nothing to a server, and adds no cookies or analytics. The three datasets are synthetic fixtures committed with the engine, and that JSON is the engine's verbatim output.</p>
+      <p>Every fault state and anomaly above comes from fixed limit rules and the robust z-score baseline. No AI language model (LLM) takes part in the analysis. The optional Hybrid LLM summary view is not part of v1 and is not shown here.</p>
+      <p>This page is read-only and static. It loads one local file, <a href="./data/results.json"><code>demo/data/results.json</code></a>, and makes no other network requests. It sends nothing to a server and adds no cookies or analytics. The three datasets are made-up samples saved with the engine, and that JSON is the engine's output, word for word.</p>
       <p>Engine source and documentation: <a href="https://github.com/Centameta/agent_tracker/tree/main/services/diagnostic-engine">services/diagnostic-engine</a>.</p>
     </section>
   </main>

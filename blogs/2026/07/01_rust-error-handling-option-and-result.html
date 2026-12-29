@@ -56,16 +56,17 @@
     .article h1 { font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
     .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
     .article h2 { margin-top: 30px; font-family: "Syncopate", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
-    .article p { color: #cbd3de; margin-top: 14px; max-width: 70ch; font-size: 0.96rem; }
-    .article ul { margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 0.96rem; }
+    .article p { color: #cbd3de; margin-top: 14px; max-width: 35em; font-size: 1rem; }
+    .article ul { max-width: 35em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
     .article li { margin-top: 8px; }
     .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
     .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
-    .article blockquote { color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
+    .article blockquote { max-width: 35em; color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
     .article a { color: var(--gold); text-decoration: none; }
     .article a:hover { color: var(--champagne); text-decoration: underline; }
     table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
-    td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    td, th { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    th { text-align: left; font-weight: 600; }
     footer.footer { border-top: 1px solid var(--line); padding: 22px 0 40px; margin-top: 54px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
     footer.footer a { color: inherit; text-decoration: none; }
     footer.footer a:hover { color: var(--champagne); }
@@ -83,17 +84,18 @@
         <a href="/blogs/">Blog</a>
       </nav>
     </header>
+    <main id="main">
     <article class="article">
       <a class="back" href="/blogs/">&larr; Back to Blog</a>
       <h1>Rust error handling: Option and Result</h1>
       <div class="meta">July 01, 2026</div>
 
       <p>
-        Rust turns many runtime errors into compile-time guarantees through two enums: <code>Option&lt;T&gt;</code> and <code>Result&lt;T, E&gt;</code>.
-        Unlike null-pointer exceptions, you cannot ignore these values. The compiler forces you to handle them before using the underlying data.
+        Rust catches many errors when you build the code, not when it runs. It does this with two enums: <code>Option&lt;T&gt;</code> and <code>Result&lt;T, E&gt;</code>.
+        You cannot ignore these values the way you can skip a null check. The compiler makes you deal with them before you use the data inside.
       </p>
 
-      <blockquote>Missing-value and failure cases become explicit types, not hidden assumptions.</blockquote>
+      <blockquote>A missing value or a failure becomes a type you can see, not a hidden guess.</blockquote>
 
       <h2>Option&lt;T&gt;: a value that may not exist</h2>
       <pre><code>enum Option&lt;T&gt; {
@@ -121,7 +123,7 @@ let t = text.unwrap_or("default");</code></pre>
     Err(E),
 }</code></pre>
 
-      <p>Use <code>Result</code> for operations that can fail with a typed reason.</p>
+      <p>Use <code>Result</code> for a step that can fail, with a typed reason.</p>
       <pre><code>match fs::read_to_string(path) {
     Ok(data) =&gt; process(data),
     Err(Error::NotFound) =&gt; eprintln!("missing file"),
@@ -130,14 +132,14 @@ let t = text.unwrap_or("default");</code></pre>
 }</code></pre>
 
       <h2>Pattern matching as try/catch</h2>
-      <p>The closest equivalent to try/catch with per-error behavior is <code>match</code> on <code>Result</code>.</p>
+      <p>The closest thing to try/catch, with a different action for each error, is <code>match</code> on <code>Result</code>.</p>
 
       <table>
-        <tr><td>Pattern</td><td>Purpose</td></tr>
-        <tr><td><code>match result { ... }</code></td><td>Exhaustive per-error handling</td></tr>
+        <tr><th scope="col">Pattern</th><th scope="col">Purpose</th></tr>
+        <tr><td><code>match result { ... }</code></td><td>Handle every error case</td></tr>
         <tr><td><code>if let Err(e) = result { ... }</code></td><td>Handle one variant</td></tr>
-        <tr><td><code>result.map_err(|e| handle(e))?</code></td><td>Transform then propagate</td></tr>
-        <tr><td><code>?</code> operator</td><td>Return error to caller immediately</td></tr>
+        <tr><td><code>result.map_err(|e| handle(e))?</code></td><td>Change the error, then pass it up</td></tr>
+        <tr><td><code>?</code> operator</td><td>Send the error back to the caller at once</td></tr>
       </table>
 
       <pre><code>match parse_config(path) {
@@ -150,7 +152,7 @@ let t = text.unwrap_or("default");</code></pre>
       <h2>The ? operator</h2>
       <p>
         <code>?</code> unwraps <code>Ok</code> and returns <code>Err</code> early from the current function.
-        It replaces nested <code>match</code> blocks for linear happy-path flow.
+        It replaces nested <code>match</code> blocks when the code should just go straight through when all is well.
       </p>
       <pre><code>fn load() -&gt; Result&lt;Config, ConfigError&gt; {
     let text = fs::read_to_string(path)?;
@@ -160,15 +162,16 @@ let t = text.unwrap_or("default");</code></pre>
 
       <h2>Why not exceptions</h2>
       <p>
-        Exceptions hide control flow. A function can return normally or throw from anywhere, making reasoning about state harder.
-        Rust errors are values: they flow through the type system, are explicit in signatures, and cannot be silently ignored.
+        Exceptions hide where the code goes next. A function can return as normal, or throw from anywhere. That makes it harder to know what state you are in.
+        In Rust, errors are values. They move through the type system, they show up in each function's signature, and you cannot quietly ignore them.
       </p>
 
       <blockquote>
-        Core lesson: handle missing data with <code>Option</code>, handle recoverable failure with <code>Result</code>,
-        and reserve panics for unrecoverable program invariants.
+        Main lesson: handle missing data with <code>Option</code>. Handle a failure you can recover from with <code>Result</code>.
+        Save panics for broken rules the program cannot recover from.
       </blockquote>
     </article>
+    </main>
     <footer class="footer">
       <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
     </footer>

@@ -18,7 +18,7 @@
 .toolbar, .provenance, .pane-body, .pane-head p { font: .9rem/1.5 var(--mono); }
 .eyebrow, .provenance strong { color: var(--copper); }
 .eyebrow, .subtitle, .caption { margin: 0; }
-.subtitle { max-width: 46rem; color: var(--muted); line-height: 1.5; }
+.subtitle { max-width: 40rem; color: var(--muted); line-height: 1.5; }
 .provenance { display: grid; gap: .3rem; padding: .35rem .8rem; border-left: 2px solid var(--copper); white-space: nowrap; }
 .provenance span { font-size: .74rem; color: var(--muted); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .7rem; }

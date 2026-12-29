@@ -28,7 +28,7 @@
     <section class="hero mode-hero" aria-labelledby="dev-title">
       <p class="eyebrow"><span class="indicator"></span> Device Creator / Dev mode</p>
       <h1 id="dev-title">Build and <em>verify.</em></h1>
-      <p class="lede">Set up the Rust workspace, run circuit and firmware checks from the terminal, then use the browser to inspect a waveform or follow readings on the dashboard.</p>
+      <p class="lede">Set up the Rust workspace and run circuit and firmware checks from the terminal. Then use the browser to look at a waveform or follow readings on the dashboard.</p>
       <div class="hero-actions">
         <a class="button" href="#quickstart">View shell commands <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md">Development guide <span aria-hidden="true">↗</span></a>
@@ -42,7 +42,7 @@
         <article class="entry">
           <p class="card-index"><span>01</span> Setup</p>
           <h3>Enter the workspace.</h3>
-          <p>With Git and Nix installed, clone the source and open the pinned development shell. Run the following examples from the repository root.</p>
+          <p>With Git and Nix installed, clone the source and open the pinned development shell. Run these examples from the root of the repo.</p>
           <pre><code>git clone https://github.com/Centameta/nixy-edge.git
 cd nixy-edge
 nix develop --no-update-lock-file</code></pre>
@@ -63,11 +63,11 @@ python3 -m http.server 8090 --bind 127.0.0.1 --directory target/circuit-web</cod
         </article>
         <article class="entry">
           <p class="card-index"><span>04</span> Telemetry</p>
-          <h3>Verify the dashboard bench.</h3>
-          <p>With Trunk available, build the dashboard, then check that the local bench returns readings and serves the dashboard. The check stops its processes when it exits.</p>
+          <h3>Check the dashboard bench.</h3>
+          <p>With Trunk installed, build the dashboard. Then check that the local bench sends readings and serves the dashboard. The check stops its processes when it exits.</p>
           <pre><code>(cd apps/dashboard &amp;&amp; trunk build --locked)
 bash bench/check.sh --dashboard</code></pre>
-          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-local-bench">Keep the bench running for manual inspection <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-local-bench">Keep the bench running to look at it by hand <span aria-hidden="true">↗</span></a>
         </article>
       </div>
     </section>
