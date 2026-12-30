@@ -73,12 +73,14 @@ fn showcase(demo: Arc<Demo>) -> impl IntoView {
                 <a href="../agent/">"Agent"</a>
                 <a href="../dev/">"Dev"</a>
                 <a href="./" aria-current="page">"Live Preview"</a>
+                <a href="../demo/">"Demo"</a>
+                <a href="../product/">"Product"</a>
             </nav>
             <nav class="site-links" aria-label="Centameta resources">
                 <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">
-                    "Playground"<span class="visually-hidden">" (opens in a new tab)"</span>
+                    "LabWired Playground"<span class="visually-hidden">" (another company's site, opens in a new tab)"</span>
                 </a>
-                <a href="../#blog">"Blog"</a>
+                <a href="../blogs/">"Blog"</a>
                 <a href="#contact">"Contact"</a>
             </nav>
         </header>
@@ -87,7 +89,7 @@ fn showcase(demo: Arc<Demo>) -> impl IntoView {
                 <div>
                     <p class="eyebrow">"SYSTEM 01 / NODE → EDGE → CLOUD"</p>
                     <h1>"Live Preview"</h1>
-                    <p class="subtitle">"Read-only deterministic showcase — interactive Playground and backend servers follow in later phases."</p>
+                    <p class="subtitle">"A recording you can step through. The firmware ran in LabWired, an open source simulator made by another developer. The edge and cloud data is simulated."</p>
                 </div>
                 <div class="provenance"><strong>"Recorded replay"</strong><span>{engine}</span></div>
             </div>

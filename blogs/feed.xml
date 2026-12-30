@@ -14,9 +14,9 @@
       <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>Unified Nix-to-RTOS Fleet Architectural Blueprint</title>
+      <title>Unified Rust-First Fleet &amp; AI Architectural Blueprint</title>
       <link>https://centameta.com/blogs/2026/12/09_unified_rust_devices.html</link>
-      <description>An interactive architecture blueprint for offline edge fleets, chunked OTA, Zenoh telemetry, and RTOS microcontrollers.</description>
+      <description>A design plan for device fleets that keep working offline: chunked OTA updates, Zenoh telemetry, and RTOS microcontrollers. It is a plan, not a finished product.</description>
       <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>

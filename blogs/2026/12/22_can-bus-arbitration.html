@@ -17,12 +17,16 @@
   <meta property="og:url" content="https://centameta.com/blogs/2026/12/22_can-bus-arbitration.html" />
   <meta property="og:title" content="CAN bus arbitration: why the lowest ID wins" />
   <meta property="og:description" content="How CAN bus bitwise arbitration lets the lowest identifier win the bus without losing a frame." />
-  <meta property="og:image" content="https://centameta.com/logo_basic.png" />
+  <meta property="og:image" content="https://centameta.com/images/og/can-bus-arbitration.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="CAN bus arbitration: why the lowest ID wins" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://centameta.com/blogs/2026/12/22_can-bus-arbitration.html" />
   <meta name="twitter:title" content="CAN bus arbitration: why the lowest ID wins" />
   <meta name="twitter:description" content="How CAN bus bitwise arbitration lets the lowest identifier win the bus without losing a frame." />
-  <meta name="twitter:image" content="https://centameta.com/logo_basic.png" />
+  <meta name="twitter:image" content="https://centameta.com/images/og/can-bus-arbitration.png" />
+  <meta name="twitter:image:alt" content="CAN bus arbitration: why the lowest ID wins" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -39,14 +43,18 @@
     }
   }
   </script>
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
   <style>
     :root { --bg: #050506; --ink: #f4f4f5; --silver: #c7ccd4; --gold: #bda06a; --champagne: #e5d1a6; --accent-red: #bf4342; --muted: #8f96a2; --line: rgba(255,255,255,0.12); --glass: rgba(255,255,255,0.06); --max: 1160px; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: radial-gradient(circle at 84% 12%, rgba(188,160,106,0.2), transparent 34%), radial-gradient(circle at 18% 14%, rgba(141,170,203,0.22), transparent 32%), linear-gradient(180deg, #060709 0%, #030304 100%); color: var(--ink); font-family: "Sora", sans-serif; min-height: 100vh; line-height: 1.5; }
+    body { background: radial-gradient(circle at 84% 12%, rgba(188,160,106,0.2), transparent 34%), radial-gradient(circle at 18% 14%, rgba(141,170,203,0.22), transparent 32%), linear-gradient(180deg, #060709 0%, #030304 100%); color: var(--ink); font-family: "Sora", "Sora Fallback", sans-serif; min-height: 100vh; line-height: 1.5; }
     .wrap { position: relative; max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
     header.topbar { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--line); }
     .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-    .brand-text { font-family: "Syncopate", sans-serif; letter-spacing: 0.12em; font-size: 0.9rem; color: #f8f8f8; text-transform: uppercase; }
+    .brand-text { font-family: "Syncopate", "Syncopate Fallback", sans-serif; letter-spacing: 0.12em; font-size: 0.9rem; color: #f8f8f8; text-transform: uppercase; }
     .nav { display: flex; gap: 22px; justify-content: flex-end; flex-wrap: wrap; }
     .nav a { position: relative; text-decoration: none; color: var(--silver); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
     .nav a::before { content: ""; position: absolute; left: -10px; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: var(--accent-red); transform: translateY(-50%); opacity: 0.65; }
@@ -54,9 +62,9 @@
     .back { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; margin-bottom: 12px; color: var(--silver); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; transition: color 220ms ease; }
     .back:hover { color: var(--champagne); }
     .article { margin-top: 18px; }
-    .article h1 { font-family: "Syncopate", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
+    .article h1 { font-family: "Syncopate", "Syncopate Fallback", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
     .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
-    .article h2 { margin-top: 30px; font-family: "Syncopate", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
+    .article h2 { margin-top: 30px; font-family: "Syncopate", "Syncopate Fallback", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
     .article p { color: #cbd3de; margin-top: 14px; max-width: 35em; font-size: 1rem; }
     .article ul { max-width: 35em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
     .article li { margin-top: 8px; }
@@ -72,6 +80,8 @@
     footer.footer a:hover { color: var(--champagne); }
     @media (max-width: 640px) {
       .wrap { padding: 0 20px 70px; }
+      header.topbar { grid-template-columns: 1fr; gap: 14px; }
+      .nav { justify-content: flex-start; gap: 6px 24px; padding-left: 10px; }
     }
   </style>
 </head>
@@ -81,7 +91,11 @@
       <a class="brand" href="/"><span class="brand-text">Centameta</span></a>
       <nav class="nav" aria-label="Main navigation">
         <a href="/">Home</a>
+        <a href="/dev/">Dev</a>
+        <a href="/demo/">Demo</a>
+        <a href="/product/">Product</a>
         <a href="/blogs/">Blog</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </header>
     <main id="main">

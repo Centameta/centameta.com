@@ -7,8 +7,20 @@
   <title>Agent guide | Device Creator by Centameta</title>
   <meta name="description" content="Read or download the Device Creator agent guide for headless circuit simulation, STM32 firmware verification, and the telemetry bench.">
   <link rel="canonical" href="https://centameta.com/agent/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Centameta">
+  <meta property="og:url" content="https://centameta.com/agent/">
+  <meta property="og:title" content="Agent guide | Device Creator by Centameta">
+  <meta property="og:description" content="Read or download the Device Creator agent guide for headless circuit simulation, STM32 firmware verification, and the telemetry bench.">
+  <meta property="og:image" content="https://centameta.com/images/og/home.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Centameta. Open source tools for connected devices. Embedded systems, from firmware to fleet.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&amp;family=Syncopate:wght@400;700&amp;display=swap">
+  <link rel="preload" href="../fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="../brand-theme.css">
   <link rel="stylesheet" href="../style.css">
   <link rel="alternate" type="text/plain" title="Device Creator agent guide" href="../agent.txt">
@@ -16,13 +28,23 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="frame site-header">
-    <a class="brand" href="../index.html"><span class="brand-name">Centameta</span></a>
+    <a class="brand" href="../">
+      <img class="brand-mark" src="../logo_basic.png" width="36" height="36" alt="">
+      <span class="brand-name">Centameta</span>
+    </a>
     <nav class="modes" aria-label="Ways to explore">
-      <a href="../index.html#human">Human</a>
-      <a href="index.html" aria-current="page">Agent</a>
-      <a href="../dev/index.html">Dev</a>
+      <a href="../#human">Human</a>
+      <a href="./" aria-current="page">Agent</a>
+      <a href="../dev/">Dev</a>
+      <a href="../preview/">Live Preview</a>
+      <a href="../demo/">Demo</a>
+      <a href="../product/">Product</a>
     </nav>
-    <a class="repo" href="https://github.com/Centameta/nixy-edge">GitHub <span aria-hidden="true">↗</span></a>
+    <nav class="site-links" aria-label="Centameta resources">
+      <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">LabWired Playground<span class="visually-hidden"> (another company's site, opens in a new tab)</span></a>
+      <a href="../blogs/">Blog</a>
+      <a href="#contact">Contact</a>
+    </nav>
   </header>
 
   <main class="frame" id="main">
@@ -136,7 +158,25 @@ bash bench/check.sh --dashboard</code></pre>
 
   </main>
   <footer class="frame site-footer">
-    <a href="../index.html">Back to Device Creator</a>
+    <div class="footer-columns">
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Contact</h2>
+        <ul class="channel-list">
+          <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+          <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+          <li>San Francisco, California</li>
+        </ul>
+      </section>
+      <section aria-labelledby="channels-title">
+        <h2 id="channels-title">Channels</h2>
+        <ul class="channel-list">
+          <li><a href="https://github.com/centameta">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+          <li><a href="../blogs/">Engineering blog</a></li>
+        </ul>
+      </section>
+    </div>
+    <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
   </footer>
 </body>
 </html>

@@ -18,14 +18,18 @@
   <meta property="og:url" content="https://centameta.com/blogs/2026/06/01_features-and-use-cases-of-hermes-agent.html" />
   <meta property="og:title" content="Features and Use Cases of Hermes Agent" />
   <meta property="og:description" content="A practical look at features and use cases of Hermes Agent for developers and operator workflows." />
-  <meta property="og:image" content="https://centameta.com/logo_basic.png" />
+  <meta property="og:image" content="https://centameta.com/images/og/hermes-agent.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Features and use cases of Hermes Agent" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://centameta.com/blogs/2026/06/01_features-and-use-cases-of-hermes-agent.html" />
   <meta name="twitter:title" content="Features and Use Cases of Hermes Agent" />
   <meta name="twitter:description" content="A practical look at features and use cases of Hermes Agent for developers and operator workflows." />
-  <meta name="twitter:image" content="https://centameta.com/logo_basic.png" />
+  <meta name="twitter:image" content="https://centameta.com/images/og/hermes-agent.png" />
+  <meta name="twitter:image:alt" content="Features and use cases of Hermes Agent" />
 
   <script type="application/ld+json">
   {
@@ -49,9 +53,10 @@
     }
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
   <style>
     :root {
       --bg: #050506;
@@ -74,7 +79,7 @@
         radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.22), transparent 32%),
         linear-gradient(180deg, #060709 0%, #030304 100%);
       color: var(--ink);
-      font-family: "Sora", sans-serif;
+      font-family: "Sora", "Sora Fallback", sans-serif;
       min-height: 100vh;
       line-height: 1.5;
     }
@@ -103,7 +108,7 @@
     }
 
     .brand-text {
-      font-family: "Syncopate", sans-serif;
+      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
       letter-spacing: 0.12em;
       font-size: 0.9rem;
       color: #f8f8f8;
@@ -163,7 +168,7 @@
     }
 
     .article h1 {
-      font-family: "Syncopate", sans-serif;
+      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       font-size: clamp(1.3rem, 2.8vw, 2rem);
@@ -180,7 +185,7 @@
 
     .article h2 {
       margin-top: 30px;
-      font-family: "Syncopate", sans-serif;
+      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
       font-size: 0.95rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -221,6 +226,8 @@
 
     @media (max-width: 640px) {
       .wrap { padding: 0 20px 70px; }
+      header.topbar { grid-template-columns: 1fr; gap: 14px; }
+      .nav { justify-content: flex-start; gap: 6px 24px; padding-left: 10px; }
     }
   </style>
 </head>
@@ -232,7 +239,11 @@
       </a>
       <nav class="nav" aria-label="Main navigation">
         <a href="/">Home</a>
+        <a href="/dev/">Dev</a>
+        <a href="/demo/">Demo</a>
+        <a href="/product/">Product</a>
         <a href="/blogs/">Blog</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </header>
 
