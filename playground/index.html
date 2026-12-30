@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#BDA06A">
-  <title>Playground session replay | Centameta</title>
-  <meta name="description" content="Read-only replay of one recorded playground session: the agent terminal transcript, the board circuit view, and the recorded simulation trace.">
+  <title>Recorded agent session | Centameta</title>
+  <meta name="description" content="Read-only replay of one recorded agent session: the agent terminal transcript, the board circuit view, and the recorded simulation trace.">
   <link rel="canonical" href="https://centameta.com/playground/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Centameta">
   <meta property="og:url" content="https://centameta.com/playground/">
-  <meta property="og:title" content="Playground session replay | Centameta">
-  <meta property="og:description" content="Read-only replay of one recorded playground session: the agent terminal transcript, the board circuit view, and the recorded simulation trace.">
+  <meta property="og:title" content="Recorded agent session | Centameta">
+  <meta property="og:description" content="Read-only replay of one recorded agent session: the agent terminal transcript, the board circuit view, and the recorded simulation trace.">
   <meta property="og:image" content="https://centameta.com/images/og/home.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +30,8 @@
     code, pre, .seq, .terminal-lines, .data-table td, .data-table th, .kv dt { font-family: var(--mono); }
     .bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--line, rgba(255,255,255,.12)); }
     .bar .brand { font: .9rem var(--brand-wordmark, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
-    .bar .sub { color: var(--muted, #8f96a2); font-size: .8rem; }
+    .bar .sub { margin: 0; color: var(--muted, #8f96a2); font-size: .8rem; font-weight: 400; }
+    .bar-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-left: auto; color: var(--silver, #c7ccd4); font-size: .8rem; }
     .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line, rgba(255,255,255,.12)); border-top: 1px solid transparent; }
     .panel { min-width: 0; padding: 1rem 1.1rem 1.5rem; background: #0a0b0e; }
     /* Show later panels only once the session is drawn, so nothing jumps while it loads. */
@@ -67,8 +68,9 @@
 </head>
 <body>
   <header class="bar">
-    <a class="brand" href="../index.html">Centameta</a>
-    <span class="sub">Playground · read-only session replay</span>
+    <a class="brand" href="../">Centameta</a>
+    <h1 class="sub">Recorded agent session · read-only replay</h1>
+    <nav class="bar-links" aria-label="Main navigation"><a href="../preview/">Live Preview</a> <a href="../agent/">Agent guide</a> <a href="../#contact">Contact</a></nav>
   </header>
 
   <main id="app" class="panels" aria-busy="true">

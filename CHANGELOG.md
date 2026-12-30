@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 ### Added
 
 - 2026-12-28 — One-command page checks in [`tools/page-check/`](./tools/page-check/README.md) (`tools/page-check/check.sh`): readability (Flesch, Flesch-Kincaid, Gunning Fog), Lighthouse on phone and desktop, pixel-based colour contrast, axe-core WCAG 2.2 AA, text size and line length, html-validate and linkinator. Dev-only tools, not served dependencies. The **Page check** workflow runs it on every push and writes the report to the run summary.
@@ -20,14 +22,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-30 — Product and demo pages say that the engine is decision support, not a safety system, and that version 1 gives no confidence level. The dev and agent guides, and `agent.txt`, cover the one-container start, `cargo xtask slice --clean` and the MCP server. `llms.txt` and the sitemap list every page. `/playground/` is now called "Recorded agent session".
+- 2026-12-30 — `AGENTS.md`, `README.md`, `DEPLOY.md` and the playground documents match the site as it is, and no longer name internal projects or folders. The page check also runs every Monday and fails when a link is broken.
 - 2026-12-30 — Homepage: the main button now opens our own Live Preview, and the LabWired Playground is labelled as another developer's product on every page that links to it. The services text no longer says "the work we often do" or "code for real products". The four drawings now show what `nixy-edge` runs today (Circuit Lab RC filter, STM32F103 with a BME280, UART to the gateway, Zenoh to the fleet server, and the four fault types) and say that it is a simulation. The blog section shows the newest post.
 - 2026-12-30 — Fleet blueprint post: a note at the top says that it is a plan and what exists today, "Your platform runs on" is gone, and the post has one title everywhere. Chart.js is pinned to 4.6.4 with an integrity hash.
 - 2026-12-30 — Every page has a 1200 by 630 link preview picture ([`images/og/`](./images/og/), made from the template in the brand repository). Fonts are served from [`fonts/`](./fonts/) instead of Google Fonts, with size-matched fallbacks so text does not jump. The moving red signal on the homepage no longer counts as a layout shift. The same menu and footer are on every page, and the blog list works without JavaScript.
-- 2026-12-28 — Product and demo pages no longer link to the `agent_tracker` repository, which is going private. The product page now explains how to read a result file, and the demo links to the product page.
+- 2026-12-28 — Product and demo pages no longer link to the diagnostic engine's repository, which is going private. The product page now explains how to read a result file, and the demo links to the product page.
 - 2026-12-28 — Plainer copy on the homepage, product, demo, agent and dev guides, blog index and all six posts (shorter sentences, technical terms explained; no facts changed). Body text raised to 16px and prose lines kept near 80 characters; blog index dates and the blueprint header label lightened for contrast; blog posts gained a `main` landmark and real table headers; the fleet blueprint post now uses a static Tailwind stylesheet instead of the Play CDN, valid button markup and keyboard-focusable code panels; Playground and the Nix post no longer shift while loading; Live Preview preloads its WebAssembly.
 - 2026-12-24 — Repositioned the homepage and README around embedded systems, firmware, edge telemetry, and custom analytics software; pruned the footer and README channels to GitHub, LinkedIn, and the engineering blog; added a "Work with us" engagement section linking to `info@centameta.com` and an `Organization` JSON-LD block (`foundingDate` `2025-07`).
 - 2026-12-23 — Decided the editable-circuit engine-session contract in the playground blueprint ([`docs/PLAYGROUND_ARCHITECTURE.md`](./docs/PLAYGROUND_ARCHITECTURE.md) §7.4, §8.2, §6.3, §8.3, §13): the session is **board-text-driven** — the Circuit pane emits LabWired chip YAML + system manifest YAML (including the inline `netlist_text` SPICE subset) from the edited Circuit Netlist 1.0 document, and `LabwiredEngineAdapter.createSession` / `simulation.load.request` take `board: {chipYaml, systemYaml}` instead of `netlist`/`systemManifest`. Specifies the emission contract (chip catalog, `board_io`, co-sim routes, SPICE subset, `E_UNSUPPORTED_NETLIST` failure table), retires `netlistToLabwiredManifest`, and defers the scaffold/test changes to a follow-up card. Docs only — no behaviour change.
 - 2026-12-23 — Aligned the playground blueprint ([`docs/PLAYGROUND_ARCHITECTURE.md`](./docs/PLAYGROUND_ARCHITECTURE.md) §1.3, §7.1–§7.4, §17–§19) and the `src/playground/` comments (`README.md`, `contracts.mjs`) with the `nixy-edge` crate-fate decision: LabWired board text (chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text`) is the simulation source of truth; `nixy-edge` `circuit-core` owns only the Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC) with no solver; the netlist-to-LabWired-manifest adapter is marked not implemented and deferred; `sim-core` and `playground-wasm` no longer exist. Docs/comments only — no behaviour change.
+
+### Fixed
+
+- 2026-12-30 — Rust examples in the error handling and struct posts compile, and the Nix post shows how to pin a version.
+
+### Removed
+
+- 2026-12-30 — Unused files: `logo_basic_old.png`, `mainpagev2/` and `.DS_Store`.
 
 ## [0.1.0] - 2026-12-20
 
@@ -37,5 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Roadmap row linking the Unified Rust-First Fleet & AI architecture blueprint ([#2](https://github.com/Centameta/centameta.com/pull/2)).
 - Site baseline: landing page, dev page, blog, SEO files, and README ([#1](https://github.com/Centameta/centameta.com/pull/1)).
 
-[Unreleased]: https://github.com/Centameta/centameta.com/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Centameta/centameta.com/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Centameta/centameta.com/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Centameta/centameta.com/releases/tag/v0.1.0

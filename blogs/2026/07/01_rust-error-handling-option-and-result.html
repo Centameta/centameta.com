@@ -118,7 +118,9 @@
 }</code></pre>
 
       <p>Use <code>Option</code> when a value is optional.</p>
-      <pre><code>let text = map.get("missing");
+      <pre><code>let map = HashMap::from([("greeting", "hello")]);
+
+let text = map.get("missing");
 match text {
     Some(t) =&gt; println!("{}", t),
     None =&gt; println!("not found"),
@@ -129,7 +131,7 @@ match text {
     println!("{}", t);
 }
 
-let t = text.unwrap_or("default");</code></pre>
+let t = text.unwrap_or(&amp;"default");</code></pre>
 
       <h2>Result&lt;T, E&gt;: an operation that may fail</h2>
       <pre><code>enum Result&lt;T, E&gt; {
@@ -140,10 +142,12 @@ let t = text.unwrap_or("default");</code></pre>
       <p>Use <code>Result</code> for a step that can fail, with a typed reason.</p>
       <pre><code>match fs::read_to_string(path) {
     Ok(data) =&gt; process(data),
-    Err(Error::NotFound) =&gt; eprintln!("missing file"),
-    Err(Error::PermissionDenied) =&gt; eprintln!("access denied"),
+    Err(e) if e.kind() == ErrorKind::NotFound =&gt; eprintln!("missing file"),
+    Err(e) if e.kind() == ErrorKind::PermissionDenied =&gt; eprintln!("access denied"),
     Err(e) =&gt; eprintln!("io failed: {}", e),
 }</code></pre>
+
+      <p>A file read fails with <code>std::io::Error</code>. Its <code>kind()</code> tells you why.</p>
 
       <h2>Pattern matching as try/catch</h2>
       <p>The closest thing to try/catch, with a different action for each error, is <code>match</code> on <code>Result</code>.</p>
@@ -168,10 +172,18 @@ let t = text.unwrap_or("default");</code></pre>
         <code>?</code> unwraps <code>Ok</code> and returns <code>Err</code> early from the current function.
         It replaces nested <code>match</code> blocks when the code should just go straight through when all is well.
       </p>
-      <pre><code>fn load() -&gt; Result&lt;Config, ConfigError&gt; {
+      <pre><code>fn load(path: &amp;str) -&gt; Result&lt;Config, ConfigError&gt; {
     let text = fs::read_to_string(path)?;
     let cfg = parse(&amp;text)?;
     Ok(cfg)
+}</code></pre>
+      <p>
+        The file read fails with an <code>io::Error</code>, not a <code>ConfigError</code>. So <code>?</code> needs to know how to turn one into the other:
+      </p>
+      <pre><code>impl From&lt;io::Error&gt; for ConfigError {
+    fn from(e: io::Error) -&gt; Self {
+        ConfigError::Io(e)
+    }
 }</code></pre>
 
       <h2>Why not exceptions</h2>

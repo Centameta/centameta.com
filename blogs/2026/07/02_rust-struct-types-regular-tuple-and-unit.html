@@ -178,7 +178,8 @@ rgb[0];</code></pre>
       </table>
 
       <h2>Unit struct — the zero-size marker</h2>
-      <pre><code>struct UnitStruct;
+      <pre><code>#[derive(Debug)] // needed to print with {:?}
+struct UnitStruct;
 
 let unit = UnitStruct;
 println!("{:?}s are fun!", unit);</code></pre>

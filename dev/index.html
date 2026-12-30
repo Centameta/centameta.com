@@ -54,6 +54,7 @@
       <div class="hero-actions">
         <a class="button" href="#quickstart">View shell commands <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md">Development guide <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://github.com/Centameta/nixy-edge">Source on GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
@@ -61,6 +62,24 @@
       <p class="eyebrow">01 / Terminal quickstart</p>
       <h2 id="quickstart-title">From checkout to telemetry.</h2>
       <div class="entry-grid">
+        <article class="entry">
+          <p class="card-index"><span>Fastest</span> One container</p>
+          <h3>Try it with only Docker.</h3>
+          <p>You need Docker and about 25 GB of free disk. The first build takes 15 to 20 minutes on 4 cores. The run then takes about a minute and works offline. We have tested it on x86-64 Linux.</p>
+          <pre><code>git clone https://github.com/Centameta/nixy-edge
+cd nixy-edge
+docker build -t nixy-edge-try .
+docker run --rm nixy-edge-try</code></pre>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge#try-it-in-one-container">What the run does <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>All of it</span> One command</p>
+          <h3>Run the whole chain.</h3>
+          <p>From the pinned shell in step 01, this builds the firmware, the gateway, the fleet server, and the dashboard. It adds four kinds of faults and prints eight pass or fail checks. It needs Python 3 and Chrome or Chromium too.</p>
+          <pre><code>cargo xtask slice --clean</code></pre>
+          <p>Every check runs in simulation. None of them proves that a real board works.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/sim-slice.md#run-the-slice">Slice guide <span aria-hidden="true">↗</span></a>
+        </article>
         <article class="entry">
           <p class="card-index"><span>01</span> Setup</p>
           <h3>Enter the workspace.</h3>

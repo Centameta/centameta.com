@@ -17,7 +17,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:8000/`. Deploying is pushing to `main` (GitHub
-Pages serves the repository root; `DEPLOY.md` also lists Netlify/Vercel).
+Pages serves the repository root).
 
 ## Tests and linters
 
@@ -40,12 +40,17 @@ Pages serves the repository root; `DEPLOY.md` also lists Netlify/Vercel).
   `node --test`.
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`; when adding one, update
   `blogs/index.html`, `blogs/feed.xml`, and `sitemap.xml` (`DEPLOY.md`).
-- `docs/PLAYGROUND_ARCHITECTURE.md` is the contract source: netlist schema,
-  message catalog, or pane slice changes must update the blueprint and
-  `src/playground/` together; `nixy-edge`'s `circuit-core` crate is
-  authoritative for the Rust side of the Circuit Netlist 1.0 JSON projection
-  (schema, canonical JSON, ERC — no solver, no LabWired adapter). LabWired board
-  text (chip YAML + system manifest YAML) is the simulation source of truth.
+- The six-pane playground in `docs/PLAYGROUND_ARCHITECTURE.md` and
+  `src/playground/` is superseded and kept for reference. Do not extend it.
+  Only the recorded session page at `/playground/` still uses that code. The
+  Live Preview (`preview/`, source in `src/preview/`) replaced it.
+- Only claim what a public repository or page can show. Say when something is
+  a simulation, a plan or a made-up sample. `nixy-edge` has no hardware
+  results yet.
+- LabWired is another developer's product. Credit it wherever a page links to
+  it, and never present it as ours.
+- Every page has the same menu and footer, fonts from `fonts/fonts.css`, and
+  its own link preview tags with a 1200 by 630 picture from `images/og/`.
 - `CHANGELOG.md` follows Keep a Changelog + SemVer; `VERSION` is the version
   source.
 
@@ -55,8 +60,11 @@ Pages serves the repository root; `DEPLOY.md` also lists Netlify/Vercel).
 - `agent/` and `agent.txt` — agent guide (HTML + Markdown); `dev/` — developer
   quickstart; `llms.txt` — agent resource index
 - `blogs/` — posts, `blogs/index.html`, `blogs/feed.xml`
-- `docs/PLAYGROUND_ARCHITECTURE.md` — playground architecture blueprint
-- `src/playground/` — dependency-free contract scaffold and its tests
+- `product/`, `demo/` — Core Diagnostic Engine overview and read-only demo
+- `preview/` and `src/preview/` — Live Preview (Leptos, WebAssembly) and source
+- `playground/`, `src/playground/`, `docs/PLAYGROUND_ARCHITECTURE.md` —
+  recorded session page and the superseded playground code and design
+- `fonts/`, `images/og/` — brand fonts and link preview pictures
 - `favicon/`, `CNAME`, `.nojekyll`, `robots.txt`, `sitemap.xml`
 
 ## Do not touch
@@ -66,11 +74,10 @@ Pages serves the repository root; `DEPLOY.md` also lists Netlify/Vercel).
 - `CNAME` — sets the `centameta.com` custom domain.
 - Do not add a build step, bundler, or npm dependencies to the static site
   (the dev-only tools in `tools/page-check/` are not served dependencies).
-- Do not edit playground contract behavior without updating
-  `docs/PLAYGROUND_ARCHITECTURE.md` and coordinating with `nixy-edge`.
 
 ## Engineering standards
 
-Follow the Centameta engineering standards and agent best practices in the
-Hermes reference folder (Google Drive `Hermes/reference/`):
-`engineering-standards.md` and `agent-best-practices.md`.
+Follow the current Centameta engineering standards. They are kept in a private
+repository, so this public file does not list where. Keep internal project
+names, folder paths and task numbers out of this repository, because all of it
+is served on the website.

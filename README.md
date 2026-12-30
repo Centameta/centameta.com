@@ -1,10 +1,8 @@
-<!-- git-push-verify: 2026-06-01 -->
-
 # Centameta
 
 **Embedded systems, firmware, edge telemetry, and custom analytics software.**
 
-Centameta designs and builds embedded systems, firmware, edge telemetry, and custom analytics software that power intelligent products. We provide engineering depth from circuit and firmware to edge and cloud — enabling seamless, end-to-end solutions.
+Centameta builds tools for connected devices: circuit design, firmware simulation, edge telemetry, and fleet dashboards. This repository is the [centameta.com](https://centameta.com) website.
 
 ---
 
@@ -16,12 +14,16 @@ Centameta designs and builds embedded systems, firmware, edge telemetry, and cus
 
 ---
 
-## Roadmap
+## Projects
 
-Active and upcoming projects:
-
-| Project | Status |
+| Project | Where it stands |
 |---|---|
+| [nixy-edge](https://github.com/Centameta/nixy-edge) (Device Creator) | Open source. Runs in simulation. Tests on real hardware are still to come |
+| [Core Diagnostic Engine](https://centameta.com/product/) | Version 1 is an offline tool. The [demo](https://centameta.com/demo/) shows saved results for made-up data |
+| [Unified Rust-First Fleet & AI](https://centameta.com/blogs/2026/12/09_unified_rust_devices.html) | Design plan |
+| [Live Preview](https://centameta.com/preview/) | Recorded firmware run in [LabWired](https://github.com/w1ne/labwired-core), a simulator by another developer |
+
+---|---|
 | Embedded Systems & Firmware | Coming Soon |
 | Edge Telemetry & Data Analytics | Coming Soon |
 | Unified Rust-First Fleet & AI | [Architecture Blueprint](https://centameta.com/blogs/2026/12/09_unified_rust_devices.html) |

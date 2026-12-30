@@ -8,14 +8,6 @@ This is a static site. You can serve it from the repository root with any static
 3. Add a `CNAME` file containing `centameta.com` if using a custom domain.
 4. Verify `https://centameta.com` loads within a few minutes.
 
-## Netlify
-- Connect the repo and set **Publish directory** to `/`.
-- Add the custom domain `centameta.com` in Site settings.
-
-## Vercel
-- Import the repo and set the framework preset to **Other**.
-- Set **Output Directory** to `/`.
-
 ## Manual
 From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1`
 and open <http://127.0.0.1:8000/>.
@@ -61,9 +53,9 @@ layout stays in [`preview/preview.css`](./preview/preview.css).
 
 The [Diagnostic demo](./demo/) is static files too: `demo/index.html`,
 `demo/demo.css` and `demo/data/results.json`. The JSON wraps the verbatim
-output of the diagnostic engine (`agent_tracker/services/diagnostic-engine`)
+output of the diagnostic engine, which is in a private repository,
 for its three sample fixtures as `centameta.diagnostic.demo/1`; regenerate it by
-running `python3 services/diagnostic-engine/diagnose.py` on each fixture and
+running the engine on each fixture and
 re-wrapping the three result documents. The page loads only that local file —
 no backend, API keys or LLM calls.
 
@@ -75,5 +67,7 @@ HTML/CSS with no scripts, links to the [demo](./demo/), and shares `brand-theme.
 
 ## Notes
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`.
-- Update `blogs/index.html` when adding posts.
+- Update `blogs/index.html` when adding posts. The list is plain HTML.
+- Give each new page its own link preview tags. The 1200 by 630 pictures in
+  `images/og/` come from the `og-card.svg` template in the brand repository.
 - `sitemap.xml` and `blogs/feed.xml` should be kept in sync with new content.

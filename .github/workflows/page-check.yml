@@ -4,9 +4,13 @@ name: Page check
 # desktop), colour contrast, axe accessibility, text layout, HTML validity
 # and broken links. The report shows on the run's summary page and is kept
 # as a downloadable artifact. Report only: it does not block a merge.
+# Every Monday a shorter run checks only the links, and fails when one is
+# broken, so a page that another site or a private repository breaks is noticed.
 on:
   push:
   workflow_dispatch:
+  schedule:
+    - cron: "17 14 * * 1"
 
 permissions:
   contents: read
@@ -27,7 +31,11 @@ jobs:
           cache: npm
           cache-dependency-path: tools/page-check/package-lock.json
       - name: Run page checks
+        if: github.event_name != 'schedule'
         run: tools/page-check/check.sh --runs 3 --external
+      - name: Check links
+        if: github.event_name == 'schedule'
+        run: tools/page-check/check.sh --external --fail-on-broken --skip readability,lighthouse,contrast,axe,layout,html
       - name: Add report to summary
         if: always()
         run: cat tools/page-check/out/report.md >> "$GITHUB_STEP_SUMMARY" || true

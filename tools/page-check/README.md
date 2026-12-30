@@ -40,4 +40,5 @@ tools/page-check/check.sh --skip lighthouse          # faster
 tools/page-check/check.sh --runs 3                   # median of 3 Lighthouse runs
 tools/page-check/check.sh --external                 # also check links to other sites
 tools/page-check/check.sh --strict                   # exit 1 when a target is missed
+tools/page-check/check.sh --fail-on-broken           # exit 1 when a link is broken
 ```

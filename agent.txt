@@ -10,7 +10,8 @@ its circuit or firmware checks, or its device-to-dashboard telemetry bench.
 
 Device Creator is designed to bring circuit design, firmware verification,
 device connectivity, and fleet monitoring into one workflow for the browser,
-desktop, and coding agents. Its architecture uses Rust firmware, LabWired
+the terminal, and coding agents. Today it runs in simulation; tests on
+physical hardware are still to come. Its architecture uses Rust firmware, LabWired
 simulation, Zenoh telemetry, and a Rust/WASM dashboard. The commands below
 verify repository behavior; they do not deploy cloud services.
 
@@ -38,10 +39,30 @@ guide. Browser builds also need Trunk.
 
 | Goal | Command from the repository root | Evidence |
 | --- | --- | --- |
+| Run the whole simulated chain | `cargo xtask slice --clean` | `result.json` and `run.jsonl` in `target/slice-runs/<run_id>/`, with eight checks |
 | Verify RC circuit behavior | `cargo xtask circuit-check` | `result.json`, `uart.log`, `waveform.csv` |
 | Verify the STM32 telemetry packet | `cargo xtask firmware-check` | `result.json`, `uart.log` |
 | Verify the local telemetry path | `bash bench/check.sh` | Smoke check observes the first two readings through the HTTP API |
 | Build Circuit Lab for the browser | `cargo xtask circuit-web` | Browser assets in `target/circuit-web` |
+
+### The whole chain, and MCP
+
+`cargo xtask slice --clean` builds the firmware, gateway, fleet server, and
+dashboard, injects four fault types, and runs eight pass or fail checks. It
+also needs Python 3 and Chrome or Chromium. Set `NIXY_AGENT` and `NIXY_TASK`
+to name yourself in the run log. See the
+[slice guide](https://github.com/Centameta/nixy-edge/blob/main/docs/sim-slice.md).
+
+`cargo xtask mcp` is a Model Context Protocol server over stdio with tools to
+list devices, start a slice, read its result, and debug the firmware. Claude
+Code and Cursor read its settings from files in the repository.
+
+With only Docker, `docker build -t nixy-edge-try .` and then
+`docker run --rm nixy-edge-try` run the same slice in a container. It has been
+tested on x86-64 Linux.
+
+LabWired, the simulator, is an open source project by another developer:
+<https://github.com/w1ne/labwired-core>.
 
 ### Circuit and firmware
 

@@ -1,6 +1,6 @@
 # Playground Multi-Pane Architecture
 
-> **Superseded (2026-12-23):** This legacy 6-pane JS architecture is **superseded as the default path** by `Centameta/nixy-edge` decision `t_20261223_2x3_showcase` (`Hermes/reference/2026-12-23-centameta-2x3-browser-showcase-design.md`).
+> **Superseded (2026-12-23):** This six-pane design is no longer the plan and is kept for reference only. The [Live Preview](https://centameta.com/preview/) replaced it.
 >
 > - **Active v1 stack:** **LabWired-first** (`third_party/labwired/` at `0.26.0 @ 4b5288d`) + **Leptos + Rust + WASM** wired to `crates/wasm`.
 > - **Active v1 layout:** Dynamic 7-pane window model opening on a **2×3 grid** (`terminal-1`, `circuit`, `simulation` on Row 1 for node; `terminal-2`, `edge-device`, `dashboard` on Row 2 for edge/cloud).
@@ -8,7 +8,7 @@
 > - **Naming & route:** **`Live Preview`** or **`System Preview`** (route `/preview` or `/demo`), NOT "Playground" or "Prototype".
 > - **Historical files:** The historical JS files in `src/playground/` are preserved for reference only—do not expand or delete them.
 
-Status: **v1.0 architecture blueprint (locked contract)** · Scope: `centameta.com` browser playground
+Status: **superseded, kept for reference** · Scope: `centameta.com` browser playground
 Companion scaffold: [`src/playground/`](../src/playground/README.md) · Last updated: 2026-12-23
 
 This document defines the six-pane architecture for the Rust/WASM circuit simulation
@@ -768,9 +768,9 @@ no ERC.
 
 ### 7.4 Board-text emission contract (editable-circuit session input)
 
-**Status: decided (task `t_a21f654e`); implemented in `src/playground/board-text.mjs`
+**Status: decided; implemented in `src/playground/board-text.mjs`
 with emission goldens in `playground.test.mjs` and a native LabWired parse check
-(task `t_9de3a760`).**
+.**
 
 **Decision.** The editable-circuit engine session is **board-text-driven**: the
 Circuit pane emits LabWired board text — chip YAML plus system manifest YAML,
@@ -808,10 +808,10 @@ Why not a netlist-driven session (rejected):
   which only parse when the id happens to start with the element letter.
 
 **Ownership.** The emitter lives in `centameta.com`
-(`src/playground/board-text.mjs`, task `t_9de3a760`) and is owned by
+(`src/playground/board-text.mjs`) and is owned by
 the Circuit pane: `toBoardText(netlist, options) -> { chipYaml, systemYaml }`
 replaces `toManifest()`. `netlistToLabwiredManifest` in `contracts.mjs` is
-**retired** (removed in task `t_9de3a760`), not repurposed: it is a mock-shape
+**retired** (removed in), not repurposed: it is a mock-shape
 projection, not a manifest, and the mock adapter switches to the board-text
 session input (§8.2). LabWired owns the board schema the emitter targets;
 `nixy-edge` `circuit-core` keeps owning only the netlist JSON projection.
@@ -940,7 +940,7 @@ and `SystemManifest` (serde) and its `netlist_text` must parse with
 `labwired_core::analog::netlist::parse_netlist`; the cross-repo check (native
 `labwired test` or an xtask parse) runs outside this repository's static page.
 
-Native check recorded by task `t_9de3a760` against the in-tree LabWired CLI
+Native check recorded by against the in-tree LabWired CLI
 (`cargo build -p labwired-cli`, no edits to `third_party/labwired` or
 `nixy-edge`): `labwired cosim-step system.yaml --steps 3 --set
 board.gpio_pad.pa5=3.3 --set board.gpio_driven.pa5=true --json` parses the
@@ -1660,7 +1660,7 @@ The read-only three-panel slice is already wired at
 and simulation panels without the six-pane scaffold. The scaffold modules under
 `src/playground/` remain the contract for later phases (editor, edge-device,
 server, dashboard panes, and the real LabWired engine). The editable-circuit
-session contract is implemented (§7.4, task `t_9de3a760`): the Circuit pane
+session contract is implemented (§7.4): the Circuit pane
 emits board text with `toBoardText()`, `netlistToLabwiredManifest` is gone, and
 the scaffold's Simulation pane and mock adapter take the
 `board: {chipYaml, systemYaml}` session input.
@@ -1673,8 +1673,8 @@ the scaffold's Simulation pane and mock adapter take the
 | --- | --- |
 | UI framework (vanilla/React/Leptos) | Deferred; contracts are framework-neutral. Choose in Phase 1 before building the canvas. |
 | Compiler toolchain in browser | Risk: WASM-hosted C/Rust toolchains are large and slow. Mitigation: ship artifact import first; add compiler worker when size/startup budgets are measured. |
-| LabWired board text vs Circuit Netlist 1.0 | **Decided (task `t_a21f654e`).** LabWired (`third_party/labwired`) owns the board text (chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text`) — the simulation source of truth and the engine session input. `nixy-edge` `circuit-core` owns the lossy Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC). In the editable-circuit phase the Circuit pane emits board text from the edited netlist (§7.4); no netlist → manifest adapter exists and none is planned; board-text → netlist import stays unbuilt. |
-| Netlist SPICE subset coverage | **Decided (task `t_a21f654e`).** `circuit-core` owns the Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC) only — no solver, no adapter. LabWired's `adapter: analog` owns the inline `netlist_text` SPICE subset, which is the simulation source of truth. The emitter covers the six §7.3.3 kinds and fails with `E_UNSUPPORTED_NETLIST` for any construct it cannot express exactly (table in §7.4); board text with kinds outside §7.3.3 (inductors, mutual inductance, BJTs, JFETs, MOSFETs, dependent sources, op-amps) cannot be imported into Circuit Netlist 1.0 and needs a later `schema_version` bump. |
+| LabWired board text vs Circuit Netlist 1.0 | **Decided.** LabWired (`third_party/labwired`) owns the board text (chip YAML + system manifest YAML, including inline `cosim_models[].config.netlist_text`) — the simulation source of truth and the engine session input. `nixy-edge` `circuit-core` owns the lossy Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC). In the editable-circuit phase the Circuit pane emits board text from the edited netlist (§7.4); no netlist → manifest adapter exists and none is planned; board-text → netlist import stays unbuilt. |
+| Netlist SPICE subset coverage | **Decided.** `circuit-core` owns the Circuit Netlist 1.0 JSON projection (schema, canonical JSON, ERC) only — no solver, no adapter. LabWired's `adapter: analog` owns the inline `netlist_text` SPICE subset, which is the simulation source of truth. The emitter covers the six §7.3.3 kinds and fails with `E_UNSUPPORTED_NETLIST` for any construct it cannot express exactly (table in §7.4); board text with kinds outside §7.3.3 (inductors, mutual inductance, BJTs, JFETs, MOSFETs, dependent sources, op-amps) cannot be imported into Circuit Netlist 1.0 and needs a later `schema_version` bump. |
 | Multi-node worlds | `WasmWorld` supports worlds; v1 panes target one MCU + one edge device. Schema has room for a future `nodes` extension (`schema_version` bump). |
 | Board-text emitter reuse | Upstream LabWired's `@labwired/board-config` `compile()` is the reference canvas→board-text compiler, but `packages/` is not vendored in `third_party/labwired` or the Centameta LabWired fork. v1 implements the six-kind subset emitter in `centameta.com` (§7.4); revisit reuse if the subtree vendors `packages/`. |
 | External MQTT/HTTP endpoints | Disabled by default; enabling requires opt-in and credential references. Zenoh external transport is out of scope for v1. |
@@ -1689,7 +1689,7 @@ the scaffold's Simulation pane and mock adapter take the
 | Criterion | Where specified | Where verified in scaffold |
 | --- | --- | --- |
 | Blueprint: layout grid, state sync, inter-pane contracts | §3–§6, §13 | `layout.mjs`, `store.mjs`, `events.mjs`, tests |
-| Editable-circuit session contract (board-text-driven) | §7.4, §8.2 | `board-text.mjs` (`toBoardText`), `chips/stm32f401.json`, `board: {chipYaml, systemYaml}` session input, emission goldens + `E_UNSUPPORTED_NETLIST` table in tests (task `t_9de3a760`) |
+| Editable-circuit session contract (board-text-driven) | §7.4, §8.2 | `board-text.mjs` (`toBoardText`), `chips/stm32f401.json`, `board: {chipYaml, systemYaml}` session input, emission goldens + `E_UNSUPPORTED_NETLIST` table in tests |
 | Circuit pane: canvas, wiring, pin mapping, serialization | §7 | `contracts.mjs` netlist/ERC, `panes/circuit.mjs`, fixtures/tests |
 | Simulation pane: labwired bridge, lifecycle, probing, clock | §8 | `adapters/labwired.mjs`, `panes/simulation.mjs`, tests |
 | Code Editor pane: C/Rust editor, build/load, diagnostics, file tree | §9 | `panes/code-editor.mjs`, tests |
