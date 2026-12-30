@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Privacy page at [`privacy/`](./privacy/index.html), and Google Analytics on every page except the demo and the recorded session (`analytics.js`).
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

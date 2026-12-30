@@ -231,3 +231,9 @@ code { font: .85rem/1.6 var(--mono); }
     transform: rotate(135deg);
   }
 }
+
+.prose { max-width: 44rem; }
+.prose h2 { margin-block: 2rem .5rem; font-size: 1.4rem; }
+.prose p, .prose ul { margin-block: .75rem; color: var(--silver); line-height: 1.6; }
+.prose .eyebrow { color: var(--champagne); }
+.prose li + li { margin-top: .4rem; }

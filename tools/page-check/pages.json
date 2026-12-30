@@ -4,6 +4,7 @@
     {"path": "/", "file": "index.html", "kind": "plain"},
     {"path": "/product/", "file": "product/index.html", "kind": "plain"},
     {"path": "/demo/", "file": "demo/index.html", "kind": "plain"},
+    {"path": "/privacy/", "file": "privacy/index.html", "kind": "plain"},
     {"path": "/preview/", "file": "preview/index.html", "kind": "plain"},
     {"path": "/playground/", "file": "playground/index.html", "kind": "technical"},
     {"path": "/agent/", "file": "agent/index.html", "kind": "technical"},
