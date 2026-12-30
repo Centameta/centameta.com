@@ -12,6 +12,7 @@
 //   --runs 3                Lighthouse runs per page and device; the median is kept
 //   --external              also check links to other sites (needs the internet)
 //   --strict                exit with code 1 when any target is missed
+//   --fail-on-broken        exit with code 1 when a link is broken
 //   --out DIR               where to write report.json and report.md
 //                           (default tools/page-check/out)
 //
@@ -504,3 +505,7 @@ await writeFile(join(outDir, 'report.json'), JSON.stringify(report, null, 2));
 await writeFile(join(outDir, 'report.md'), `${lines.join('\n')}\n`);
 process.stdout.write(`${lines.join('\n')}\n`);
 if (flag('strict') && misses.length) process.exit(1);
+if (flag('fail-on-broken') && links?.length) {
+  for (const l of links) console.error(`broken link: ${l.url} (${l.status}) on ${l.from}`);
+  process.exit(1);
+}

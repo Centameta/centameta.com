@@ -56,6 +56,7 @@
         <a class="button" href="../demo/">Open the read-only demo <span aria-hidden="true">→</span></a>
         <a class="button button-secondary" href="#rules-title">See the rule table <span aria-hidden="true">↓</span></a>
       </div>
+      <p class="credit">Decision support only. A person should always check a result before acting on it.</p>
     </section>
 
     <section class="section" aria-labelledby="pipeline-title">
@@ -266,6 +267,8 @@
 
     <section class="product-footnote" aria-labelledby="scope-title">
       <h2 id="scope-title">Scope and data</h2>
+      <p><strong>This is decision support, not a safety system.</strong> A fault state means that a rule matched the data. It does not prove that a part has failed. A trained person should check the machine before anyone acts on a result. Do not use it to decide if a vehicle or a machine is safe to run.</p>
+      <p>Version 1 does not give a confidence level. Each result lists the rule and the records behind it, so you can check them yourself. The limits in the rule table are samples, not a maker's limits.</p>
       <p>Version 1 is an offline CLI with three made-up sample datasets. It does not yet ship deployment files, live streaming input, stored data, sign-in, or real customer data. The engine runs on the Python 3 standard library and imports nothing from the rest of the repository.</p>
       <p>The demo is a static page. It loads one local JSON file and makes no other network requests: no backend, API keys, cookies, analytics, or LLM calls. Every fault state and anomaly it shows comes from the fixed rules and the robust z-score baseline.</p>
     </section>

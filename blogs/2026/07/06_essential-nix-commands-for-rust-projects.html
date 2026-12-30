@@ -184,9 +184,16 @@ cargo test</code></pre>
 nix shell nixpkgs#cargo-watch
 cargo-watch -x test
 
-# Use a specific version
+# Use the cargo that nixpkgs has right now
 nix shell nixpkgs#cargo
+
+# Use the same version every time: pin nixpkgs to one commit
+nix shell github:NixOS/nixpkgs/COMMIT_HASH#cargo
 cargo --version</code></pre>
+      <p>
+        Put a real nixpkgs commit in place of <code>COMMIT_HASH</code>. In a project, <code>flake.lock</code> does this for you.
+        It saves the exact commit, so everyone who runs <code>nix develop</code> gets the same tools.
+      </p>
 
       <h2>nix run: run it without a shell</h2>
       <p>

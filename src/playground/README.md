@@ -1,6 +1,6 @@
 # Playground Scaffold (`src/playground/`)
 
-> **Superseded (2026-12-23):** This legacy 6-pane JS architecture is **superseded as the default path** by `Centameta/nixy-edge` decision `t_20261223_2x3_showcase` (`Hermes/reference/2026-12-23-centameta-2x3-browser-showcase-design.md`).
+> **Superseded (2026-12-23):** This six-pane design is no longer the plan and is kept for reference only. The [Live Preview](https://centameta.com/preview/) replaced it.
 >
 > - **Active v1 stack:** **LabWired-first** (`third_party/labwired/` at `0.26.0 @ 4b5288d`) + **Leptos + Rust + WASM** wired to `crates/wasm`.
 > - **Active v1 layout:** Dynamic 7-pane window model opening on a **2×3 grid** (`terminal-1`, `circuit`, `simulation` on Row 1 for node; `terminal-2`, `edge-device`, `dashboard` on Row 2 for edge/cloud).
