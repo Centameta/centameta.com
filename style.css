@@ -96,7 +96,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 h1 { margin-block: 1.25rem; font-size: clamp(2rem, 4.8vw, 4.5rem); letter-spacing: -.055em; }
 h1 em { color: var(--champagne); font-style: normal; }
 .lede { max-width: 33em; color: var(--silver); font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.55; }
-.credit { max-width: 40em; margin-top: 1.4rem; color: var(--silver); font-size: 1rem; line-height: 1.55; }
+.credit { max-width: 38em; margin-top: 1.4rem; color: var(--silver); font-size: 1rem; line-height: 1.55; }
 .section > .lede { margin-bottom: 1.5rem; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.25rem; margin-top: 1.7rem; }
 .button, .text-link { font: 700 .8rem/1.4 var(--mono); }
