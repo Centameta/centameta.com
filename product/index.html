@@ -41,7 +41,7 @@
       <p class="lede">Centameta's Core Diagnostic Engine finds faults in machine data. It reads sensor data (telemetry), logs, and traces from CSV and JSON files and puts them all in one record format. Then it runs two checks: a fixed rule table and a baseline that spots odd values. No AI language model (LLM) touches the raw data. The same input always gives the exact same output, byte for byte. That is what deterministic means here.</p>
       <div class="hero-actions">
         <a class="button" href="../demo/">Open the read-only demo <span aria-hidden="true">→</span></a>
-        <a class="button button-secondary" href="https://github.com/Centameta/agent_tracker/tree/main/services/diagnostic-engine" target="_blank" rel="noopener noreferrer">Engine docs on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="button button-secondary" href="#rules-title">See the rule table <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -95,7 +95,7 @@
         </article>
       </div>
 
-      <h3 class="table-title">Rules in the v1 table</h3>
+      <h3 class="table-title" id="rules-title">Rules in the v1 table</h3>
       <div class="table-wrap">
         <table class="spec-table">
           <caption class="visually-hidden">Deterministic rules shipped in the v1 engine</caption>
@@ -223,7 +223,7 @@
 
     <section class="section" aria-labelledby="explore-title">
       <p class="eyebrow">05 / Inspect it</p>
-      <h2 id="explore-title">See the output, then read the source.</h2>
+      <h2 id="explore-title">See the output, then learn to read it.</h2>
       <div class="entry-grid">
         <article class="entry">
           <p class="card-index"><span>Demo</span> Read-only · static</p>
@@ -237,10 +237,16 @@
           <a class="text-link" href="../demo/">Open centameta.com/demo/ <span aria-hidden="true">→</span></a>
         </article>
         <article class="entry">
-          <p class="card-index"><span>Docs</span> Public GitHub</p>
-          <h3>Engine source and documentation.</h3>
-          <p>The public engine README covers the record and dataset formats, the full rule table, the robust z-score baseline, how to use the CLI, the sample data, and the expected findings. The first-version (MVP) plan and the golden results sit next to the code in <code>agent_tracker</code>.</p>
-          <a class="text-link" href="https://github.com/Centameta/agent_tracker/tree/main/services/diagnostic-engine" target="_blank" rel="noopener noreferrer">services/diagnostic-engine on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          <p class="card-index"><span>Output</span> <code>centameta.diagnostic.result/1</code></p>
+          <h3>How to read a result.</h3>
+          <p>Each run writes one JSON file. It has four parts:</p>
+          <ul>
+            <li><strong>Dataset:</strong> its id, title, and source.</li>
+            <li><strong>Summary:</strong> how many records, fault states, and anomalies there are, the first and last times, and the channels.</li>
+            <li><strong>Fault states:</strong> the code, severity, and rule, when it was first and last seen, and the ids of the records that prove it.</li>
+            <li><strong>Anomalies:</strong> the value seen, the channel's median and MAD, and the score.</li>
+          </ul>
+          <a class="text-link" href="../demo/data/results.json">Open the demo's result file, one result per sample <span aria-hidden="true">→</span></a>
         </article>
       </div>
     </section>
