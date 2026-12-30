@@ -18,14 +18,18 @@
   <meta property="og:url" content="https://centameta.com/blogs/" />
   <meta property="og:title" content="Blogs | Centameta" />
   <meta property="og:description" content="Notes on intelligent systems, agent tooling, embedded development, and analytics." />
-  <meta property="og:image" content="https://centameta.com/logo_basic.png" />
+  <meta property="og:image" content="https://centameta.com/images/og/blog.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Centameta engineering blog. Embedded systems, from firmware to fleet." />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://centameta.com/blogs/" />
   <meta name="twitter:title" content="Blogs | Centameta" />
   <meta name="twitter:description" content="Notes on intelligent systems, agent tooling, embedded development, and analytics." />
-  <meta name="twitter:image" content="https://centameta.com/logo_basic.png" />
+  <meta name="twitter:image" content="https://centameta.com/images/og/blog.png" />
+  <meta name="twitter:image:alt" content="Centameta engineering blog. Embedded systems, from firmware to fleet." />
 
   <script type="application/ld+json">
   {
@@ -41,9 +45,10 @@
   }
   </script>
   <link rel="alternate" type="application/rss+xml" title="Centameta Blog" href="/blogs/feed.xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
   <style>
     :root {
       --bg: #050506;
@@ -67,7 +72,7 @@
         radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.22), transparent 32%),
         linear-gradient(180deg, #060709 0%, #030304 100%);
       color: var(--ink);
-      font-family: "Sora", sans-serif;
+      font-family: "Sora", "Sora Fallback", sans-serif;
       min-height: 100vh;
       line-height: 1.5;
     }
@@ -96,7 +101,7 @@
     }
 
     .brand-text {
-      font-family: "Syncopate", sans-serif;
+      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
       letter-spacing: 0.12em;
       font-size: 0.92rem;
       color: #f8f8f8;
@@ -140,7 +145,7 @@
     main { position: relative; padding: 64px 0 88px; }
 
     .page-header h1 {
-      font-family: "Syncopate", sans-serif;
+      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       font-size: clamp(1.6rem, 3.4vw, 2.8rem);
@@ -185,7 +190,7 @@
     }
 
     .post h2 {
-      font-family: "Syncopate", sans-serif;
+      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       font-size: clamp(1rem, 2vw, 1.4rem);
@@ -230,7 +235,8 @@
 
     @media (max-width: 640px) {
       .wrap { padding: 0 20px; }
-      .nav { gap: 14px; }
+      header.topbar { grid-template-columns: 1fr; gap: 14px; }
+      .nav { justify-content: flex-start; gap: 6px 24px; padding-left: 10px; }
     }
   </style>
 </head>
@@ -242,7 +248,11 @@
       </a>
       <nav class="nav" aria-label="Main navigation">
         <a href="/">Home</a>
+        <a href="/dev/">Dev</a>
+        <a href="/demo/">Demo</a>
+        <a href="/product/">Product</a>
         <a href="/blogs/">Blog</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </header>
 
@@ -254,90 +264,49 @@
         </p>
       </header>
 
-      <div class="posts" id="posts"></div>
+      <div class="posts" id="posts">
+        <a href="2026/12/22_can-bus-arbitration.html" class="post">
+          <div class="post-meta"><time datetime="2026-12-22">2026-12-22</time></div>
+          <h2 class="post-title-accent">CAN bus arbitration: why the lowest ID wins</h2>
+          <p>When two CAN nodes talk at once, the one with the lowest ID wins, bit by bit, and no message is lost. Here is how.</p>
+          <div class="post-cta">Read post &rarr;</div>
+        </a>
+        <a href="2026/12/09_unified_rust_devices.html" class="post">
+          <div class="post-meta"><time datetime="2026-12-09">2026-12-09</time></div>
+          <h2 class="post-title-accent">Unified Rust-First Fleet &amp; AI Architectural Blueprint</h2>
+          <p>Our design plan for device fleets that keep working offline: updates sent in chunks, Zenoh for device data, and small chips that run an RTOS. It says what is built so far.</p>
+          <div class="post-cta">Read post &rarr;</div>
+        </a>
+        <a href="2026/07/06_essential-nix-commands-for-rust-projects.html" class="post">
+          <div class="post-meta"><time datetime="2026-07-06">2026-07-06</time></div>
+          <h2 class="post-title-accent">Essential Nix commands for Rust projects</h2>
+          <p>A handy guide to nix develop, nix shell, nix run, and nix build when you work in Rust.</p>
+          <div class="post-cta">Read post &rarr;</div>
+        </a>
+        <a href="2026/07/02_rust-struct-types-regular-tuple-and-unit.html" class="post">
+          <div class="post-meta"><time datetime="2026-07-02">2026-07-02</time></div>
+          <h2 class="post-title-accent">Rust struct types — regular, tuple, and unit</h2>
+          <p>Named fields, tuple structs, and unit structs, and what each one does to keep low-level code safe.</p>
+          <div class="post-cta">Read post &rarr;</div>
+        </a>
+        <a href="2026/07/01_rust-error-handling-option-and-result.html" class="post">
+          <div class="post-meta"><time datetime="2026-07-01">2026-07-01</time></div>
+          <h2 class="post-title-accent">Rust error handling: Option and Result</h2>
+          <p>How Option and Result make you deal with a missing value or an error you can recover from, right in the code.</p>
+          <div class="post-cta">Read post &rarr;</div>
+        </a>
+        <a href="2026/06/01_features-and-use-cases-of-hermes-agent.html" class="post">
+          <div class="post-meta"><time datetime="2026-06-01">2026-06-01</time></div>
+          <h2 class="post-title-accent">Features and Use Cases of Hermes Agent</h2>
+          <p>A plain look at what Hermes Agent can do and where it fits in an engineer’s day.</p>
+          <div class="post-cta">Read post &rarr;</div>
+        </a>
+      </div>
     </main>
 
     <footer class="footer">
       <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
     </footer>
   </div>
-
-  <script>
-    (function () {
-      var posts = [
-        {
-          href: '2026/12/22_can-bus-arbitration.html',
-          title: 'CAN bus arbitration: why the lowest ID wins',
-          date: '2026-12-22',
-          excerpt: 'When two CAN nodes talk at once, the one with the lowest ID wins, bit by bit, and no message is lost. Here is how.'
-        },
-         {
-           href: '2026/12/09_unified_rust_devices.html',
-           title: 'Unified Nix-to-RTOS Fleet Architectural Blueprint',
-           date: '2026-12-09',
-           excerpt: 'A hands-on design plan for edge fleets that work offline, OTA updates sent in chunks, Zenoh for device data, and small chips that run an RTOS.'
-         },
-        {
-          href: '2026/07/06_essential-nix-commands-for-rust-projects.html',
-          title: 'Essential Nix commands for Rust projects',
-          date: '2026-07-06',
-          excerpt: 'A handy guide to nix develop, nix shell, nix run, and nix build when you work in Rust.'
-        },
-        {
-          href: '2026/07/02_rust-struct-types-regular-tuple-and-unit.html',
-          title: 'Rust struct types — regular, tuple, and unit',
-          date: '2026-07-02',
-          excerpt: 'Named fields, tuple structs, and unit structs, and what each one does to keep low-level code safe.'
-        },
-        {
-          href: '2026/07/01_rust-error-handling-option-and-result.html',
-          title: 'Rust error handling: Option and Result',
-          date: '2026-07-01',
-          excerpt: 'How Option and Result make you deal with a missing value or an error you can recover from, right in the code.'
-        },
-        {
-          href: '2026/06/01_features-and-use-cases-of-hermes-agent.html',
-          title: 'Features and Use Cases of Hermes Agent',
-          date: '2026-06-01',
-          excerpt: 'A plain look at what Hermes Agent can do and where it fits in an engineer’s day.'
-        }
-      ];
-
-
-      var container = document.getElementById('posts');
-
-      if (!posts.length) {
-        container.innerHTML = '<p class="empty">No posts yet.</p>';
-        return;
-      }
-
-      posts.forEach(function (item) {
-        var el = document.createElement('a');
-        el.href = item.href;
-        el.className = 'post';
-
-        var title = document.createElement('h2');
-        title.className = 'post-title-accent';
-        title.textContent = item.title;
-
-        var meta = document.createElement('div');
-        meta.className = 'post-meta';
-        meta.textContent = item.date;
-
-        var p = document.createElement('p');
-        p.textContent = item.excerpt;
-
-        var cta = document.createElement('div');
-        cta.className = 'post-cta';
-        cta.textContent = 'Read post \u2192';
-
-        el.appendChild(meta);
-        el.appendChild(title);
-        el.appendChild(p);
-        el.appendChild(cta);
-        container.appendChild(el);
-      });
-    })();
-  </script>
 </body>
 </html>

@@ -51,20 +51,23 @@ p { margin: 0; }
   position: absolute;
   inset: 3rem 0 2rem;
   z-index: 1;
+  container-type: size;
   overflow: hidden;
   pointer-events: none;
   opacity: .72;
 }
-.signal-ball, .signal-bar { position: absolute; left: 44%; transform: translate(-50%, -50%); }
+/* Moved with translate and transform, not left and top, so the browser never counts it as a layout shift. */
+.signal-ball, .signal-bar { position: absolute; left: 0; translate: calc(44cqw - 50%) 0; }
 .signal-ball {
-  top: 50%;
+  top: 0;
+  transform: translateY(50cqh);
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ffd9d8, #ff7f7c 35%, var(--accent-red) 75%);
   box-shadow: 0 0 14px var(--accent-red);
 }
-.signal-bar { height: 2px; border-radius: 999px; background: linear-gradient(90deg, #bf434244, #ff7f7c, #bf434244); box-shadow: 0 0 8px #bf434288; }
+.signal-bar { height: 2px; transform: translateY(-50%); border-radius: 999px; background: linear-gradient(90deg, #bf434244, #ff7f7c, #bf434244); box-shadow: 0 0 8px #bf434288; }
 .signal-bar-top { top: 1%; width: min(36%, 240px); }
 .signal-bar-bottom { top: 99%; width: min(24%, 140px); }
 
@@ -76,14 +79,14 @@ p { margin: 0; }
   .signal-overlay { display: none; }
 }
 @keyframes signal-bounce {
-  0%, 100% { top: calc(1% + 5.5px); }
-  50% { top: calc(99% - 5.5px); }
+  0%, 100% { transform: translateY(calc(1cqh + 1px)); }
+  50% { transform: translateY(calc(99cqh - 10px)); }
 }
 @keyframes signal-track {
-  0%, 100% { left: 24%; }
-  25% { left: 66%; }
-  50% { left: 80%; }
-  75% { left: 37%; }
+  0%, 100% { translate: calc(24cqw - 50%) 0; }
+  25% { translate: calc(66cqw - 50%) 0; }
+  50% { translate: calc(80cqw - 50%) 0; }
+  75% { translate: calc(37cqw - 50%) 0; }
 }
 
 .eyebrow, .card-index, .path-label, .path-heading span, .site-footer { font: .75rem/1.5 var(--mono); letter-spacing: .045em; }
@@ -93,6 +96,8 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 h1 { margin-block: 1.25rem; font-size: clamp(2rem, 4.8vw, 4.5rem); letter-spacing: -.055em; }
 h1 em { color: var(--champagne); font-style: normal; }
 .lede { max-width: 33em; color: var(--silver); font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.55; }
+.credit { max-width: 40em; margin-top: 1.4rem; color: var(--silver); font-size: 1rem; line-height: 1.55; }
+.section > .lede { margin-bottom: 1.5rem; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.25rem; margin-top: 1.7rem; }
 .button, .text-link { font: 700 .8rem/1.4 var(--mono); }
 .button { display: inline-flex; text-decoration: none; align-items: center; gap: .8rem; padding: .85rem 1rem; border-radius: .5rem; color: var(--bg); background: var(--gold); }
@@ -138,12 +143,12 @@ h1 em { color: var(--champagne); font-style: normal; }
     .path-stage > svg:only-of-type { grid-row: span 2; align-self: stretch; }
   }
 }
-.scope-cursor, .can-packet { opacity: 0; }
+.scope-cursor, .link-packet { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .scope-traces { animation: scope-reveal 4.5s linear forwards; }
   .scope-cursor { animation: scope-sweep 4.5s linear forwards; }
-  .can-packet { stroke-dasharray: 8 100; animation: can-send .55s .35s linear both; }
-  .can-packet + .can-packet { animation-delay: .95s; }
+  .link-packet { stroke-dasharray: 8 100; animation: link-send .55s .35s linear both; }
+  .link-packet + .link-packet { animation-delay: .95s; }
   .telemetry-pulse { animation: telemetry-send .4s 1.6s linear 3 both; }
   .dashboard-trace { animation: scope-reveal 1.4s 2.8s linear both; }
 }
@@ -156,7 +161,7 @@ h1 em { color: var(--champagne); font-style: normal; }
   95% { opacity: .8; }
   to { opacity: 0; transform: translateX(252px); }
 }
-@keyframes can-send {
+@keyframes link-send {
   0% { opacity: 1; stroke-dashoffset: 8; }
   100% { opacity: 1; stroke-dashoffset: -100; }
 }
@@ -213,6 +218,8 @@ code { font: .85rem/1.6 var(--mono); }
 
 @media (max-width: 40rem) {
   .signal-overlay { --signal-cycle: 56s; }
+  .site-header { grid-template-columns: minmax(0, 1fr); }
+  .site-header > .site-links { justify-self: start; }
   .modes { width: 100%; }
   .modes a { flex: 1; text-align: center; padding-inline: .5rem; }
   .path-grid, .pillars, .entry-grid { grid-template-columns: 1fr; }

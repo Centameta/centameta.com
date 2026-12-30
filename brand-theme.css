@@ -13,6 +13,6 @@
     radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.18), transparent 32%),
     linear-gradient(180deg, #060709 0%, #030304 100%);
   --brand-panel: linear-gradient(170deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
-  --brand-body: "Sora", system-ui, sans-serif;
-  --brand-wordmark: "Syncopate", system-ui, sans-serif;
+  --brand-body: "Sora", "Sora Fallback", system-ui, sans-serif;
+  --brand-wordmark: "Syncopate", "Syncopate Fallback", system-ui, sans-serif;
 }

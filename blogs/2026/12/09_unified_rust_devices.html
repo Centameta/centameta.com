@@ -17,13 +17,17 @@
   <meta property="og:url" content="https://centameta.com/blogs/2026/12/09_unified_rust_devices.html" />
   <meta property="og:title" content="Unified Rust-First Fleet &amp; AI Architectural Blueprint" />
   <meta property="og:description" content="Architecture patterns for Rust, offline edge fleets, Nix builds, Zenoh telemetry, OTA updates, and AI." />
-  <meta property="og:image" content="https://centameta.com/logo_basic.png" />
+  <meta property="og:image" content="https://centameta.com/images/og/unified-rust-devices.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Design plan. Unified Rust-First Fleet &amp; AI Architectural Blueprint" />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://centameta.com/blogs/2026/12/09_unified_rust_devices.html" />
   <meta name="twitter:title" content="Unified Rust-First Fleet &amp; AI Architectural Blueprint" />
   <meta name="twitter:description" content="Architecture patterns for Rust, offline edge fleets, Nix builds, Zenoh telemetry, OTA updates, and AI." />
-  <meta name="twitter:image" content="https://centameta.com/logo_basic.png" />
+  <meta name="twitter:image" content="https://centameta.com/images/og/unified-rust-devices.png" />
+  <meta name="twitter:image:alt" content="Design plan. Unified Rust-First Fleet &amp; AI Architectural Blueprint" />
 
   <script type="application/ld+json">
   {
@@ -32,6 +36,7 @@
     "headline": "Unified Rust-First Fleet & AI Architectural Blueprint",
     "url": "https://centameta.com/blogs/2026/12/09_unified_rust_devices.html",
     "datePublished": "2026-12-09",
+    "dateModified": "2026-12-30",
     "author": { "@type": "Organization", "name": "Centameta" },
     "publisher": {
       "@type": "Organization",
@@ -41,11 +46,11 @@
     }
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
   <link href="../../../brand-theme.css" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"></script>
   <style>
     body {
       background: var(--brand-backdrop);
@@ -163,6 +168,12 @@
     }
     .back:hover { color: var(--champagne); }
 
+    .plan-note { padding: 18px 20px; border: 1px solid rgba(229, 209, 166, 0.4); border-left: 3px solid var(--gold); border-radius: 12px; background: rgba(229, 209, 166, 0.07); }
+    .plan-note h2 { color: var(--champagne); font-size: 1.05rem; font-weight: 700; }
+    .plan-note p { margin-top: 8px; color: var(--silver); font-size: 1rem; line-height: 1.6; }
+    .plan-note a { color: var(--champagne); text-decoration: underline; text-underline-offset: 0.2em; }
+    .plan-note .plan-note-date { color: var(--muted); font-size: 1rem; }
+
     footer.footer {
       background: rgba(5, 5, 6, 0.72) !important;
       border-top: 1px solid var(--line);
@@ -172,7 +183,7 @@
     @media (max-width: 640px) {
       main { padding-left: 20px !important; padding-right: 20px !important; }
       .topbar-inner { padding-left: 20px !important; padding-right: 20px !important; }
-      .nav { width: 100%; justify-content: flex-start; }
+      .nav { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 8px 18px; }
     }
 
     .chart-container {
@@ -211,7 +222,11 @@
 
       <nav class="nav" aria-label="Main navigation">
         <a href="/">Home</a>
+        <a href="/dev/">Dev</a>
+        <a href="/demo/">Demo</a>
+        <a href="/product/">Product</a>
         <a href="/blogs/">Blog</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </div>
   </header>
@@ -221,6 +236,12 @@
     <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">
       Unified Rust-First Fleet &amp; AI Architectural Blueprint
     </h1>
+    <aside class="plan-note" aria-labelledby="plan-note-title">
+      <h2 id="plan-note-title">This is a plan, not a finished product</h2>
+      <p>It shows the full stack we are aiming for. What exists today is <a href="https://github.com/Centameta/nixy-edge">nixy-edge</a>, our open source code. It runs in simulation, and tests on real hardware are still to come.</p>
+      <p>Some choices have changed since we wrote this. The gateway stores data in Turso and the server uses SQLite, not TimescaleDB. The cloud and AI parts are not built yet. The <a href="https://github.com/Centameta/nixy-edge/blob/main/docs/architecture.md#blueprint-alignment">architecture guide</a> says how far each part has come.</p>
+      <p class="plan-note-date">Note added December 30, 2026.</p>
+    </aside>
     <div class="flex flex-wrap items-center gap-2 bg-stone-900 p-1.5 rounded-xl border border-stone-300/70">
         <button id="btn-track-rust" onclick="setTrack('RUST')" aria-pressed="true" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
           &#9733; Primary: 100% Pure Rust Stack
@@ -234,13 +255,13 @@
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
         <div class="space-y-3 max-w-3xl">
           <span id="track-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
-            &#9733; Primary Selected Architecture &bull; End-to-End Rust (MCU &rarr; Edge &rarr; Cloud &rarr; AI)
+            &#9733; Target Architecture (plan) &bull; End-to-End Rust (MCU &rarr; Edge &rarr; Cloud &rarr; AI)
           </span>
           <h2 id="hero-title" class="text-2xl sm:text-3xl font-bold text-stone-900">
             What Happens When You Go All In on Rust?
           </h2>
           <p id="hero-summary" class="text-stone-600 leading-relaxed text-sm sm:text-base">
-            Your platform runs on <strong>STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference</strong>. Rust takes time to learn up front, but that cost pays back more and more across all of these. One Cargo workspace shares the exact same <code>#![no_std]</code> wire formats and data steps, from bare-metal sensors all the way to your cloud AI anomaly checks and alerts. Nothing drifts out of sync between tiers, there are no garbage-collection pauses, and memory use stays small.
+            The plan covers <strong>STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference</strong>. Rust takes time to learn up front, but that cost pays back more and more across all of these. One Cargo workspace shares the exact same <code>#![no_std]</code> wire formats and data steps, from bare-metal sensors all the way to the cloud AI anomaly checks and alerts. Nothing drifts out of sync between tiers, there are no garbage-collection pauses, and memory use stays small.
           </p>
         </div>
 
@@ -272,19 +293,19 @@
         <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80">
           <div class="text-xs font-bold uppercase tracking-wider text-teal-800">1. Shared Feature Pipeline (Zero Drift)</div>
           <p class="text-sm text-stone-700 mt-1.5 leading-relaxed">
-            Signal filtering, FFT/windowing, and telemetry structs live in pure <code>#![no_std]</code> Rust crates. The exact same preprocessing code runs on the <strong>STM32/Edge SBC</strong>, inside <strong>Polars</strong> during ML training, and inside your real-time <strong>AI inference worker</strong>.
+            Signal filtering, FFT/windowing, and telemetry structs live in pure <code>#![no_std]</code> Rust crates. The exact same preprocessing code runs on the <strong>STM32/Edge SBC</strong>, inside <strong>Polars</strong> during ML training, and inside the real-time <strong>AI inference worker</strong>.
           </p>
         </div>
         <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80">
           <div class="text-xs font-bold uppercase tracking-wider text-teal-800">2. Native Rust ML Training &amp; Inference</div>
           <p id="verdict-ml" class="text-sm text-stone-700 mt-1.5 leading-relaxed">
-            <strong>Burn</strong> (a pure-Rust deep learning framework with WGPU/CUDA/NdArray backends) and <strong>Candle / ort</strong> run training and fast inference inside the same Axum/Zenoh binary. They can even push small quantized models down to your Raspberry Pi/Radxa edge nodes.
+            <strong>Burn</strong> (a pure-Rust deep learning framework with WGPU/CUDA/NdArray backends) and <strong>Candle / ort</strong> run training and fast inference inside the same Axum/Zenoh binary. They can even push small quantized models down to the Raspberry Pi/Radxa edge nodes.
           </p>
         </div>
         <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80">
           <div class="text-xs font-bold uppercase tracking-wider text-teal-800">3. Safe Escape Hatch Kept Open</div>
           <p id="verdict-tradeoff" class="text-sm text-stone-700 mt-1.5 leading-relaxed">
-            Goals 1–3 build 100% in Rust from the start. At Goal 4, <strong>Embassy</strong> keeps your MCU 100% Rust. Hardware logic stays in a clean <code>core-logic</code> crate, so Zephyr is still an easy fallback if a rare STM32 peripheral ever needs it.
+            Goals 1–3 build 100% in Rust from the start. At Goal 4, <strong>Embassy</strong> keeps the MCU 100% Rust. Hardware logic stays in a clean <code>core-logic</code> crate, so Zephyr is still an easy fallback if a rare STM32 peripheral ever needs it.
           </p>
         </div>
       </div>
@@ -297,7 +318,7 @@
           Where &amp; How Rust Runs Across All 6 System Tiers
         </h2>
         <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
-          Click any tier below, from bare-metal STM32 sensors up to ML training and live anomaly alerts. Each one shows the exact Rust crates, the Nix packaging, and its role in your design.
+          Click any tier below, from bare-metal STM32 sensors up to ML training and live anomaly alerts. Each one shows the exact Rust crates, the Nix packaging, and its role in the design.
         </p>
       </div>
 
@@ -358,7 +379,7 @@
           4-Goal Execution Roadmap (From Monorepo to AI Anomaly Alerts &amp; RTOS)
         </h2>
         <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
-          Follow your four milestones below, in order. <strong>Goal 3</strong> adds your <strong>web servers, databases, ML training, and AI alert loop</strong> once dashboard data starts to arrive. Only then does <strong>Goal 4</strong> extend down to the <strong>STM32 RTOS</strong>.
+          The plan has four milestones, in order. <strong>Goal 3</strong> adds the <strong>web servers, databases, ML training, and AI alert loop</strong> once dashboard data starts to arrive. Only then does <strong>Goal 4</strong> extend down to the <strong>STM32 RTOS</strong>.
         </p>
       </div>
 
@@ -472,7 +493,7 @@
             Edge Storage Budget &amp; Chunked OTA / Model Delivery
           </h3>
           <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
-            Whether shipping OS updates or updated <strong>quantized AI anomaly models (.mpk / .onnx)</strong> to your 8 GB offline boards, adjust the sliders below to compare full image transfers vs. <code>desync</code> chunked deltas and local mobile-app relays.
+            Whether shipping OS updates or updated <strong>quantized AI anomaly models (.mpk / .onnx)</strong> to 8 GB offline boards, adjust the sliders below to compare full image transfers vs. <code>desync</code> chunked deltas and local mobile-app relays.
           </p>
         </div>
 
@@ -519,7 +540,7 @@
           Hardware-to-AI Stack Specification
         </h2>
         <p class="text-sm sm:text-base text-stone-600 mt-1.5 leading-relaxed">
-          Every layer of your platform, side by side. Your main <strong>100% Pure Rust</strong> stack is marked across hardware, servers, databases, ML training, live AI inference, and user alerts.
+          Every layer of the planned platform, side by side. The main <strong>100% Pure Rust</strong> stack is marked across hardware, servers, databases, ML training, live AI inference, and user alerts.
         </p>
       </div>
 
@@ -672,9 +693,9 @@ pub fn LiveAnomalyFeed(alerts: ReadSignal<Vec<Alert>>) -> impl IntoView {
 
     const trackData = {
       RUST: {
-        badge: '★ Primary Selected Architecture • End-to-End Rust (MCU → Edge → Cloud → AI)',
+        badge: '★ Target Architecture (plan) • End-to-End Rust (MCU → Edge → Cloud → AI)',
         heroTitle: 'What Happens When You Go All In on Rust?',
-        heroSummary: 'Your platform runs on STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference. Rust takes time to learn up front, but that cost pays back more and more across all of these. One Cargo workspace shares the exact same #![no_std] wire formats and data steps, from bare-metal sensors all the way to your cloud AI anomaly checks and alerts. Nothing drifts out of sync between tiers, there are no garbage-collection pauses, and memory use stays small.',
+        heroSummary: 'The plan covers STM32 microcontrollers, 8 GB offline edge SBCs, web servers, time-series databases, ML training, and real-time AI inference. Rust takes time to learn up front, but that cost pays back more and more across all of these. One Cargo workspace shares the exact same #![no_std] wire formats and data steps, from bare-metal sensors all the way to the cloud AI anomaly checks and alerts. Nothing drifts out of sync between tiers, there are no garbage-collection pauses, and memory use stays small.',
         lang: '100% Rust',
         langSub: 'MCU, Edge, Web, AI, UI',
         footprint: '~1.3 GB',
@@ -682,8 +703,8 @@ pub fn LiveAnomalyFeed(alerts: ReadSignal<Vec<Alert>>) -> impl IntoView {
         aiSub: 'Polars + ONNX (ort)',
         rtos: 'Embassy + Zenoh',
         rtosSub: 'Async no_std + Offline Sync',
-        verdictMl: 'Burn (a pure-Rust deep learning framework with WGPU/CUDA/NdArray backends) and Candle / ort run training and fast inference inside the same Axum/Zenoh binary. They can even push small quantized models down to your Raspberry Pi/Radxa edge nodes.',
-        verdictTradeoff: 'Goals 1–3 build 100% in Rust from the start. At Goal 4, Embassy keeps your MCU 100% Rust. Hardware logic stays in a clean core-logic crate, so Zephyr is still an easy fallback if a rare STM32 peripheral ever needs it.',
+        verdictMl: 'Burn (a pure-Rust deep learning framework with WGPU/CUDA/NdArray backends) and Candle / ort run training and fast inference inside the same Axum/Zenoh binary. They can even push small quantized models down to the Raspberry Pi/Radxa edge nodes.',
+        verdictTradeoff: 'Goals 1–3 build 100% in Rust from the start. At Goal 4, Embassy keeps the MCU 100% Rust. Hardware logic stays in a clean core-logic crate, so Zephyr is still an easy fallback if a rare STM32 peripheral ever needs it.',
         goals: {
           1: {
             title: 'Goal 1: Unified Cargo + Nix Monorepo & Self-Hosted Attic Cache',

@@ -6,8 +6,20 @@
   <title>Live Preview | Centameta</title>
   <meta name="description" content="Read-only replay of a LabWired node simulation and simulated edge telemetry.">
   <link rel="canonical" href="https://centameta.com/preview/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Centameta">
+  <meta property="og:url" content="https://centameta.com/preview/">
+  <meta property="og:title" content="Live Preview | Centameta">
+  <meta property="og:description" content="Read-only replay of a LabWired node simulation and simulated edge telemetry.">
+  <meta property="og:image" content="https://centameta.com/images/og/home.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Centameta. Open source tools for connected devices. Embedded systems, from firmware to fleet.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&amp;family=Syncopate:wght@400;700&amp;display=swap">
+  <link rel="preload" href="../fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="../brand-theme.css">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./preview.css">
@@ -20,6 +32,28 @@
   <noscript>Live Preview needs JavaScript and WebAssembly to play the local recording.</noscript>
   <script type="module">
     const loading = document.getElementById("preview-loading");
+
+    // The header and intro are compiled into the WebAssembly file. These edits
+    // match src/preview/src/ui.rs and can go once that file is rebuilt.
+    function updateShell() {
+      const modes = document.querySelector(".modes");
+      if (!modes || modes.querySelector('[href="../demo/"]')) return;
+      for (const [href, label] of [["../demo/", "Demo"], ["../product/", "Product"]]) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        modes.append(link);
+      }
+      const playground = document.querySelector('.site-links [href^="https://app.labwired.com"]');
+      const hint = document.createElement("span");
+      hint.className = "visually-hidden";
+      hint.textContent = " (another company's site, opens in a new tab)";
+      playground.replaceChildren("LabWired Playground", hint);
+      document.querySelector('.site-links [href="../#blog"]').href = "../blogs/";
+      document.querySelector(".preview-hero .subtitle").textContent =
+        "A recording you can step through. The firmware ran in LabWired, an open source simulator made by another developer. The edge and cloud data is simulated.";
+    }
+
     try {
       const {default: init, start} = await import("./assets/centameta_preview.js");
       const response = await fetch("./demo.json");
@@ -27,6 +61,7 @@
       await init();
       start(await response.text());
       loading.remove();
+      updateShell();
     } catch (error) {
       loading.setAttribute("role", "alert");
       loading.textContent = "Live Preview could not load its browser assets.";

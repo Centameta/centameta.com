@@ -1,0 +1,10 @@
+/* Brand fonts, served from this site. Licences: LICENSE-Sora.txt (OFL 1.1) and
+   LICENSE-Syncopate.txt (Apache 2.0). The "Fallback" faces stretch a system
+   font to the same width, so text does not jump when the brand font arrives. */
+@font-face { font-family: "Sora"; src: url("sora-latin.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Syncopate"; src: url("syncopate-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Syncopate"; src: url("syncopate-latin-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Sora Fallback"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); font-weight: 100 500; size-adjust: 114%; ascent-override: 85.1%; descent-override: 25.4%; line-gap-override: 0%; }
+@font-face { font-family: "Sora Fallback"; src: local("Arial Bold"), local("Arial"), local("Liberation Sans Bold"), local("Roboto Bold"); font-weight: 600 800; size-adjust: 107.8%; ascent-override: 90%; descent-override: 26.9%; line-gap-override: 0%; }
+@font-face { font-family: "Syncopate Fallback"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); font-weight: 400; size-adjust: 121.3%; ascent-override: 62.7%; descent-override: 17.3%; line-gap-override: 0%; }
+@font-face { font-family: "Syncopate Fallback"; src: local("Arial Bold"), local("Arial"), local("Liberation Sans Bold"), local("Roboto Bold"); font-weight: 700; size-adjust: 134.2%; ascent-override: 56.6%; descent-override: 15.6%; line-gap-override: 0%; }
