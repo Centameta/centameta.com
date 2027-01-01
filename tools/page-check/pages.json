@@ -9,6 +9,7 @@
     {"path": "/agent/", "file": "agent/index.html", "kind": "technical"},
     {"path": "/dev/", "file": "dev/index.html", "kind": "technical"},
     {"path": "/blogs/", "file": "blogs/index.html", "kind": "plain"},
+    {"path": "/blogs/2027/01/01_nixy-edge-v0-2-0.html", "file": "blogs/2027/01/01_nixy-edge-v0-2-0.html", "kind": "technical"},
     {"path": "/blogs/2026/12/22_can-bus-arbitration.html", "file": "blogs/2026/12/22_can-bus-arbitration.html", "kind": "technical"},
     {"path": "/blogs/2026/12/09_unified_rust_devices.html", "file": "blogs/2026/12/09_unified_rust_devices.html", "kind": "technical"},
     {"path": "/blogs/2026/07/06_essential-nix-commands-for-rust-projects.html", "file": "blogs/2026/07/06_essential-nix-commands-for-rust-projects.html", "kind": "technical"},
