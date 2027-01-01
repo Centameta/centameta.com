@@ -54,6 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Roadmap row linking the Unified Rust-First Fleet & AI architecture blueprint ([#2](https://github.com/Centameta/centameta.com/pull/2)).
 - Site baseline: landing page, dev page, blog, SEO files, and README ([#1](https://github.com/Centameta/centameta.com/pull/1)).
 
-[Unreleased]: https://github.com/Centameta/centameta.com/compare/57620926ef20072e9ff6d35417bd328db2a329e3...HEAD
-[0.2.0]: https://github.com/Centameta/centameta.com/compare/v0.1.0...57620926ef20072e9ff6d35417bd328db2a329e3
+[Unreleased]: https://github.com/Centameta/centameta.com/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Centameta/centameta.com/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Centameta/centameta.com/releases/tag/v0.1.0
