@@ -52,7 +52,27 @@ Pages serves the repository root).
 - Every page has the same menu and footer, fonts from `fonts/fonts.css`, and
   its own link preview tags with a 1200 by 630 picture from `images/og/`.
 - `CHANGELOG.md` follows Keep a Changelog + SemVer; `VERSION` is the version
-  source.
+  source. See "Versions" below.
+
+## Versions
+
+Every push to `main` is live at once, so a version here is a marked state of the
+site to compare with or go back to, not a delivery.
+
+- A change that a visitor or an agent reading the site would notice adds an entry
+  under `[Unreleased]` in `CHANGELOG.md`, in the same pull request.
+- A blog post is content. Its entry starts with `Blog post:` (after the date, if
+  there is one), other pure text edits start with `Content:`. They never make a
+  release due.
+- A release is due 7 days after the last one if `[Unreleased]` holds any other
+  change, and at once for a security fix. At most one ordinary release a week.
+- Next number while at 0.x: only `Fixed` and `Security` entries make a patch,
+  anything else a minor. Start an entry with `**Breaking:**` when a published
+  address, `agent.txt` or an event format changes in a way that breaks links or
+  readers. 1.0.0 is the owner's decision.
+- To release: a pull request `chore(release): vX.Y.Z` with the new `VERSION` and
+  the dated changelog section, then the annotated tag `vX.Y.Z` on the merged
+  commit on `main`. Never move or reuse a tag. No GitHub release is needed.
 
 ## Key files and folders
 
