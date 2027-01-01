@@ -70,9 +70,9 @@ site to compare with or go back to, not a delivery.
   anything else a minor. Start an entry with `**Breaking:**` when a published
   address, `agent.txt` or an event format changes in a way that breaks links or
   readers. 1.0.0 is the owner's decision.
-- To release: a pull request `chore(release): vX.Y.Z` with the new `VERSION` and
-  the dated changelog section, then the annotated tag `vX.Y.Z` on the merged
-  commit on `main`. Never move or reuse a tag. No GitHub release is needed.
+- To release: a pull request `chore(release): vX.Y.Z` with the new `VERSION`, the
+  dated changelog section and its links at the bottom of the file, then the
+  annotated tag `vX.Y.Z` on the merged commit on `main`. Never move or reuse a tag. No GitHub release is needed.
 
 ## Key files and folders
 
