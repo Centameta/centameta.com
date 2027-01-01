@@ -69,5 +69,7 @@ HTML/CSS with no scripts, links to the [demo](./demo/), and shares `brand-theme.
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`.
 - Update `blogs/index.html` when adding posts. The list is plain HTML.
 - Give each new page its own link preview tags. The 1200 by 630 pictures in
-  `images/og/` come from the `og-card.svg` template in the brand repository.
+  `images/og/` come from the `og-card.svg` template in the brand repository;
+  for a new blog post, `tools/og-card/make_og_card.py` draws a matching card
+  from `tools/og-card/template.png`.
 - `sitemap.xml` and `blogs/feed.xml` should be kept in sync with new content.

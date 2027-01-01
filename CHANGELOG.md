@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - 2027-01-01 — Blog post: "nixy-edge v0.2.0: the first tagged release" ([`blogs/2027/01/01_nixy-edge-v0-2-0.html`](./blogs/2027/01/01_nixy-edge-v0-2-0.html)).
+- 2027-01-01 — Dev-only link preview card tool ([`tools/og-card/make_og_card.py`](./tools/og-card/README.md)): draws a 1200 by 630 card for a new post from the shared template and the site's Sora font.
 
 ## [0.2.0] - 2026-12-30
 
