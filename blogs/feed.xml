@@ -5,8 +5,14 @@
     <link>https://centameta.com/blogs/</link>
     <description>Notes on intelligent systems, embedded development, analytics, and AI engineering.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://centameta.com/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>nixy-edge v0.2.0: the first tagged release</title>
+      <link>https://centameta.com/blogs/2027/01/01_nixy-edge-v0-2-0.html</link>
+      <description>What the first tagged nixy-edge release contains: a local live-data bench, a version 2 wire message and checks you can run yourself.</description>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>CAN bus arbitration: why the lowest ID wins</title>
       <link>https://centameta.com/blogs/2026/12/22_can-bus-arbitration.html</link>

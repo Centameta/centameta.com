@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="What the first tagged nixy-edge release contains: a local live-data bench, a version 2 wire message, configurable simulator settings and checks you can run yourself." />
+  <meta name="keywords" content="nixy-edge, release notes, embedded Rust" />
+  <link rel="canonical" href="https://centameta.com/blogs/2027/01/01_nixy-edge-v0-2-0.html" />
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/favicon/site.webmanifest" />
+  <meta name="theme-color" content="#BDA06A" />
+  <title>nixy-edge v0.2.0: the first tagged release | Centameta</title>
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://centameta.com/blogs/2027/01/01_nixy-edge-v0-2-0.html" />
+  <meta property="og:title" content="nixy-edge v0.2.0: the first tagged release" />
+  <meta property="og:description" content="A local live-data bench, a version 2 wire message, configurable simulator settings and checks you can run yourself." />
+  <meta property="og:image" content="https://centameta.com/images/og/nixy-edge-v0-2-0.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="nixy-edge v0.2.0: the first tagged release" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://centameta.com/blogs/2027/01/01_nixy-edge-v0-2-0.html" />
+  <meta name="twitter:title" content="nixy-edge v0.2.0: the first tagged release" />
+  <meta name="twitter:description" content="A local live-data bench, a version 2 wire message, configurable simulator settings and checks you can run yourself." />
+  <meta name="twitter:image" content="https://centameta.com/images/og/nixy-edge-v0-2-0.png" />
+  <meta name="twitter:image:alt" content="nixy-edge v0.2.0: the first tagged release" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "nixy-edge v0.2.0: the first tagged release",
+    "url": "https://centameta.com/blogs/2027/01/01_nixy-edge-v0-2-0.html",
+    "datePublished": "2027-01-01",
+    "author": { "@type": "Organization", "name": "Centameta" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Centameta",
+      "url": "https://centameta.com",
+      "logo": { "@type": "ImageObject", "url": "https://centameta.com/logo_basic.png" }
+    }
+  }
+  </script>
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <style>
+    :root { --bg: #050506; --ink: #f4f4f5; --silver: #c7ccd4; --gold: #bda06a; --champagne: #e5d1a6; --accent-red: #bf4342; --muted: #8f96a2; --line: rgba(255,255,255,0.12); --glass: rgba(255,255,255,0.06); --max: 1160px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: radial-gradient(circle at 84% 12%, rgba(188,160,106,0.2), transparent 34%), radial-gradient(circle at 18% 14%, rgba(141,170,203,0.22), transparent 32%), linear-gradient(180deg, #060709 0%, #030304 100%); color: var(--ink); font-family: "Sora", "Sora Fallback", sans-serif; min-height: 100vh; line-height: 1.5; }
+    .wrap { position: relative; max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+    header.topbar { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-text { font-family: "Syncopate", "Syncopate Fallback", sans-serif; letter-spacing: 0.12em; font-size: 0.9rem; color: #f8f8f8; text-transform: uppercase; }
+    .nav { display: flex; gap: 22px; justify-content: flex-end; flex-wrap: wrap; }
+    .nav a { position: relative; text-decoration: none; color: var(--silver); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav a::before { content: ""; position: absolute; left: -10px; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: var(--accent-red); transform: translateY(-50%); opacity: 0.65; }
+    .nav a:hover { color: var(--champagne); }
+    .back { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; margin-bottom: 12px; color: var(--silver); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; transition: color 220ms ease; }
+    .back:hover { color: var(--champagne); }
+    .article { margin-top: 18px; }
+    .article h1 { font-family: "Syncopate", "Syncopate Fallback", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
+    .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
+    .article h2 { margin-top: 30px; font-family: "Syncopate", "Syncopate Fallback", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
+    .article p { color: #cbd3de; margin-top: 14px; max-width: 35em; font-size: 1rem; }
+    .article ul { max-width: 35em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
+    .article li { margin-top: 8px; }
+    .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
+    .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
+    .article blockquote { max-width: 35em; color: #cad3df; border-left: 3px solid rgba(229,209,166,0.6); padding-left: 14px; margin-top: 18px; }
+    .article a { color: var(--gold); text-decoration: none; }
+    .article a:hover { color: var(--champagne); text-decoration: underline; }
+    table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
+    td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
+    footer.footer { border-top: 1px solid var(--line); padding: 22px 0 40px; margin-top: 54px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
+    footer.footer a { color: inherit; text-decoration: none; }
+    footer.footer a:hover { color: var(--champagne); }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 20px 70px; }
+      header.topbar { grid-template-columns: 1fr; gap: 14px; }
+      .nav { justify-content: flex-start; gap: 6px 24px; padding-left: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-text">Centameta</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/dev/">Dev</a>
+        <a href="/demo/">Demo</a>
+        <a href="/product/">Product</a>
+        <a href="/blogs/">Blog</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+    <article class="article">
+      <a class="back" href="/blogs/">&larr; Back to Blog</a>
+      <h1>nixy-edge v0.2.0: the first tagged release</h1>
+      <div class="meta">January 1, 2027</div>
+
+      <p>
+        <a href="https://github.com/Centameta/nixy-edge">nixy-edge</a> is Centameta's open source, Rust-first platform for collecting and managing data at sites that cannot depend on internet access. Version 0.2.0, tagged on 20 December 2026, is its first tagged release. It is a local live-data bench: a simulated node publishes temperature readings, an edge gateway relays them over Zenoh, a fleet server exposes them over HTTP, and a Rust/WASM dashboard shows them live. There are no hardware results yet. Everything in this release runs locally, in simulation.
+      </p>
+
+      <h2>What is new</h2>
+      <p>
+        The shared wire protocol gained a version 2 <code>Ack</code> message. It carries up to 16 record IDs in one fixed-size list, so encoding and decoding never allocate. Version 1 covers telemetry, desired configuration and applied configuration. A version 1 decoder rejects a version 2 frame with <code>UnsupportedVersion</code>, and golden codec tests pin the bytes. See the <a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/crates/wire-protocol/src/lib.rs">wire protocol source</a>.
+      </p>
+      <p>
+        The node simulator can now take its identity and pace from the environment: <code>NIXY_NODE_ID</code> holds 32 hex characters (a 16-byte ID) and <code>NIXY_INTERVAL_MS</code> sets the publish interval. Both keep their old defaults when unset. See the <a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/apps/node-sim/src/main.rs">node simulator source</a>.
+      </p>
+      <p>
+        The fleet server finds the built dashboard from <code>NIXY_ROOT</code> or the repository root. When the dashboard files are missing it now stops with a clear message instead of starting with nothing to serve. See the <a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/apps/fleet-server/src/main.rs">fleet server source</a>.
+      </p>
+      <p>
+        The bench scripts share a small shell harness and add checks for readiness, configuration round trips and the local controller, next to the end-to-end bench check. See the <a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/bench/check.sh">bench check script</a>.
+      </p>
+      <p>
+        Three cross-workspace commands, <code>circuit-check</code>, <code>firmware-check</code> and <code>circuit-web</code>, build and run the RC circuit and STM32 telemetry checks. They use LabWired, another developer's product, which nixy-edge keeps as a source subtree. See the <a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/docs/development.md">development guide</a>.
+      </p>
+      <p>
+        The <a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/README.md">README</a> also gained a section that maps nixy-edge to the Rust-first fleet architecture blueprint, so each part of the bench has a place on the roadmap.
+      </p>
+
+      <h2>What changed</h2>
+      <p>
+        The workspace version is now 0.2.0. The project keeps a <a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/CHANGELOG.md">change log</a> in Keep a Changelog format.
+      </p>
+
+      <h2>What was fixed</h2>
+      <p>
+        The 0.2.0 change log lists no separate bug fixes. This tag is the first baseline.
+      </p>
+
+      <h2>How to try it</h2>
+      <p>
+        You need a Rust toolchain, version 1.98 or newer, and Trunk for the dashboard build. Clone the repository, check out the tag, build the dashboard, and run the bench check:
+      </p>
+      <pre><code>git clone https://github.com/Centameta/nixy-edge.git
+cd nixy-edge
+git checkout v0.2.0
+(cd apps/dashboard &amp;&amp; trunk build --locked)
+bash bench/check.sh --dashboard</code></pre>
+      <p>
+        The script builds the workspace binaries, starts the gateway, the fleet server and the simulated node, and waits until the first two readings reach the HTTP API with their original IDs and values. It prints <code>Bench passed: first two readings reached the API with their original IDs and values.</code> and, with the dashboard flag, <code>Bench passed: dashboard is served at the fleet server root.</code> Then it stops the processes. No hardware is needed.
+      </p>
+
+      <h2>Links</h2>
+      <ul>
+        <li><a href="https://github.com/Centameta/nixy-edge/releases/tag/v0.2.0">Tag v0.2.0</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge/blob/v0.2.0/CHANGELOG.md">Change log at v0.2.0</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge/tree/v0.2.0">Source at v0.2.0</a></li>
+      </ul>
+    </article>
+    </main>
+    <footer class="footer">
+      <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
+    </footer>
+  </div>
+</body>
+</html>
