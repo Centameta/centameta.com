@@ -66,7 +66,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="frame site-header">
   <a class="brand" href="/"><img class="brand-mark" src="/logo_basic.png" width="36" height="36" alt=""><span class="brand-name">Centameta</span></a>
-  <nav class="site-nav" aria-label="Main">
+  <nav class="modes" aria-label="Ways to explore">
+    <a aria-current="true" href="/#human">Human</a>
+    <a href="/dev/">Dev</a>
+    <a href="/agent/">Agent</a>
+  </nav>
+  <nav class="site-nav" aria-label="Products, blog and contact">
     <details class="products-menu">
       <summary>Products</summary>
       <div class="products-panel">
@@ -80,7 +85,6 @@
         </div>
       </div>
     </details>
-    <a href="/dev/">Docs</a>
     <a href="/blogs/">Blog</a>
     <a href="/#work-with-us">Contact</a>
   </nav>
@@ -94,7 +98,7 @@
         <p class="lede">Design a circuit, test its firmware, connect it and watch its readings. Today it all runs in simulation. Tests on real boards come next.</p>
         <div class="hero-actions">
           <a class="button" href="#products">Choose a product <span aria-hidden="true">↓</span></a>
-          <a class="text-link" href="preview/">Watch the Live Preview <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#human">What you can do <span aria-hidden="true">↓</span></a>
         </div>
       </div>
 
@@ -277,15 +281,35 @@
       <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator made by another developer. The <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">LabWired Playground<span class="visually-hidden"> (opens in a new tab)</span></a> is their product, not ours.</p>
     </section>
 
+    <section class="section" id="human" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">Design it. Test it. Run it.</h2>
+      <div class="pillars">
+        <article class="pillar">
+          <h3>Circuit &amp; firmware</h3>
+          <p>Keep your circuit and its Rust firmware in one place. Check which pin goes where. Then see how the code reacts to a modeled sensor reading.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-circuit-lab-in-a-browser">Circuit Lab guide <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="pillar">
+          <h3>Virtual device bench</h3>
+          <p>Run a node, a gateway, and a fleet server on a virtual bench. Stop one part to see how the rest of the system reacts.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-browser-controlled-bench">Simulator guide <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="pillar">
+          <h3>Fleet data</h3>
+          <p>Follow the readings and their history. See when the data goes stale, without assuming the device has stopped.</p>
+          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/apps/dashboard/README.md">Dashboard docs <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
     <section class="section" id="products" aria-labelledby="products-title">
       <h2 id="products-title">Products</h2>
-      <div class="entry-grid" id="human">
+      <div class="entry-grid">
         <article class="entry product-card" id="device-creator">
           <h3>Device Creator</h3>
           <p>Build a connected device, from the circuit to the dashboard. Keep the circuit and its code in one place. Test both before you have a board. It is open source.</p>
           <p class="hero-actions">
-            <a class="button" href="dev/">Get started <span aria-hidden="true">→</span></a>
-            <a class="text-link" href="preview/">Live Preview</a>
+            <a class="button" href="preview/">Watch the Live Preview <span aria-hidden="true">→</span></a>
           </p>
         </article>
         <article class="entry product-card" id="diagnostic-engine">
@@ -297,29 +321,6 @@
           </p>
         </article>
       </div>
-    </section>
-
-    <section class="section" id="docs" aria-labelledby="entry-title">
-      <h2 id="entry-title">Use Device Creator your way</h2>
-      <div class="entry-grid">
-        <article class="entry" id="dev">
-          <h3>From the terminal</h3>
-          <p>Get the <code>nixy-edge</code> code, open its shell and run the main check.</p>
-          <pre><code>nix develop --no-update-lock-file
-cargo xtask circuit-check</code></pre>
-          <a class="text-link" href="dev/">Open the quick start <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="entry" id="agent">
-          <h3>With a coding agent</h3>
-          <p>Give your agent the map of the code and the checks it can run. It tells you what each run proves.</p>
-          <a class="text-link" href="agent/">Open the agent guide <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
-      <nav class="blog-links" aria-label="More guides">
-        <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-circuit-lab-in-a-browser">Circuit Lab guide <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-browser-controlled-bench">Simulator guide <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/apps/dashboard/README.md">Dashboard guide <span aria-hidden="true">↗</span></a>
-      </nav>
     </section>
 
     <section class="section" id="blog" aria-labelledby="blog-title">
@@ -398,6 +399,10 @@ cargo xtask circuit-check</code></pre>
     <span class="signal-ball"></span>
   </div>
   <script>
+    // Older links to these two parts of the homepage open their own pages.
+    const moved = { "#dev": "/dev/", "#agent": "/agent/" }[location.hash];
+    if (moved) location.replace(moved);
+
     const simulationTraces = document.querySelectorAll('.scope-traces, .scope-cursor, .link-packet, .telemetry-pulse, .dashboard-trace');
     document.querySelector('.signal-ball').addEventListener('animationiteration', (event) => {
       if (event.animationName !== 'signal-bounce') return;

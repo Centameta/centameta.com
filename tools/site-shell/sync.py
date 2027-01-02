@@ -20,7 +20,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 SECTIONS = {
     "products": ("product", "demo", "preview"),
-    "docs": ("dev", "agent", "playground"),
+    "human": ("index.html",),
+    "agent": ("agent", "playground"),
+    "dev": ("dev",),
     "blog": ("blogs",),
 }
 

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- 2027-01-02 — One menu on every page: Products (Device Creator with its Live Preview, Core Diagnostic Engine with its demo), Docs, Blog and Contact. The homepage keeps its look, drawing and moving signal, with shorter text, two product cards and larger type. All addresses stay the same.
+- 2027-01-02 — One menu on every page: the Human, Dev and Agent tabs on their own, and apart from them Products (Device Creator with its Live Preview, Core Diagnostic Engine with its demo), Blog and Contact. The homepage keeps its look, drawing and moving signal, with shorter text, two product cards and larger type. It holds the Human view only; the terminal and agent parts are on the Dev and Agent pages. All addresses stay the same.
 - 2027-01-02 — The engine page puts the output right after the rules, and folds the input format and the planned summary layer. Blog posts share [`blogs/post.css`](./blogs/post.css) in place of a style block in each post.
 
 ## [0.2.0] - 2026-12-30

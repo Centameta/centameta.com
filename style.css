@@ -30,7 +30,7 @@ p { margin: 0; }
 .signal-overlay {
   --signal-cycle: 26s;
   position: absolute;
-  inset: 4.3rem 0 0;
+  inset: 4.8rem 0 0;
   z-index: 1;
   container-type: size;
   overflow: hidden;
@@ -199,8 +199,12 @@ code { font: .92rem/1.6 var(--mono); }
   .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+@media (max-width: 56rem) {
+  .signal-overlay { top: 8rem; }
+}
+
 @media (max-width: 44rem) {
-  .signal-overlay { top: 6.9rem; }
+  .signal-overlay { top: 9.9rem; }
 }
 
 @media (max-width: 40rem) {
