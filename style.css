@@ -51,14 +51,14 @@ code { font: .9em/1.6 var(--mono); overflow-wrap: anywhere; }
 
 /* Sections */
 .intro { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3.25rem); }
-.lede { max-width: 37em; margin-top: 1.25rem; color: var(--text-2); font-size: clamp(1.0625rem, 1.5vw, 1.2rem); }
+.lede { max-width: 36em; margin-top: 1.25rem; color: var(--text-2); font-size: clamp(1.0625rem, 1.5vw, 1.2rem); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1rem; margin-top: 1.9rem; }
 .section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .section + .section { border-top: 1px solid var(--rule); }
 .section > h2 + .lede { margin-top: 1rem; }
 .section > .lede + div { margin-top: 2.25rem; }
 .band { background: var(--soft); }
-.note { max-width: 42em; color: var(--text-2); }
+.note { max-width: 40em; color: var(--text-2); }
 .more, .row .more, .columns > div > .more { margin-top: 1rem; color: var(--text); font-weight: 600; }
 
 /* The picture: one wire from the chip to the dashboard */
@@ -68,7 +68,7 @@ code { font: .9em/1.6 var(--mono); overflow-wrap: anywhere; }
 .path li:last-child svg { border-radius: 0 1rem 1rem 0; }
 .path h2, .path h3 { margin-top: 1.25rem; font-size: 1.25rem; letter-spacing: -.015em; }
 .path p { margin-top: .3rem; padding-right: 1.5rem; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
-.caption { margin-top: 1rem; color: var(--text-2); font-size: 1rem; }
+.caption { max-width: 40em; margin-top: 1rem; color: var(--text-2); font-size: 1rem; }
 
 /* Drawings on a screen */
 .art text { font: 15px var(--brand-body); fill: var(--ink); }
@@ -120,7 +120,7 @@ pre.fold { white-space: pre-wrap; }
 .row h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 5vw, 4.5rem); margin-top: 2rem; }
 .columns > div > p { margin-top: .5rem; color: var(--text-2); }
-.list { margin-top: 1rem; padding-left: 1.2rem; color: var(--text-2); }
+.list { max-width: 40em; margin-top: 1rem; padding-left: 1.2rem; color: var(--text-2); }
 .list li + li { margin-top: .55rem; }
 
 /* Lists of posts */
@@ -128,7 +128,7 @@ pre.fold { white-space: pre-wrap; }
 .post { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.5rem; padding-block: 1.4rem; border-top: 1px solid var(--rule); text-decoration: none; }
 .post time { color: var(--text-2); font-size: 1rem; line-height: 1.625; }
 .post h2, .post h3 { font-size: 1.25rem; letter-spacing: -.015em; }
-.post p { grid-column: 2; max-width: 42em; color: var(--text-2); }
+.post p { grid-column: 2; max-width: 39em; color: var(--text-2); }
 .post:hover :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
 
 /* One post, and any long text */
@@ -148,7 +148,11 @@ pre.fold { white-space: pre-wrap; }
 table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
 th { color: var(--text-2); font-weight: 400; text-align: left; }
 th, td { padding: .75rem 1.25rem .75rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-@media (min-width: 64rem) { .rules :is(td, th):is(:first-child, :last-child) { white-space: nowrap; } }
+@media (min-width: 44.01rem) {
+  .rules td:last-child { white-space: nowrap; }
+  .rules td:last-child span { display: block; }
+}
+@media (min-width: 64rem) { .rules td:first-child { white-space: nowrap; } }
 .critical { color: var(--danger); font-weight: 600; }
 .warn { color: var(--caution); font-weight: 600; }
 
@@ -171,9 +175,11 @@ th, td { padding: .75rem 1.25rem .75rem 0; border-bottom: 1px solid var(--rule);
 
 @media (max-width: 56rem) {
   .row { grid-template-columns: minmax(0, 1fr); }
-  .products { grid-template-columns: minmax(0, 1fr); }
+  .products { gap: 1rem; }
+  .product .facts div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 44rem) {
+  .products { grid-template-columns: minmax(0, 1fr); }
   .for-wide { display: none; }
   .for-narrow { display: block; margin-top: 0 !important; padding: 0; }
   .for-narrow svg { border-radius: 1rem; }

@@ -10,7 +10,7 @@
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
 .toolbar button, .toolbar summary { padding: .6rem 1.1rem; border: 1px solid var(--rule); border-radius: .55rem; background: none; color: var(--text); font: 600 1rem/1.4 var(--brand-body); cursor: pointer; }
 .toolbar button.primary { border-color: var(--control); background: var(--control); color: var(--on-control); }
-.toolbar button:disabled { opacity: .5; cursor: default; }
+.toolbar button:disabled { opacity: .65; cursor: default; }
 .toolbar button:hover:enabled, .toolbar summary:hover { border-color: var(--text); }
 .progress { margin-inline: .6rem; color: var(--text-2); font-size: 1rem; text-transform: lowercase; }
 .progress::first-letter { text-transform: uppercase; }
@@ -45,7 +45,7 @@
 .pipeline li { padding: .35rem .7rem; border: 1px solid #757c88; border-radius: .45rem; color: var(--silver); font-size: .95rem; }
 .pipeline .ready { border-color: #a4d6be; color: #a4d6be; }
 .metric { margin-block: .3rem; font-size: 2.6rem; font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
-.replay-note { margin-top: 1.2rem; color: var(--text-2); }
+.replay-note { max-width: 40em; margin-top: 1.2rem; color: var(--text-2); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 56rem) {
   #preview { min-height: 110rem; }
