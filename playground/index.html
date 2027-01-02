@@ -37,6 +37,7 @@
     .panel { min-width: 0; overflow-x: auto; padding: 1rem 1.1rem 1.5rem; background: #0a0b0e; }
     /* Show later panels only once the session is drawn, so nothing jumps while it loads. */
     .panels[aria-busy="true"] > .panel + .panel { display: none; }
+    .panels[aria-busy="true"] { min-height: 100vh; }
     .panel h2 { margin: 0 0 .75rem; font-size: 1rem; color: var(--gold, #bda06a); }
     .section-heading { margin: 1.1rem 0 .4rem; font-size: 1rem; color: var(--silver, #c7ccd4); }
     .panel h4 { margin: .9rem 0 .35rem; font: 600 1rem/1.4 var(--mono); color: var(--champagne, #e5d1a6); }

@@ -66,13 +66,15 @@ optional Hybrid LLM summary layer labelled future/optional. It is plain static
 HTML/CSS with no scripts, links to the [demo](./demo/), and shares `brand-theme.css` and `style.css` with the rest of the site.
 
 ## Notes
-- Every page has the same header, Products menu and footer. Edit them in
+- Every page has the same header (the Human, Dev and Agent tabs, and apart from
+  them Products, Blog and Contact) and the same footer. Edit them in
   `tools/site-shell/header.html` and `footer.html`, then run
   `python3 tools/site-shell/sync.py`. Their style is in `menu.css`.
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`. To add one, copy the
   newest post. Keep the `site-header` and `site-footer` comments and the
   links to `menu.css` and `blogs/post.css`, and add no `<style>` block. Then
-  run `python3 tools/site-shell/sync.py`.
+  run `python3 tools/site-shell/sync.py`. The Page check workflow fails when a
+  page lacks the shared header or footer, or has an old one.
 - Update `blogs/index.html` when adding posts, and the newest two on the
   homepage. The list is plain HTML.
 - Give each new page its own link preview tags. The 1200 by 630 pictures in
