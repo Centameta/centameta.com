@@ -10,7 +10,8 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
   <link rel="manifest" href="/favicon/site.webmanifest" />
-  <meta name="theme-color" content="#BDA06A" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
   <title>Essential Nix commands for Rust projects | Centameta</title>
 
   <!-- Open Graph -->
@@ -54,96 +55,36 @@
   }
   </script>
   <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/syncopate-latin-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/fonts/fonts.css" />
-  <style>
-    :root {
-      --bg: #050506;
-      --ink: #f4f4f5;
-      --silver: #c7ccd4;
-      --gold: #bda06a;
-      --champagne: #e5d1a6;
-      --accent-red: #bf4342;
-      --muted: #8f96a2;
-      --line: rgba(255, 255, 255, 0.12);
-      --glass: rgba(255, 255, 255, 0.06);
-      --max: 1160px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at 84% 12%, rgba(188, 160, 106, 0.2), transparent 34%), radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.22), transparent 32%), linear-gradient(180deg, #060709 0%, #030304 100%);
-      color: var(--ink);
-      font-family: "Sora", "Sora Fallback", sans-serif;
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-    .wrap {
-      position: relative;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 0 32px 80px;
-    }
-    header.topbar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      padding: 26px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-    .brand-text { font-family: "Syncopate", "Syncopate Fallback", sans-serif; letter-spacing: 0.12em; font-size: 0.9rem; color: #f8f8f8; text-transform: uppercase; }
-    .nav { display: flex; gap: 22px; justify-content: flex-end; flex-wrap: wrap; }
-    .nav a { position: relative; text-decoration: none; color: var(--silver); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; transition: color 220ms ease; }
-    .nav a::before { content: ""; position: absolute; left: -10px; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: var(--accent-red); transform: translateY(-50%); opacity: 0.65; }
-    .nav a:hover { color: var(--champagne); }
-    .back { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; margin-bottom: 12px; color: var(--silver); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; transition: color 220ms ease; }
-    .back:hover { color: var(--champagne); }
-    .article { margin-top: 18px; }
-    .article h1 { font-family: "Syncopate", "Syncopate Fallback", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.3rem, 2.8vw, 2rem); margin-bottom: 14px; }
-    .meta { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 28px; }
-    .article h2 { margin-top: 30px; font-family: "Syncopate", "Syncopate Fallback", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--champagne); }
-    .article p { color: #cbd3de; margin-top: 14px; max-width: 38em; font-size: 1rem; }
-    .article ul { max-width: 38em; margin-top: 16px; padding-left: 18px; color: #c8d0dc; font-size: 1rem; }
-    .article li { margin-top: 8px; }
-    .article pre { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-top: 18px; overflow-x: auto; }
-    .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.92rem; color: #f0dfbe; }
-    .article blockquote { max-width: 38em; color: #cad3df; border-left: 3px solid rgba(229, 209, 166, 0.6); padding-left: 14px; margin-top: 18px; }
-    .article a { color: var(--gold); text-decoration: none; }
-    .article a:hover { color: var(--champagne); text-decoration: underline; }
-    table { border-collapse: collapse; margin-top: 18px; width: 100%; max-width: 70ch; }
-    .table-wrap { max-width: 100%; overflow-x: auto; }
-    td, th { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; color: #c8d0dc; font-size: 0.96rem; vertical-align: top; }
-    th { text-align: left; font-weight: 600; }
-    footer.footer { border-top: 1px solid var(--line); padding: 22px 0 40px; margin-top: 54px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
-    footer.footer a { color: inherit; text-decoration: none; }
-    footer.footer a:hover { color: var(--champagne); }
-    @media (max-width: 640px) {
-      .wrap { padding: 0 20px 70px; }
-      header.topbar { grid-template-columns: 1fr; gap: 14px; }
-      .nav { justify-content: flex-start; gap: 6px 24px; padding-left: 10px; }
-    }
-  </style>
+  <link rel="stylesheet" href="/brand-theme.css" />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/site.js" defer></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="/">
-        <span class="brand-text">Centameta</span>
-      </a>
-      <nav class="nav" aria-label="Main navigation">
-        <a href="/">Home</a>
-        <a href="/dev/">Dev</a>
-        <a href="/demo/">Demo</a>
-        <a href="/product/">Product</a>
-        <a href="/blogs/">Blog</a>
-        <a href="/#contact">Contact</a>
-      </nav>
-    </header>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/logo_basic.png" width="32" height="32" alt=""><span>Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary>Products</summary>
+      <div class="products-panel">
+        <a href="/products/device-creator/">Device Creator <span>Build a connected device, from circuit to dashboard</span></a>
+        <a href="/products/diagnostic-engine/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+        <a href="/products/">Compare all products</a>
+      </div>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a aria-current="true" href="/blogs/">Blog</a>
+  </nav>
+  <a class="button" href="/contact/">Contact</a>
+</header>
+<!-- /site-header -->
 
-    <main id="main">
+<main id="main" class="wrap">
     <article class="article">
-      <a class="back" href="/blogs/">&larr; Back to Blog</a>
+      <a class="back" href="/blogs/">All posts</a>
       <h1>Essential Nix commands for Rust projects</h1>
       <div class="meta">July 06, 2026</div>
 
@@ -165,14 +106,14 @@
         <code>nix develop</code> opens a shell with the tools your project needs. It does not run your
         build for you. It just gives you the setup, so you can run your own commands.
       </p>
-      <pre><code># Enter the default dev shell
+      <pre tabindex="0"><code># Enter the default dev shell
 nix develop
 
 # Or enter a named shell
 nix develop .#rust</code></pre>
 
       <p>Inside the shell, you can run:</p>
-      <pre><code>cargo build
+      <pre tabindex="0"><code>cargo build
 cargo clippy
 cargo test</code></pre>
 
@@ -180,7 +121,7 @@ cargo test</code></pre>
       <p>
         <code>nix shell</code> lets you use a tool without installing it for the whole machine.
       </p>
-      <pre><code># Run a single tool without global install
+      <pre tabindex="0"><code># Run a single tool without global install
 nix shell nixpkgs#cargo-watch
 cargo-watch -x test
 
@@ -199,7 +140,7 @@ cargo --version</code></pre>
       <p>
         <code>nix run</code> finds a program and runs it in one step.
       </p>
-      <pre><code># Run from nixpkgs
+      <pre tabindex="0"><code># Run from nixpkgs
 nix run nixpkgs#cargo-audit -- audit
 
 # Run flake app outputs
@@ -210,7 +151,7 @@ nix run .#my-cli -- --help</code></pre>
       <p>
         <code>nix build</code> builds your program and stores the result in the Nix store. The same input gives the same output every time.
       </p>
-      <pre><code># Build default package
+      <pre tabindex="0"><code># Build default package
 nix build
 
 # Build named package
@@ -232,7 +173,7 @@ ls -l ./result
       </div>
 
       <h2>Practical Rust workflow</h2>
-      <pre><code># 1) Enter dev environment
+      <pre tabindex="0"><code># 1) Enter dev environment
 nix develop
 
 # 2) Build and test
@@ -252,11 +193,46 @@ nix run .#my-app</code></pre>
         <code>nix run</code> runs things, and <code>nix build</code> ships.
       </blockquote>
     </article>
-    </main>
+</main>
 
-    <footer class="footer">
-      <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
-    </footer>
+<!-- site-footer -->
+<footer class="wrap site-footer">
+  <div class="footer-columns">
+    <div>
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/products/device-creator/">Device Creator</a></li>
+        <li><a href="/products/diagnostic-engine/">Core Diagnostic Engine</a></li>
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Docs</h2>
+      <ul>
+        <li><a href="/dev/">Quick start</a></li>
+        <li><a href="/agent/">Agent guide</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/blogs/">Blog</a></li>
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </div>
   </div>
+  <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator by another developer.</p>
+</footer>
+<!-- /site-footer -->
 </body>
 </html>

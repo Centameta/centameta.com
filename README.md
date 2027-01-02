@@ -18,16 +18,10 @@ Centameta builds tools for connected devices: circuit design, firmware simulatio
 
 | Project | Where it stands |
 |---|---|
-| [nixy-edge](https://github.com/Centameta/nixy-edge) (Device Creator) | Open source. Runs in simulation. Tests on real hardware are still to come |
-| [Core Diagnostic Engine](https://centameta.com/product/) | Version 1 is an offline tool. The [demo](https://centameta.com/demo/) shows saved results for made-up data |
+| [Device Creator](https://centameta.com/products/device-creator/) ([nixy-edge](https://github.com/Centameta/nixy-edge) on GitHub) | Open source. Runs in simulation. Tests on real hardware are still to come |
+| [Core Diagnostic Engine](https://centameta.com/products/diagnostic-engine/) | Version 1 is an offline tool. The [demo](https://centameta.com/demo/) shows saved results for made-up data |
 | [Unified Rust-First Fleet & AI](https://centameta.com/blogs/2026/12/09_unified_rust_devices.html) | Design plan |
-| [Live Preview](https://centameta.com/preview/) | Recorded firmware run in [LabWired](https://github.com/w1ne/labwired-core), a simulator by another developer |
-
----|---|
-| Embedded Systems & Firmware | Coming Soon |
-| Edge Telemetry & Data Analytics | Coming Soon |
-| Unified Rust-First Fleet & AI | [Architecture Blueprint](https://centameta.com/blogs/2026/12/09_unified_rust_devices.html) |
-| Playground Multi-Pane Architecture | [Blueprint](docs/PLAYGROUND_ARCHITECTURE.md) |
+| [Recorded run](https://centameta.com/preview/) of Device Creator | Recorded firmware run in [LabWired](https://github.com/w1ne/labwired-core), a simulator by another developer |
 
 ---
 

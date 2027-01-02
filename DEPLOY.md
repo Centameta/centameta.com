@@ -12,14 +12,39 @@ This is a static site. You can serve it from the repository root with any static
 From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1`
 and open <http://127.0.0.1:8000/>.
 
-The Device Creator [homepage](./index.html) is served at `/`.
-The [Agent view](./agent/index.html) includes a static workflow guide and links
-to the [full Markdown guide](./agent.txt). The [Dev view](./dev/index.html)
-provides shell quickstarts, and [`/llms.txt`](./llms.txt) lists agent resources.
+## How the site is organized
+
+The menu has three entries and a button. Each page has one job.
+
+| Menu | Pages |
+| --- | --- |
+| Products | [`/products/`](./products/index.html) compares them. [`/products/device-creator/`](./products/device-creator/index.html) with its [recorded run](./preview/index.html). [`/products/diagnostic-engine/`](./products/diagnostic-engine/index.html) with its [demo](./demo/index.html) |
+| Docs | [Quick start](./dev/index.html), [Agent guide](./agent/index.html) with the [full Markdown guide](./agent.txt), and an [example session](./playground/index.html) |
+| Blog | [`/blogs/`](./blogs/index.html) |
+| Contact | [`/contact/`](./contact/index.html): what we can help with, and how to reach us |
+
+`/product/` was the engine's first address. It forwards to the new one; keep it.
+[`/llms.txt`](./llms.txt) lists agent resources.
+
+To add a product: make its page under `products/`, add a card to
+`products/index.html` and the homepage, and add it to
+`tools/site-shell/header.html` and `footer.html`. Then run
+`python3 tools/site-shell/sync.py`.
+
+## Look and shared parts
+
+- [`brand-theme.css`](./brand-theme.css) holds every color and font, as light and
+  dark pairs. The site follows the reader's device.
+- [`style.css`](./style.css) holds the layout and the parts that pages share.
+- [`site.js`](./site.js) closes the Products menu. Pages work without it.
+- The header and footer live in [`tools/site-shell/`](./tools/site-shell/).
+  Edit them there, then run `python3 tools/site-shell/sync.py`, which writes them
+  into every page. `--check` only tells you if a page differs.
+
 Keep `.nojekyll` so GitHub Pages serves the files as-is, including the Markdown
 front matter in `agent.txt`.
 
-The [Live Preview](./preview/) is also served as static files. To refresh its
+The [recorded run](./preview/) is also served as static files. To refresh its
 Leptos assets, use Rust 1.98.1 with the `wasm32-unknown-unknown` target and
 `wasm-bindgen-cli` 0.2.130. From the repository root:
 
@@ -46,10 +71,9 @@ node src/preview/check-browser.mjs /path/to/chromium http://127.0.0.1:8000/previ
   /path/to/native-run/waveform.csv
 ```
 
-Device Creator, Live Preview, and the Architectural Blueprint share their brand
-tokens in [`brand-theme.css`](./brand-theme.css). Live Preview also uses the
-shared header and footer styles in [`style.css`](./style.css); its replay
-layout stays in [`preview/preview.css`](./preview/preview.css).
+The WebAssembly file still builds its own header, intro and footer.
+`preview/index.html` keeps only its main part and uses the site's own header and
+footer. When you rebuild it, you can take those parts out of `src/preview/src/ui.rs`.
 
 The [Diagnostic demo](./demo/) is static files too: `demo/index.html`,
 `demo/demo.css` and `demo/data/results.json`. The JSON wraps the verbatim
@@ -59,15 +83,16 @@ running the engine on each fixture and
 re-wrapping the three result documents. The page loads only that local file —
 no backend, API keys or LLM calls.
 
-The [Product page](./product/) explains the Core Diagnostic Engine
-architecture in `product/index.html` and `product/product.css`: deterministic
-rule table plus robust z-score baseline, unified ingestion schema, and the
-optional Hybrid LLM summary layer labelled future/optional. It is plain static
-HTML/CSS with no scripts, links to the [demo](./demo/), and shares `brand-theme.css` and `style.css` with the rest of the site.
-
 ## Notes
-- Blog posts live under `blogs/YYYY/MM/DD_slug.html`.
-- Update `blogs/index.html` when adding posts. The list is plain HTML.
+- To add a blog post:
+  1. Copy the newest post in `blogs/` to `blogs/YYYY/MM/DD_slug.html` and change
+     its tags and text. Posts have no styles of their own; `style.css` covers them.
+     Posts from before January 2, 2027 in old branches carry a `<style>` block: drop it.
+  2. Add it at the top of the list in `blogs/index.html`.
+  3. Add the same block at the top of "Latest from the blog" in `index.html`
+     (with `h3`, not `h2`) and remove the oldest, so that three stay.
+  4. Add it to `blogs/feed.xml`, `sitemap.xml` and `tools/page-check/pages.json`.
+  5. Run `python3 tools/site-shell/sync.py`.
 - Give each new page its own link preview tags. The 1200 by 630 pictures in
   `images/og/` come from the `og-card.svg` template in the brand repository;
   for a new blog post, `tools/og-card/make_og_card.py` draws a matching card

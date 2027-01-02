@@ -9,8 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2027-01-02 — Products page at `/products/` with both products side by side, a page for [Device Creator](./products/device-creator/index.html), and a [Contact page](./contact/index.html) with what we can help with.
+- 2027-01-02 — Dark and light look. The site follows the reader's device. Colors are pairs in `brand-theme.css`.
+- 2027-01-02 — Dev-only tool [`tools/site-shell/`](./tools/site-shell/sync.py) that writes the shared header and footer into every page.
 - 2027-01-01 — Blog post: "nixy-edge v0.2.0: the first tagged release" ([`blogs/2027/01/01_nixy-edge-v0-2-0.html`](./blogs/2027/01/01_nixy-edge-v0-2-0.html)).
 - 2027-01-01 — Dev-only link preview card tool ([`tools/og-card/make_og_card.py`](./tools/og-card/README.md)): draws a 1200 by 630 card for a new post from the shared template and the site's Sora font.
+
+### Changed
+
+- 2027-01-02 — New design and order for the whole site. The menu has three entries (Products, Docs, Blog) and a Contact button, the same on every page and on the blog. Each demo sits with its product. Pages have larger type, shorter text and one main button per section.
+- 2027-01-02 — The Core Diagnostic Engine page moved from `/product/` to `/products/diagnostic-engine/`. The old address forwards to the new one. Its technical details open on a click.
+- 2027-01-02 — The demo shows its results as plain tables with fewer columns. Every field is still in its result file.
 
 ## [0.2.0] - 2026-12-30
 

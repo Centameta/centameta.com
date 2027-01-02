@@ -1508,9 +1508,10 @@ test("edge → server → dashboard: telemetry, dedupe, freshness, config, comma
 // ---------------------------------------------------------------------------
 
 test("static site: existing routes intact, blueprint and scaffold present", () => {
-  const indexHtml = readFileSync(join(repoRoot, "index.html"), "utf8");
-  assert.match(indexHtml, /https:\/\/app\.labwired\.com\/playground/);
-  assert.match(indexHtml, /Playground/);
+  // The link to LabWired's own playground is on the Device Creator page, with its credit.
+  const creatorHtml = readFileSync(join(repoRoot, "products", "device-creator", "index.html"), "utf8");
+  assert.match(creatorHtml, /https:\/\/app\.labwired\.com\/playground/);
+  assert.match(creatorHtml, /their product, not ours/);
   for (const page of ["agent/index.html", "dev/index.html", "blogs/index.html", "llms.txt", "sitemap.xml"]) {
     assert.ok(statSync(join(repoRoot, page)).isFile(), `missing ${page}`);
   }

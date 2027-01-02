@@ -3,119 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#BDA06A">
-  <title>Diagnostic demo | Centameta</title>
-  <meta name="description" content="Read-only diagnostic engine demo: pick one of three sample datasets and inspect the deterministic fault states and robust z-score anomalies the engine reports.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <title>Core Diagnostic Engine demo | Centameta</title>
+  <meta name="description" content="Pick one of three made-up datasets and see the faults and odd values that the Core Diagnostic Engine finds in it.">
   <link rel="canonical" href="https://centameta.com/demo/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Centameta">
   <meta property="og:url" content="https://centameta.com/demo/">
-  <meta property="og:title" content="Diagnostic demo | Centameta">
-  <meta property="og:description" content="Read-only diagnostic engine demo: pick one of three sample datasets and inspect the deterministic fault states and robust z-score anomalies the engine reports.">
+  <meta property="og:title" content="Core Diagnostic Engine demo | Centameta">
+  <meta property="og:description" content="Pick one of three made-up datasets and see the faults and odd values that the Core Diagnostic Engine finds in it.">
   <meta property="og:image" content="https://centameta.com/images/og/product.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Centameta. Core Diagnostic Engine: fixed rules, same result.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../favicon.ico">
-  <link rel="preload" href="../fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css">
-  <link rel="stylesheet" href="../brand-theme.css">
-  <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="./demo.css">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+  <link rel="stylesheet" href="/demo/demo.css">
 </head>
-<body class="demo-page">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="frame site-header">
-    <a class="brand" href="../">
-      <img class="brand-mark" src="../logo_basic.png" width="36" height="36" alt="">
-      <span class="brand-name">Centameta</span>
-    </a>
-    <nav class="modes" aria-label="Ways to explore">
-      <a href="../#human">Human</a>
-      <a href="../agent/">Agent</a>
-      <a href="../dev/">Dev</a>
-      <a href="../preview/">Live Preview</a>
-      <a href="./" aria-current="page">Demo</a>
-      <a href="../product/">Product</a>
-    </nav>
-    <nav class="site-links" aria-label="Centameta resources">
-      <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">LabWired Playground<span class="visually-hidden"> (another company's site, opens in a new tab)</span></a>
-      <a href="../blogs/">Blog</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <main class="frame" id="main">
-    <section class="demo-hero" aria-labelledby="demo-title">
-      <p class="eyebrow"><span class="indicator"></span> Diagnostic engine / Read-only demo</p>
-      <h1 id="demo-title">Pick a sample dataset. <em>See what the engine flags.</em></h1>
-      <p class="lede">The diagnostic engine finds faults in machine data. It reads sensor data (telemetry), logs, and traces, and puts them all in one format. Then it checks them in two ways: with fixed limit rules, and with a baseline that spots odd values (a robust z-score). This page shows what it found in three made-up sample datasets.</p>
-      <p class="credit"><strong>Decision support only.</strong> These are made-up samples, not real machines. A result means that a rule matched the data, not that a part has failed. Version 1 does not give a confidence level.</p>
-    </section>
-
-    <section class="demo-panel" aria-labelledby="picker-title">
-      <div class="panel-heading">
-        <h2 id="picker-title">Sample datasets</h2>
-        <span>Pick one</span>
+<body>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/logo_basic.png" width="32" height="32" alt=""><span>Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary aria-current="true">Products</summary>
+      <div class="products-panel">
+        <a href="/products/device-creator/">Device Creator <span>Build a connected device, from circuit to dashboard</span></a>
+        <a href="/products/diagnostic-engine/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+        <a href="/products/">Compare all products</a>
       </div>
-      <div class="dataset-picker" role="group" aria-label="Sample datasets">
-        <button type="button" class="dataset-button" data-dataset="vehicle-obd-sample" aria-pressed="true" disabled>
-          <span class="dataset-name">Vehicle OBD-II/CAN</span>
-          <span class="dataset-meta">CSV telemetry</span>
-        </button>
-        <button type="button" class="dataset-button" data-dataset="industrial-sensor-sample" aria-pressed="false" disabled>
-          <span class="dataset-name">Industrial sensor</span>
-          <span class="dataset-meta">JSON telemetry</span>
-        </button>
-        <button type="button" class="dataset-button" data-dataset="server-error-sample" aria-pressed="false" disabled>
-          <span class="dataset-name">Server error log</span>
-          <span class="dataset-meta">JSON Lines logs &amp; traces</span>
-        </button>
-      </div>
-      <p class="picker-status" id="picker-status" role="status">Loading sample results…</p>
-      <noscript><p class="picker-status">This demo reads the engine's local results file and needs JavaScript enabled.</p></noscript>
-    </section>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a href="/blogs/">Blog</a>
+  </nav>
+  <a class="button" href="/contact/">Contact</a>
+</header>
+<!-- /site-header -->
 
-    <p class="visually-hidden" id="result-status" role="status"></p>
+<nav class="tabs" aria-label="Core Diagnostic Engine">
+  <div class="wrap">
+    <strong>Core Diagnostic Engine</strong>
+    <a href="/products/diagnostic-engine/">Overview</a>
+    <a href="/demo/" aria-current="page">Demo</a>
+  </div>
+</nav>
 
-    <section class="demo-result" id="result" aria-labelledby="result-title" hidden></section>
-
-    <section class="demo-footnote" aria-labelledby="footnote-title">
-      <h2 id="footnote-title">About these results</h2>
-      <p>Every fault state and anomaly above comes from fixed limit rules and the robust z-score baseline. No AI language model (LLM) takes part in the analysis. The optional Hybrid LLM summary view is not part of v1 and is not shown here.</p>
-      <p>This page is read-only and static. It loads one local file, <a href="./data/results.json"><code>demo/data/results.json</code></a>, and makes no other network requests. It sends nothing to a server and adds no cookies or analytics. The three datasets are made-up samples saved with the engine, and that JSON is the engine's output, word for word.</p>
-      <p>To see how the engine works, read the <a href="../product/">product page</a>.</p>
-    </section>
-  </main>
-
-  <footer class="frame site-footer">
-    <div class="footer-columns">
-      <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Contact</h2>
-        <ul class="channel-list">
-          <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
-          <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
-          <li>San Francisco, California</li>
-        </ul>
-      </section>
-      <section aria-labelledby="channels-title">
-        <h2 id="channels-title">Channels</h2>
-        <ul class="channel-list">
-          <li><a href="https://github.com/centameta">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
-          <li><a href="../blogs/">Engineering blog</a></li>
-        </ul>
-      </section>
+<main id="main" class="wrap">
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">See what the engine finds</h1>
+    <p class="lede">Pick a dataset. The data is made up, and the results below are the engine's own output.</p>
+    <div class="dataset-picker" role="group" aria-label="Sample datasets">
+      <button type="button" class="dataset-button" data-dataset="vehicle-obd-sample" aria-pressed="true" disabled>
+        <span class="dataset-name">Vehicle OBD-II/CAN</span>
+        <span class="dataset-meta">CSV telemetry</span>
+      </button>
+      <button type="button" class="dataset-button" data-dataset="industrial-sensor-sample" aria-pressed="false" disabled>
+        <span class="dataset-name">Industrial sensor</span>
+        <span class="dataset-meta">JSON telemetry</span>
+      </button>
+      <button type="button" class="dataset-button" data-dataset="server-error-sample" aria-pressed="false" disabled>
+        <span class="dataset-name">Server error log</span>
+        <span class="dataset-meta">JSON Lines logs &amp; traces</span>
+      </button>
     </div>
-    <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
-  </footer>
+    <p class="picker-status" id="picker-status" role="status">Loading sample results…</p>
+    <noscript><p class="picker-status">This demo reads a results file and needs JavaScript.</p></noscript>
+  </section>
 
+  <p class="visually-hidden" id="result-status" role="status"></p>
+  <section id="result" aria-labelledby="result-title" hidden></section>
+
+  <section class="section" aria-labelledby="about-title">
+    <h2 id="about-title">About these results</h2>
+    <div class="columns">
+      <div>
+        <h3>They help you decide</h3>
+        <p><strong>Decision support only.</strong> These are not real machines. A result means that a rule matched the data, not that a part has failed. Version 1 does not give a confidence level.</p>
+      </div>
+      <div>
+        <h3>They are saved, not live</h3>
+        <p>Every result comes from fixed rules and a check for odd values, with no AI language model. This page loads <a href="/demo/data/results.json">one local file</a>. It sends nothing to a server and uses no cookies or analytics.</p>
+      </div>
+    </div>
+    <p class="more"><a href="/products/diagnostic-engine/">How the engine works</a></p>
+  </section>
+</main>
+
+<!-- site-footer -->
+<footer class="wrap site-footer">
+  <div class="footer-columns">
+    <div>
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/products/device-creator/">Device Creator</a></li>
+        <li><a href="/products/diagnostic-engine/">Core Diagnostic Engine</a></li>
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Docs</h2>
+      <ul>
+        <li><a href="/dev/">Quick start</a></li>
+        <li><a href="/agent/">Agent guide</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/blogs/">Blog</a></li>
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </div>
+  </div>
+  <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator by another developer.</p>
+</footer>
+<!-- /site-footer -->
   <script type="module">
     // The only request this page makes: the engine's precomputed results for
     // the three sample datasets. No backend, API keys, LLM calls or analytics.
-    const RESULTS_URL = "./data/results.json";
+    const RESULTS_URL = "/demo/data/results.json";
     const DATASET_LABELS = {
       "vehicle-obd-sample": "Vehicle OBD-II/CAN",
       "industrial-sensor-sample": "Industrial sensor",
@@ -143,7 +167,8 @@
     }
 
     function timeNode(value) {
-      const node = element("time", "mono", value);
+      // The sample data spans under five minutes, so the clock time is enough.
+      const node = element("time", undefined, value.slice(11, 19));
       node.dateTime = value;
       return node;
     }
@@ -171,11 +196,15 @@
       const body = element("tbody");
       for (const row of rows) {
         const tr = element("tr");
+        row.forEach((td, i) => { td.dataset.label = columns[i].label; });
         tr.append(...row);
         body.append(tr);
       }
       table.append(head, body);
       const wrap = element("div", "table-wrap");
+      wrap.tabIndex = 0;
+      wrap.setAttribute("role", "group");
+      wrap.setAttribute("aria-label", caption);
       wrap.append(table);
       return wrap;
     }
@@ -195,7 +224,6 @@
       result.replaceChildren();
 
       const header = element("div", "result-header");
-      header.append(element("p", "eyebrow", `${label} / ${dataset.dataset_id}`));
       const heading = element("h2", undefined, dataset.title);
       heading.id = "result-title";
       header.append(heading);
@@ -203,41 +231,37 @@
 
       const summaryList = element("dl", "summary-grid");
       summaryList.append(
-        summaryItem("Records", `${summary.record_count} total · ${summary.measurement_count} measurement · ${summary.log_count} log · ${summary.trace_count} trace`),
-        summaryItem("Time range", `${summary.time_start} → ${summary.time_end}`),
-        summaryItem("Channels", summary.channels.join(", ")),
-        summaryItem("Source", `${dataset.source.source_type} · ${dataset.source.asset_id} · ${dataset.source.source_id}`),
-        summaryItem("Fault states", String(summary.fault_state_count)),
-        summaryItem("Anomalies", String(summary.anomaly_count)),
+        summaryItem("Faults", String(summary.fault_state_count)),
+        summaryItem("Odd values", String(summary.anomaly_count)),
+        summaryItem("Records checked", String(summary.record_count)),
       );
       result.append(summaryList);
+      result.append(element("p", "result-range", `Times are in UTC, from ${summary.time_start.slice(11, 19)} to ${summary.time_end.slice(11, 19)} on ${summary.time_start.slice(0, 10)}. Checked: ${summary.channels.join(", ")}.`));
 
       const faultSection = element("section", "result-section");
-      faultSection.append(element("h3", undefined, "Fault states"));
+      faultSection.append(element("h3", undefined, "Faults"));
       if (faultStates.length === 0) {
         faultSection.append(element("p", "empty-state", "No fault states matched the rule table for this dataset."));
       } else {
         const columns = [
-          { label: "Code" },
+          { label: "What happened" },
           { label: "Severity" },
-          { label: "Title" },
-          { label: "First seen" },
-          { label: "Last seen" },
-          { label: "Evidence" },
+          { label: "From" },
+          { label: "To" },
+          { label: "Proof" },
         ];
         const rows = faultStates.map((state) => {
-          const titleCell = element("div");
-          titleCell.append(element("span", undefined, state.title), element("span", "cell-sub", state.fault_state_id));
-          const evidence = element("div", "evidence");
+          const title = element("div");
+          title.append(element("span", undefined, state.title), element("code", "cell-sub", state.code));
+          const evidence = element("div");
           const count = state.evidence_record_ids.length;
           evidence.append(
             element("span", "evidence-count", `${count} record${count === 1 ? "" : "s"}`),
             element("span", "evidence-ids", state.evidence_record_ids.join(", ")),
           );
           return [
-            cell(element("code", undefined, state.code)),
+            cell(title),
             cell(severityBadge(state.severity)),
-            cell(titleCell),
             cell(timeNode(state.first_seen)),
             cell(timeNode(state.last_seen)),
             cell(evidence),
@@ -248,31 +272,27 @@
       result.append(faultSection);
 
       const anomalySection = element("section", "result-section");
-      anomalySection.append(element("h3", undefined, "Anomalies"));
+      anomalySection.append(element("h3", undefined, "Odd values"));
       if (anomalies.length === 0) {
         anomalySection.append(element("p", "empty-state", "No baseline anomalies were flagged for this dataset."));
       } else {
         const columns = [
-          { label: "Channel" },
-          { label: "Method" },
+          { label: "Reading" },
           { label: "Severity" },
-          { label: "Observed", numeric: true },
-          { label: "Baseline median", numeric: true },
-          { label: "Baseline MAD", numeric: true },
+          { label: "Value", numeric: true },
+          { label: "Usual value", numeric: true },
           { label: "Score", numeric: true },
-          { label: "Timestamp" },
-          { label: "Record" },
+          { label: "Time" },
+          { label: "Proof" },
         ];
         const rows = anomalies.map((anomaly) => [
           cell(element("code", undefined, anomaly.channel)),
-          cell(element("code", undefined, anomaly.method)),
           cell(severityBadge(anomaly.severity)),
           cell(formatNumber(anomaly.observed), "num"),
           cell(formatNumber(anomaly.baseline_median), "num"),
-          cell(formatNumber(anomaly.baseline_mad), "num"),
           cell(formatNumber(anomaly.score), "num"),
           cell(timeNode(anomaly.timestamp)),
-          cell(element("code", undefined, anomaly.record_id)),
+          cell(anomaly.record_id),
         ]);
         anomalySection.append(buildTable(`Anomalies for ${dataset.title}`, columns, rows));
       }
@@ -310,8 +330,7 @@
         if (doc) {
           const meta = button.querySelector(".dataset-meta");
           if (meta) {
-            const anomalyWord = doc.summary.anomaly_count === 1 ? "anomaly" : "anomalies";
-            meta.textContent = `${doc.summary.record_count} records · ${doc.summary.fault_state_count} fault states · ${doc.summary.anomaly_count} ${anomalyWord}`;
+            meta.textContent = `${doc.summary.fault_state_count} faults, ${doc.summary.anomaly_count} odd value${doc.summary.anomaly_count === 1 ? "" : "s"}`;
           }
         }
       }

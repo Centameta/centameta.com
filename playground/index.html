@@ -3,77 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#BDA06A">
-  <title>Recorded agent session | Centameta</title>
-  <meta name="description" content="Read-only replay of one recorded agent session: the agent terminal transcript, the board circuit view, and the recorded simulation trace.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <title>Recorded agent session | Centameta Docs</title>
+  <meta name="description" content="One recorded agent session, step by step: what was typed, the circuit, and the result of the simulation.">
   <link rel="canonical" href="https://centameta.com/playground/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Centameta">
   <meta property="og:url" content="https://centameta.com/playground/">
-  <meta property="og:title" content="Recorded agent session | Centameta">
-  <meta property="og:description" content="Read-only replay of one recorded agent session: the agent terminal transcript, the board circuit view, and the recorded simulation trace.">
+  <meta property="og:title" content="Recorded agent session | Centameta Docs">
+  <meta property="og:description" content="One recorded agent session, step by step: what was typed, the circuit, and the result of the simulation.">
   <meta property="og:image" content="https://centameta.com/images/og/home.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Centameta. Open source tools for connected devices. Embedded systems, from firmware to fleet.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../favicon.ico">
-  <link rel="preload" href="../fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css">
-  <link rel="stylesheet" href="../brand-theme.css">
-  <style>
-    :root { color-scheme: dark; --mono: ui-monospace, SFMono-Regular, Consolas, monospace; }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: var(--brand-backdrop, #050506); color: var(--ink, #f4f4f5); font: .875rem/1.5 var(--brand-body, system-ui, sans-serif); }
-    a { color: inherit; }
-    code, pre, .seq, .terminal-lines, .data-table td, .data-table th, .kv dt { font-family: var(--mono); }
-    .bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--line, rgba(255,255,255,.12)); }
-    .bar .brand { font: .9rem var(--brand-wordmark, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
-    .bar .sub { margin: 0; color: var(--muted, #8f96a2); font-size: .8rem; font-weight: 400; }
-    .bar-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-left: auto; color: var(--silver, #c7ccd4); font-size: .8rem; }
-    .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line, rgba(255,255,255,.12)); border-top: 1px solid transparent; }
-    .panel { min-width: 0; padding: 1rem 1.1rem 1.5rem; background: #0a0b0e; }
-    /* Show later panels only once the session is drawn, so nothing jumps while it loads. */
-    .panels[aria-busy="true"] > .panel + .panel { display: none; }
-    .panel h2 { margin: 0 0 .75rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold, #bda06a); }
-    .section-heading { margin: 1.1rem 0 .4rem; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--silver, #c7ccd4); }
-    .panel h4 { margin: .9rem 0 .35rem; font: 600 .82rem var(--mono); color: var(--champagne, #e5d1a6); }
-    .panel h5 { margin: .7rem 0 .3rem; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #8f96a2); }
-    .terminal-lines { list-style: none; margin: 0; padding: 0; font-size: .78rem; }
-    .terminal-line { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .5rem; padding: .25rem 0; border-bottom: 1px solid rgba(255,255,255,.06); }
-    .terminal-line .seq { color: var(--muted, #8f96a2); text-align: right; }
-    .terminal-line .line-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .2rem .7rem; margin: .3rem 0 .5rem; font-size: .78rem; }
-    .kv dt { color: var(--muted, #8f96a2); }
-    .kv dd { margin: 0; overflow-wrap: anywhere; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: .74rem; margin: .3rem 0 .6rem; }
-    .data-table th { text-align: left; color: var(--muted, #8f96a2); font-weight: 500; border-bottom: 1px solid var(--line, rgba(255,255,255,.12)); padding: .2rem .4rem .2rem 0; }
-    .data-table td { border-bottom: 1px solid rgba(255,255,255,.06); padding: .2rem .4rem .2rem 0; vertical-align: top; overflow-wrap: anywhere; }
-    .badge { display: inline-block; padding: .05rem .4rem; margin-right: .4rem; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: .25rem; font-size: .64rem; text-transform: uppercase; letter-spacing: .06em; color: var(--champagne, #e5d1a6); }
-    .muted { color: var(--muted, #8f96a2); font-size: .76rem; margin: .2rem 0; }
-    .empty { color: var(--muted, #8f96a2); font-size: .78rem; margin: .3rem 0; }
-    .board-file { margin: .4rem 0; }
-    .board-file-head { margin: 0; font-size: .78rem; }
-    .board-file-head .muted { margin-left: .5rem; }
-    pre { margin: .35rem 0; padding: .55rem .65rem; background: #06070a; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: .35rem; font-size: .72rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .parse-error { color: #f2a3a2; border-color: rgba(191,67,66,.55); }
-    .trace-figure { margin: .5rem 0 .9rem; }
-    .trace-chart { display: block; width: 100%; height: auto; color: var(--signal-blue, #a4bbd6); background: #06070a; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: .35rem; }
-    figcaption { margin-top: .25rem; color: var(--muted, #8f96a2); font-size: .72rem; }
-    .plain-list { margin: .2rem 0 .5rem; padding-left: 1.1rem; font-size: .78rem; }
-    [hidden] { display: none !important; }
-    @media (max-width: 60rem) { .panels { grid-template-columns: minmax(0, 1fr); } }
-  </style>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+  <link rel="stylesheet" href="/playground/playground.css">
 </head>
 <body>
-  <header class="bar">
-    <a class="brand" href="../">Centameta</a>
-    <h1 class="sub">Recorded agent session · read-only replay</h1>
-    <nav class="bar-links" aria-label="Main navigation"><a href="../preview/">Live Preview</a> <a href="../agent/">Agent guide</a> <a href="../#contact">Contact</a></nav>
-  </header>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/logo_basic.png" width="32" height="32" alt=""><span>Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary>Products</summary>
+      <div class="products-panel">
+        <a href="/products/device-creator/">Device Creator <span>Build a connected device, from circuit to dashboard</span></a>
+        <a href="/products/diagnostic-engine/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+        <a href="/products/">Compare all products</a>
+      </div>
+    </details>
+    <a aria-current="true" href="/dev/">Docs</a>
+    <a href="/blogs/">Blog</a>
+  </nav>
+  <a class="button" href="/contact/">Contact</a>
+</header>
+<!-- /site-header -->
 
-  <main id="app" class="panels" aria-busy="true">
+<nav class="tabs" aria-label="Docs">
+  <div class="wrap">
+    <strong>Docs</strong>
+    <a href="/dev/">Quick start</a>
+    <a href="/agent/">Agent guide</a>
+    <a href="/playground/" aria-current="page">Example</a>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">Recorded agent session</h1>
+    <p class="lede">A coding agent opened a small circuit and ran it in the simulator. This is the record of that session. You can look, but not change it.</p>
+  </section>
+  <div id="app" class="panels" aria-busy="true">
     <section class="panel" data-panel="terminal" aria-labelledby="terminal-heading">
       <h2 id="terminal-heading">Terminal</h2>
       <div data-slot="terminal"><p class="empty">Loading session…</p></div>
@@ -88,8 +77,49 @@
       <h2 id="simulation-heading">Simulation</h2>
       <div data-slot="simulation"></div>
     </section>
-  </main>
+  </div>
+  <p class="section note">New to this? Start with the <a href="/agent/">agent guide</a>.</p>
+</main>
 
+<!-- site-footer -->
+<footer class="wrap site-footer">
+  <div class="footer-columns">
+    <div>
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/products/device-creator/">Device Creator</a></li>
+        <li><a href="/products/diagnostic-engine/">Core Diagnostic Engine</a></li>
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Docs</h2>
+      <ul>
+        <li><a href="/dev/">Quick start</a></li>
+        <li><a href="/agent/">Agent guide</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/blogs/">Blog</a></li>
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </div>
+  </div>
+  <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator by another developer.</p>
+</footer>
+<!-- /site-footer -->
   <script type="module">
     import { parseSession, derivePanels } from "../src/playground/session.mjs";
     import { renderPanels } from "../src/playground/session-render.mjs";

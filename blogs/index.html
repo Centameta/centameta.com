@@ -1,36 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blogs | Centameta</title>
-  <meta name="description" content="Centameta blog on intelligent systems, embedded development, analytics, and AI engineering." />
-  <link rel="canonical" href="https://centameta.com/blogs/" />
-  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
-  <link rel="manifest" href="/favicon/site.webmanifest" />
-  <meta name="theme-color" content="#BDA06A" />
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://centameta.com/blogs/" />
-  <meta property="og:title" content="Blogs | Centameta" />
-  <meta property="og:description" content="Notes on intelligent systems, agent tooling, embedded development, and analytics." />
-  <meta property="og:image" content="https://centameta.com/images/og/blog.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Centameta engineering blog. Embedded systems, from firmware to fleet." />
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://centameta.com/blogs/" />
-  <meta name="twitter:title" content="Blogs | Centameta" />
-  <meta name="twitter:description" content="Notes on intelligent systems, agent tooling, embedded development, and analytics." />
-  <meta name="twitter:image" content="https://centameta.com/images/og/blog.png" />
-  <meta name="twitter:image:alt" content="Centameta engineering blog. Embedded systems, from firmware to fleet." />
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <title>Blog | Centameta</title>
+  <meta name="description" content="Notes on connected devices, Rust, simulation and working with coding agents, and release notes for our products.">
+  <link rel="canonical" href="https://centameta.com/blogs/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Centameta">
+  <meta property="og:url" content="https://centameta.com/blogs/">
+  <meta property="og:title" content="Blog | Centameta">
+  <meta property="og:description" content="Notes on connected devices, Rust, simulation and working with coding agents, and release notes for our products.">
+  <meta property="og:image" content="https://centameta.com/images/og/blog.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Centameta engineering blog. Embedded systems, from firmware to fleet.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -44,275 +38,111 @@
     }
   }
   </script>
-  <link rel="alternate" type="application/rss+xml" title="Centameta Blog" href="/blogs/feed.xml" />
-  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/syncopate-latin-700.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/fonts/fonts.css" />
-  <style>
-    :root {
-      --bg: #050506;
-      --ink: #f4f4f5;
-      --silver: #c7ccd4;
-      --gold: #bda06a;
-      --champagne: #e5d1a6;
-      --accent-red: #bf4342;
-      --muted: #8f96a2;
-      --line: rgba(255, 255, 255, 0.12);
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-strong: rgba(255, 255, 255, 0.1);
-      --max: 1160px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background:
-        radial-gradient(circle at 84% 12%, rgba(188, 160, 106, 0.2), transparent 34%),
-        radial-gradient(circle at 18% 14%, rgba(141, 170, 203, 0.22), transparent 32%),
-        linear-gradient(180deg, #060709 0%, #030304 100%);
-      color: var(--ink);
-      font-family: "Sora", "Sora Fallback", sans-serif;
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
-    .wrap {
-      position: relative;
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 32px;
-    }
-
-    header.topbar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      padding: 28px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .brand-text {
-      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
-      letter-spacing: 0.12em;
-      font-size: 0.92rem;
-      color: #f8f8f8;
-      text-transform: uppercase;
-    }
-
-    .brand-accent { color: var(--accent-red); }
-
-    .nav {
-      display: flex;
-      gap: 22px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-    }
-
-    .nav a {
-      position: relative;
-      text-decoration: none;
-      color: var(--silver);
-      font-size: 0.8rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      transition: color 220ms ease;
-    }
-
-    .nav a::before {
-      content: "";
-      position: absolute;
-      left: -10px;
-      top: 50%;
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: var(--accent-red);
-      transform: translateY(-50%);
-      opacity: 0.65;
-    }
-
-    .nav a:hover { color: var(--champagne); }
-
-    main { position: relative; padding: 64px 0 88px; }
-
-    .page-header h1 {
-      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-size: clamp(1.6rem, 3.4vw, 2.8rem);
-      margin-bottom: 18px;
-    }
-
-    .page-lead {
-      color: #c6cfda;
-      max-width: 52ch;
-      margin-bottom: 52px;
-    }
-
-    .posts {
-      display: grid;
-      gap: 24px;
-    }
-
-    .post {
-      background: linear-gradient(170deg, var(--glass-strong), rgba(255, 255, 255, 0.03));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      padding: 22px 22px 20px;
-      backdrop-filter: blur(6px);
-      transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
-      text-decoration: none;
-      color: inherit;
-      display: block;
-    }
-
-    .post:hover {
-      transform: translateY(-4px);
-      border-color: rgba(210, 186, 133, 0.72);
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.38);
-    }
-
-    .post-meta {
-      color: #a9b0bb;
-      font-size: 0.78rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .post h2 {
-      font-family: "Syncopate", "Syncopate Fallback", sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-size: clamp(1rem, 2vw, 1.4rem);
-      margin-bottom: 10px;
-    }
-
-    .post-title-accent { color: var(--champagne); }
-
-    .post p {
-      color: #b9c4d3;
-      max-width: 54ch;
-      font-size: 1rem;
-    }
-
-    .post-cta {
-      margin-top: 14px;
-      color: var(--gold);
-      font-size: 0.78rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      transition: color 220ms ease;
-    }
-
-    .post:hover .post-cta { color: var(--champagne); }
-
-    .empty {
-      color: var(--muted);
-      max-width: 56ch;
-      font-size: 0.96rem;
-    }
-
-    footer.footer {
-      border-top: 1px solid var(--line);
-      padding: 24px 0 40px;
-      color: var(--muted);
-      font-size: 0.8rem;
-      letter-spacing: 0.08em;
-    }
-
-    footer.footer a { color: inherit; text-decoration: none; }
-    footer.footer a:hover { color: var(--champagne); }
-
-    @media (max-width: 640px) {
-      .wrap { padding: 0 20px; }
-      header.topbar { grid-template-columns: 1fr; gap: 14px; }
-      .nav { justify-content: flex-start; gap: 6px 24px; padding-left: 10px; }
-    }
-  </style>
+  <link rel="alternate" type="application/rss+xml" title="Centameta Blog" href="/blogs/feed.xml">
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="/">
-        <span class="brand-text">Centameta</span>
-      </a>
-      <nav class="nav" aria-label="Main navigation">
-        <a href="/">Home</a>
-        <a href="/dev/">Dev</a>
-        <a href="/demo/">Demo</a>
-        <a href="/product/">Product</a>
-        <a href="/blogs/">Blog</a>
-        <a href="/#contact">Contact</a>
-      </nav>
-    </header>
-
-    <main>
-      <header class="page-header">
-        <h1>Blogs</h1>
-        <p class="page-lead">
-          Notes from Centameta on intelligent systems, agent tooling, embedded development, and analytics.
-        </p>
-      </header>
-
-      <div class="posts" id="posts">
-        <a href="2027/01/01_nixy-edge-v0-2-0.html" class="post">
-          <div class="post-meta"><time datetime="2027-01-01">2027-01-01</time></div>
-          <h2 class="post-title-accent">nixy-edge v0.2.0: the first tagged release</h2>
-          <p>What the first tagged nixy-edge release contains: a local live-data bench, a version 2 wire message and checks you can run yourself.</p>
-          <div class="post-cta">Read post &rarr;</div>
-        </a>
-        <a href="2026/12/22_can-bus-arbitration.html" class="post">
-          <div class="post-meta"><time datetime="2026-12-22">2026-12-22</time></div>
-          <h2 class="post-title-accent">CAN bus arbitration: why the lowest ID wins</h2>
-          <p>When two CAN nodes talk at once, the one with the lowest ID wins, bit by bit, and no message is lost. Here is how.</p>
-          <div class="post-cta">Read post &rarr;</div>
-        </a>
-        <a href="2026/12/09_unified_rust_devices.html" class="post">
-          <div class="post-meta"><time datetime="2026-12-09">2026-12-09</time></div>
-          <h2 class="post-title-accent">Unified Rust-First Fleet &amp; AI Architectural Blueprint</h2>
-          <p>Our design plan for device fleets that keep working offline: updates sent in chunks, Zenoh for device data, and small chips that run an RTOS. It says what is built so far.</p>
-          <div class="post-cta">Read post &rarr;</div>
-        </a>
-        <a href="2026/07/06_essential-nix-commands-for-rust-projects.html" class="post">
-          <div class="post-meta"><time datetime="2026-07-06">2026-07-06</time></div>
-          <h2 class="post-title-accent">Essential Nix commands for Rust projects</h2>
-          <p>A handy guide to nix develop, nix shell, nix run, and nix build when you work in Rust.</p>
-          <div class="post-cta">Read post &rarr;</div>
-        </a>
-        <a href="2026/07/02_rust-struct-types-regular-tuple-and-unit.html" class="post">
-          <div class="post-meta"><time datetime="2026-07-02">2026-07-02</time></div>
-          <h2 class="post-title-accent">Rust struct types — regular, tuple, and unit</h2>
-          <p>Named fields, tuple structs, and unit structs, and what each one does to keep low-level code safe.</p>
-          <div class="post-cta">Read post &rarr;</div>
-        </a>
-        <a href="2026/07/01_rust-error-handling-option-and-result.html" class="post">
-          <div class="post-meta"><time datetime="2026-07-01">2026-07-01</time></div>
-          <h2 class="post-title-accent">Rust error handling: Option and Result</h2>
-          <p>How Option and Result make you deal with a missing value or an error you can recover from, right in the code.</p>
-          <div class="post-cta">Read post &rarr;</div>
-        </a>
-        <a href="2026/06/01_features-and-use-cases-of-hermes-agent.html" class="post">
-          <div class="post-meta"><time datetime="2026-06-01">2026-06-01</time></div>
-          <h2 class="post-title-accent">Features and Use Cases of Hermes Agent</h2>
-          <p>A plain look at what Hermes Agent can do and where it fits in an engineer’s day.</p>
-          <div class="post-cta">Read post &rarr;</div>
-        </a>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/logo_basic.png" width="32" height="32" alt=""><span>Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary>Products</summary>
+      <div class="products-panel">
+        <a href="/products/device-creator/">Device Creator <span>Build a connected device, from circuit to dashboard</span></a>
+        <a href="/products/diagnostic-engine/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+        <a href="/products/">Compare all products</a>
       </div>
-    </main>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a aria-current="page" href="/blogs/">Blog</a>
+  </nav>
+  <a class="button" href="/contact/">Contact</a>
+</header>
+<!-- /site-header -->
 
-    <footer class="footer">
-      <a href="/">Centameta</a> · Engineering Depth for Intelligent Products
-    </footer>
+<main id="main" class="wrap">
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">Blog</h1>
+    <p class="lede">Release notes, and what we learn while we build connected devices. <a href="/blogs/feed.xml">RSS feed</a></p>
+    <div class="posts" id="posts">
+      <a class="post" href="/blogs/2027/01/01_nixy-edge-v0-2-0.html">
+        <time datetime="2027-01-01">Jan 1, 2027</time>
+        <h2>nixy-edge v0.2.0: the first tagged release</h2>
+        <p>What the first tagged nixy-edge release contains: a local live-data bench, a version 2 wire message and checks you can run yourself.</p>
+      </a>
+      <a class="post" href="/blogs/2026/12/22_can-bus-arbitration.html">
+        <time datetime="2026-12-22">Dec 22, 2026</time>
+        <h2>CAN bus arbitration: why the lowest ID wins</h2>
+        <p>When two CAN nodes talk at once, the one with the lowest ID wins, bit by bit, and no message is lost. Here is how.</p>
+      </a>
+      <a class="post" href="/blogs/2026/12/09_unified_rust_devices.html">
+        <time datetime="2026-12-09">Dec 9, 2026</time>
+        <h2>Unified Rust-First Fleet &amp; AI Architectural Blueprint</h2>
+        <p>Our design plan for device fleets that keep working offline: updates sent in chunks, Zenoh for device data, and small chips that run an RTOS. It says what is built so far.</p>
+      </a>
+      <a class="post" href="/blogs/2026/07/06_essential-nix-commands-for-rust-projects.html">
+        <time datetime="2026-07-06">Jul 6, 2026</time>
+        <h2>Essential Nix commands for Rust projects</h2>
+        <p>A handy guide to nix develop, nix shell, nix run, and nix build when you work in Rust.</p>
+      </a>
+      <a class="post" href="/blogs/2026/07/02_rust-struct-types-regular-tuple-and-unit.html">
+        <time datetime="2026-07-02">Jul 2, 2026</time>
+        <h2>Rust struct types: regular, tuple, and unit</h2>
+        <p>Named fields, tuple structs, and unit structs, and what each one does to keep low-level code safe.</p>
+      </a>
+      <a class="post" href="/blogs/2026/07/01_rust-error-handling-option-and-result.html">
+        <time datetime="2026-07-01">Jul 1, 2026</time>
+        <h2>Rust error handling: Option and Result</h2>
+        <p>How Option and Result make you deal with a missing value or an error you can recover from, right in the code.</p>
+      </a>
+      <a class="post" href="/blogs/2026/06/01_features-and-use-cases-of-hermes-agent.html">
+        <time datetime="2026-06-01">Jun 1, 2026</time>
+        <h2>Features and Use Cases of Hermes Agent</h2>
+        <p>A plain look at what Hermes Agent can do and where it fits in an engineer’s day.</p>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- site-footer -->
+<footer class="wrap site-footer">
+  <div class="footer-columns">
+    <div>
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/products/device-creator/">Device Creator</a></li>
+        <li><a href="/products/diagnostic-engine/">Core Diagnostic Engine</a></li>
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Docs</h2>
+      <ul>
+        <li><a href="/dev/">Quick start</a></li>
+        <li><a href="/agent/">Agent guide</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/blogs/">Blog</a></li>
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </div>
   </div>
+  <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator by another developer.</p>
+</footer>
+<!-- /site-footer -->
 </body>
 </html>

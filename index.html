@@ -3,20 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#BDA06A">
-  <title>Centameta | Embedded systems, firmware, and edge analytics</title>
-  <meta name="description" content="Centameta builds tools for connected devices: circuit design, firmware simulation, edge telemetry, and fleet dashboards. The code is open source and written in Rust.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <title>Centameta | Build connected devices from end to end</title>
+  <meta name="description" content="Centameta builds tools for connected devices: circuit design, firmware simulation, edge telemetry, and fleet dashboards. Device Creator is open source and written in Rust.">
   <link rel="canonical" href="https://centameta.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Centameta">
   <meta property="og:url" content="https://centameta.com/">
-  <meta property="og:title" content="Centameta | Embedded systems, firmware, and edge analytics">
-  <meta property="og:description" content="Centameta builds tools for connected devices: circuit design, firmware simulation, edge telemetry, and fleet dashboards. The code is open source and written in Rust.">
+  <meta property="og:title" content="Centameta | Build connected devices from end to end">
+  <meta property="og:description" content="Centameta builds tools for connected devices: circuit design, firmware simulation, edge telemetry, and fleet dashboards. Device Creator is open source and written in Rust.">
   <meta property="og:image" content="https://centameta.com/images/og/home.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Centameta. Open source tools for connected devices. Embedded systems, from firmware to fleet.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
   <meta name="google-site-verification" content="tOaG99DWx2IOeeUmARuKJ_lXYix__riOAYF-eNR63iI">
   <script type="application/ld+json">
   {
@@ -38,19 +46,13 @@
     }
   }
   </script>
-  <link rel="icon" href="favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
-  <link rel="manifest" href="favicon/site.webmanifest">
-  <link rel="sitemap" type="application/xml" href="sitemap.xml">
-  <link rel="preload" href="fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="brand-theme.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="alternate" type="text/plain" title="Device Creator agent guide" href="agent.txt">
-  <link rel="alternate" type="application/rss+xml" title="Centameta Engineering Blog" href="blogs/feed.xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/favicon/site.webmanifest">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="text/plain" title="Device Creator agent guide" href="/agent.txt">
+  <link rel="alternate" type="application/rss+xml" title="Centameta Engineering Blog" href="/blogs/feed.xml">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-28RB8RRKD5"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -59,361 +61,170 @@
     gtag('config', 'G-28RB8RRKD5');
   </script>
 </head>
-<body class="with-signal">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="frame site-header">
-    <a class="brand" href="./">
-      <img class="brand-mark" src="logo_basic.png" width="36" height="36" alt="">
-      <span class="brand-name">Centameta</span>
-    </a>
-    <nav class="modes" aria-label="Ways to explore">
-      <a href="#human">Human</a>
-      <a href="agent/">Agent</a>
-      <a href="dev/">Dev</a>
-      <a href="preview/">Live Preview</a>
-      <a href="demo/">Demo</a>
-      <a href="product/">Product</a>
-    </nav>
-    <nav class="site-links" aria-label="Centameta resources">
-      <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">LabWired Playground<span class="visually-hidden"> (another company's site, opens in a new tab)</span></a>
-      <a href="#blog">Blog</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <main class="frame" id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="indicator"></span> Centameta / Embedded systems &amp; edge analytics</p>
-        <h1 id="hero-title">Embedded systems, from <em>firmware to fleet.</em></h1>
-        <p class="lede">We build tools for connected devices. Design a circuit, test its firmware, send the readings through an edge gateway, and see them on a dashboard. Work in the browser, in a terminal, or with a coding agent. Today it all runs in simulation. Tests on real boards come next.</p>
-        <div class="hero-actions">
-          <a class="button" href="preview/">Watch the Live Preview <span aria-hidden="true">→</span></a>
-          <a class="button button-secondary" href="#device-path">Explore the workflow <span aria-hidden="true">↓</span></a>
-          <a class="text-link" href="https://github.com/Centameta/nixy-edge#try-it-in-one-container">Run it in one container <span aria-hidden="true">↗</span></a>
-        </div>
-        <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator made by another developer. The <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">LabWired Playground<span class="visually-hidden"> (opens in a new tab)</span></a> is their product, not ours.</p>
+<body>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/logo_basic.png" width="32" height="32" alt=""><span>Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary>Products</summary>
+      <div class="products-panel">
+        <a href="/products/device-creator/">Device Creator <span>Build a connected device, from circuit to dashboard</span></a>
+        <a href="/products/diagnostic-engine/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+        <a href="/products/">Compare all products</a>
       </div>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a href="/blogs/">Blog</a>
+  </nav>
+  <a class="button" href="/contact/">Contact</a>
+</header>
+<!-- /site-header -->
 
-      <section class="device-path" id="device-path" aria-labelledby="path-title">
-        <div class="path-heading">
-          <h2 id="path-title">From device to dashboard</h2>
-          <span>Illustration · simulated</span>
-        </div>
-        <ol class="path-grid">
-          <li class="path-stage">
-            <p class="path-label">01 / Hardware</p>
-            <h3>Circuit design</h3>
-            <svg viewBox="0 0 320 144" role="img" aria-labelledby="rc-title rc-description">
-              <title id="rc-title">Circuit Lab reference: an RC filter on an STM32F401</title>
-              <desc id="rc-description">STM32F401 pin PA5 drives a 10 kiloohm resistor. A 100 nanofarad capacitor connects the other side of the resistor to ground. Pin PA0 samples the voltage between them.</desc>
-              <g fill="none" stroke="var(--muted)" stroke-width="1.5">
-                <rect x="14" y="38" width="109" height="84" fill="var(--surface)"/>
-                <path d="M123 62h37m36 0h54v20m-12 0h24m-24 6h24m-12 0v20m-8 0h16m-13 4h10m-7 4h4"/>
-                <rect x="160" y="56" width="36" height="12" fill="var(--surface)"/>
-                <path d="M123 102h85V62" stroke="var(--champagne)"/>
-                <circle cx="208" cy="62" r="3" fill="var(--champagne)" stroke="none"/>
-              </g>
-              <g fill="var(--silver)">
-                <text x="14" y="24" fill="var(--champagne)">CIRCUIT LAB</text>
-                <text x="23" y="82" fill="var(--ink)">STM32F401</text>
-                <text x="115" y="66" text-anchor="end">PA5</text>
-                <text x="115" y="106" text-anchor="end">PA0 / ADC</text>
-                <text x="146" y="46">R1 · 10 kΩ</text>
-                <text x="140" y="118" fill="var(--champagne)">VOUT</text>
-                <text x="268" y="82">C1</text>
-                <text x="268" y="97">100 nF</text>
-              </g>
-            </svg>
-            <svg viewBox="0 0 320 144" role="img" aria-labelledby="sensor-circuit-title sensor-circuit-description">
-              <title id="sensor-circuit-title">Sensor node: STM32F103 with a BME280</title>
-              <desc id="sensor-circuit-description">The STM32F103 reads a BME280 temperature sensor over I2C at address 0x77. PB9 connects to SDA and PB8 to SCL. Each signal has a pull-up resistor to 3.3 volts, and the devices share ground.</desc>
-              <g fill="none" stroke="var(--muted)" stroke-width="1.5">
-                <rect x="14" y="47" width="96" height="81" fill="var(--surface)"/>
-                <rect x="246" y="47" width="61" height="81" fill="var(--surface)"/>
-                <path d="M148 24H276V47M148 24v14m0 21v15m57-50v14m0 21v39M110 119h136"/>
-                <rect x="143" y="38" width="10" height="21" fill="var(--surface)"/>
-                <rect x="200" y="38" width="10" height="21" fill="var(--surface)"/>
-                <path d="M110 74h136" stroke="var(--champagne)"/>
-                <path d="M110 98h136" stroke="var(--signal-blue)"/>
-                <circle cx="148" cy="74" r="3" fill="var(--champagne)" stroke="none"/>
-                <circle cx="205" cy="98" r="3" fill="var(--signal-blue)" stroke="none"/>
-                <circle cx="205" cy="24" r="2" fill="var(--muted)" stroke="none"/>
-              </g>
-              <g fill="var(--silver)">
-                <text x="14" y="24" fill="var(--champagne)">SENSOR NODE</text>
-                <text x="246" y="16">3.3 V</text>
-                <text x="23" y="62" fill="var(--ink)">STM32F103</text>
-                <text x="101" y="78" text-anchor="end">PB9</text>
-                <text x="101" y="102" text-anchor="end">PB8</text>
-                <text x="101" y="123" text-anchor="end">GND</text>
-                <text x="253" y="62" fill="var(--ink)">BME280</text>
-                <text x="253" y="78">SDA</text>
-                <text x="253" y="102">SCL</text>
-                <text x="253" y="123">GND</text>
-              </g>
-            </svg>
-          </li>
-          <li class="path-stage">
-            <p class="path-label">02 / Testing</p>
-            <h3>Virtual test</h3>
-            <svg viewBox="0 0 320 144" role="img" aria-labelledby="scope-title scope-description">
-              <title id="scope-title">Simulated voltage at PA0</title>
-              <desc id="scope-description">PA5 switches every 5 milliseconds between 0 and 3.3 volts. The voltage at PA0 follows with a time constant of about 1 millisecond, so it charges and discharges in smooth curves over 20 milliseconds.</desc>
-              <path d="M50 38h252v76H50zM50 76h252M113 38v76m63-76v76m63-76v76" fill="none" stroke="var(--line)"/>
-              <g class="scope-traces" fill="none">
-                <path d="M50 107V45H113V107H176V45H239V107H302" stroke="var(--muted)"/>
-                <path d="M50.0 107.0 53.1 93.3 56.3 82.6 59.5 74.3 62.6 67.8 68.9 58.8 75.2 53.4 81.5 50.1 87.8 48.1 100.4 46.1 113.0 45.4 116.1 59.0 119.3 69.6 122.5 77.9 125.6 84.3 131.9 93.3 138.2 98.7 144.5 101.9 150.8 103.9 163.4 105.9 176.0 106.6 179.2 93.0 182.3 82.4 185.4 74.1 188.6 67.7 194.9 58.7 201.2 53.3 207.5 50.1 213.8 48.1 226.4 46.1 239.0 45.4 242.2 59.0 245.3 69.6 248.4 77.9 251.6 84.3 257.9 93.3 264.2 98.7 270.5 101.9 276.8 103.9 289.4 105.9 302.0 106.6" stroke="var(--champagne)" stroke-width="2"/>
-              </g>
-              <path class="scope-cursor" d="M50 34v84" stroke="var(--ink)"/>
-              <g fill="var(--silver)">
-                <text x="12" y="23">CIRCUIT LAB / PA0</text>
-                <text x="302" y="23" text-anchor="end" fill="var(--champagne)">τ ≈ 1 ms</text>
-                <text x="10" y="49">3.3 V</text>
-                <text x="10" y="111">0 V</text>
-                <text x="50" y="131" text-anchor="middle">0</text>
-                <text x="176" y="131" text-anchor="middle">10</text>
-                <text x="302" y="131" text-anchor="end">20 ms</text>
-              </g>
-            </svg>
-            <svg viewBox="0 0 320 144" role="img" aria-labelledby="i2c-scope-title i2c-scope-description">
-              <title id="i2c-scope-title">I2C read of the BME280 chip ID</title>
-              <desc id="i2c-scope-description">One byte of an I2C read at address 0x77. SDA carries bits 0, 1, 1, 0, 0, 0, 0, 0, which is 0x60, the BME280 chip ID. The controller leaves SDA high on the ninth clock to end the read.</desc>
-              <path d="M50 48h252v64H50zM50 80h252M78 48v64m28-64v64m28-64v64m28-64v64m28-64v64m28-64v64m28-64v64m28-64v64" fill="none" stroke="var(--line)"/>
-              <g class="scope-traces" fill="none">
-                <path d="M50 70h7v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h14v-15h14v15h7" stroke="var(--champagne)" stroke-width="2"/>
-                <path d="M50 106H78V91H134V106H274V91H302" stroke="var(--signal-blue)" stroke-width="2"/>
-              </g>
-              <path class="scope-cursor" d="M50 47v66" stroke="var(--ink)"/>
-              <g fill="var(--silver)">
-                <text x="12" y="23">SENSOR NODE / I²C</text>
-                <text x="302" y="23" text-anchor="end" fill="var(--signal-blue)">CHIP ID 0x60</text>
-                <text x="12" y="67" fill="var(--champagne)">SCL</text>
-                <text x="12" y="103" fill="var(--signal-blue)">SDA</text>
-                <text y="42" text-anchor="middle"><tspan x="64">0</tspan><tspan x="92">1</tspan><tspan x="120">1</tspan><tspan x="148">0</tspan><tspan x="176">0</tspan><tspan x="204">0</tspan><tspan x="232">0</tspan><tspan x="260">0</tspan><tspan x="288">NAK</tspan></text>
-                <text x="12" y="130">0x77 READ</text>
-                <text x="302" y="130" text-anchor="end">REGISTER 0xD0</text>
-              </g>
-            </svg>
-          </li>
-          <li class="path-stage">
-            <p class="path-label">03 / Network</p>
-            <h3>Node to server</h3>
-            <svg viewBox="0 0 320 308" role="img" aria-labelledby="network-title network-description">
-              <title id="network-title">A serial link from the node to the edge gateway, then Zenoh to the fleet server</title>
-              <desc id="network-description">The sensor node sends temperature readings over a UART serial link to the edge gateway. The gateway stores them until the fleet server has saved them. It sends them on with Zenoh. The dashboard gets its readings from the fleet server.</desc>
-              <g fill="var(--surface)" stroke="var(--muted)">
-                <rect x="14" y="16" width="125" height="86"/>
-                <rect x="181" y="16" width="125" height="86" stroke="var(--signal-blue)"/>
-                <rect x="14" y="214" width="125" height="78"/>
-                <rect x="181" y="214" width="125" height="78" stroke="var(--signal-blue)"/>
-              </g>
-              <g fill="none" stroke="var(--silver)" stroke-width="1.5">
-                <path d="M56 102v112M70 102v112M243 102v112"/>
-              </g>
-              <g fill="none" stroke-width="3">
-                <path class="link-packet" pathLength="100" d="M56 102v112" stroke="var(--champagne)"/>
-                <path class="link-packet" pathLength="100" d="M243 214v-112" stroke="var(--signal-blue)"/>
-              </g>
-              <g class="telemetry-pulse">
-                <circle cx="142" cy="253" r="2" fill="var(--champagne)"/>
-                <path d="M146 249q3 4 0 8m4-11q6 7 0 14" fill="none" stroke="var(--signal-blue)" stroke-width="2" stroke-linecap="round"/>
-              </g>
-              <g fill="var(--silver)">
-                <text x="26" y="52" fill="var(--ink)">Sensor node</text>
-                <text x="26" y="72">Temperature</text>
-                <text x="193" y="52" fill="var(--ink)">Dashboard</text>
-                <text x="193" y="72">Rust / WASM</text>
-                <text x="82" y="154">UART</text>
-                <text x="82" y="170">115200</text>
-                <text x="253" y="162">HTTP</text>
-                <text x="26" y="246" fill="var(--ink)">Edge gateway</text>
-                <text x="26" y="266">Stores + sends</text>
-                <text x="193" y="246" fill="var(--ink)">Fleet server</text>
-                <text x="193" y="266">SQLite store</text>
-                <text x="160" y="205" text-anchor="middle">Zenoh</text>
-              </g>
-            </svg>
-          </li>
-          <li class="path-stage">
-            <p class="path-label">04 / Fleet</p>
-            <h3>Fleet dashboard</h3>
-            <svg viewBox="0 0 320 144" role="img" aria-labelledby="dashboard-title dashboard-description">
-              <title id="dashboard-title">Fleet dashboard with sample temperature readings</title>
-              <desc id="dashboard-description">An example Rust/WASM dashboard shows the latest temperature, 24.7 degrees Celsius, and a recent readings chart. These are sample values.</desc>
-              <g fill="var(--silver)">
-                <text x="14" y="23">NODE / TEMPERATURE</text>
-                <text x="14" y="49" fill="var(--ink)" font-size="20">24.7 °C</text>
-                <text x="305" y="48" text-anchor="end">SAMPLE</text>
-                <text x="14" y="74">25°</text>
-                <text x="14" y="115">23°</text>
-                <text x="44" y="132">EARLIER</text>
-                <text x="305" y="132" text-anchor="end">LATEST</text>
-              </g>
-              <path d="M44 70h261v42H44zM44 91h261" fill="none" stroke="var(--line)"/>
-              <g class="dashboard-trace">
-                <path d="M44 103.6L73 97.3 102 101.5 131 91 160 95.2 189 86.8 218 88.9 247 80.5 276 82.6 305 76.3" fill="none" stroke="var(--champagne)" stroke-width="2"/>
-                <circle cx="305" cy="76.3" r="3" fill="var(--champagne)"/>
-              </g>
-            </svg>
-            <svg viewBox="0 0 320 144" role="img" aria-labelledby="faults-title faults-description">
-              <title id="faults-title">Faults the fleet server can detect</title>
-              <desc id="faults-description">A sample list of the four fault types that the dashboard shows: a dropped message, a delayed message, a reading out of range, and a node that goes silent.</desc>
-              <path d="M14 57h292M14 81h292M14 105h292" fill="none" stroke="var(--line)"/>
-              <g fill="var(--accent-red)">
-                <circle cx="18" cy="45" r="3"/><circle cx="18" cy="69" r="3"/><circle cx="18" cy="93" r="3"/><circle cx="18" cy="117" r="3"/>
-              </g>
-              <g fill="var(--silver)">
-                <text x="14" y="23">DETECTED FAULTS</text>
-                <text x="305" y="23" text-anchor="end">SAMPLE</text>
-                <text x="32" y="49">Dropped message</text>
-                <text x="32" y="73">Delayed message</text>
-                <text x="32" y="97">Reading out of range</text>
-                <text x="32" y="121">Silent node</text>
-              </g>
-            </svg>
-          </li>
-        </ol>
-      </section>
-    </section>
-
-    <section class="section" id="human" aria-labelledby="workflow-title">
-      <p class="eyebrow">01 / Human</p>
-      <h2 id="workflow-title">Design it. Test it. Run it.</h2>
-      <div class="pillars">
-        <article class="pillar">
-          <p class="card-index">01 <span>Hardware</span></p>
-          <h3>Circuit &amp; firmware</h3>
-          <p>Keep your circuit and its Rust firmware in one place. Check which pin goes where. Then see how the code reacts to a modeled sensor reading.</p>
-          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-circuit-lab-in-a-browser">Circuit Lab guide <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="pillar">
-          <p class="card-index">02 <span>Simulation</span></p>
-          <h3>Virtual device bench</h3>
-          <p>Run a node, a gateway, and a fleet server on a virtual bench. Stop one part to see how the rest of the system reacts.</p>
-          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/docs/development.md#running-the-browser-controlled-bench">Simulator guide <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="pillar">
-          <p class="card-index">03 <span>Telemetry</span></p>
-          <h3>Fleet data</h3>
-          <p>Follow the readings and their history. See when the data goes stale, without assuming the device has stopped.</p>
-          <a class="text-link" href="https://github.com/Centameta/nixy-edge/blob/main/apps/dashboard/README.md">Dashboard docs <span aria-hidden="true">↗</span></a>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="entry-title">
-      <p class="eyebrow">02 / Ways to build</p>
-      <h2 id="entry-title">Work with an agent or from the terminal.</h2>
-      <div class="entry-grid">
-        <article class="entry" id="agent">
-          <p class="card-index"><span>Agent</span> Plain text + headless</p>
-          <h3>Give your agent a way to verify its work.</h3>
-          <p>Share the workspace map and the commands for checks that run with no screen. Say what proof to bring back from each run.</p>
-          <a class="text-link" href="agent/">Open agent guide <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="entry" id="dev">
-          <p class="card-index"><span>Dev</span> Rust + Nix</p>
-          <h3>Run a circuit check locally.</h3>
-          <p>Go to the root of the <code>nixy-edge</code> repo. Enter the pinned Nix shell and run the main check.</p>
-          <pre><code>nix develop --no-update-lock-file
-cargo xtask circuit-check</code></pre>
-          <a class="text-link" href="dev/">Open the dev quick start <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="blog" aria-labelledby="blog-title">
-      <p class="eyebrow">03 / Resources</p>
-      <h2 id="blog-title">Engineering blog</h2>
-      <div class="entry-grid">
-        <article class="entry">
-          <p class="card-index"><span>Release notes</span> <time datetime="2027-01-01">Jan 1, 2027</time></p>
-          <h3><a href="blogs/2027/01/01_nixy-edge-v0-2-0.html">nixy-edge v0.2.0: the first tagged release <span aria-hidden="true">→</span></a></h3>
-          <p>A local live-data bench, a version 2 wire message and checks you can run yourself.</p>
-        </article>
-        <article class="entry">
-          <p class="card-index"><span>Design plan</span> <time datetime="2026-12-09">Dec 9, 2026</time></p>
-          <h3><a href="blogs/2026/12/09_unified_rust_devices.html">Unified Rust-First Fleet &amp; AI Architectural Blueprint <span aria-hidden="true">→</span></a></h3>
-          <p>Our plan for device fleets that keep working offline, and what we have built of it so far.</p>
-        </article>
-      </div>
-      <nav class="blog-links" aria-label="More from the engineering blog">
-        <a class="text-link" href="blogs/">Browse all posts <span aria-hidden="true">→</span></a>
-        <a class="text-link" href="blogs/feed.xml">RSS feed <span aria-hidden="true">↗</span></a>
-      </nav>
-    </section>
-
-    <section class="section" id="work-with-us" aria-labelledby="work-with-us-title">
-      <p class="eyebrow">04 / Work with us</p>
-      <h2 id="work-with-us-title">Work with us.</h2>
-      <p class="lede">Bring us a device, a fleet, or a data problem. Tell us what you are building and when you need it. Here is what we can help with:</p>
-      <div class="entry-grid">
-        <article class="entry">
-          <p class="card-index"><span>Embedded systems</span> Circuit to working board</p>
-          <h3>Board and device design</h3>
-          <p>Circuit design and sensor setup. Bring-up, which means the first power-on and tests of a new board. Devices built to use very little power.</p>
-        </article>
-        <article class="entry">
-          <p class="card-index"><span>Firmware</span> Rust + C</p>
-          <h3>Firmware</h3>
-          <p>Drivers and real-time OS (RTOS) setup. We can test your code in simulation before it goes on a board.</p>
-        </article>
-        <article class="entry">
-          <p class="card-index"><span>Edge</span> Telemetry + fleet</p>
-          <h3>Edge telemetry &amp; fleets</h3>
-          <p>CAN, Zenoh, and MQTT gateways. Edge setups that keep working offline. Signed over-the-air (OTA) updates, which we have run in simulation so far.</p>
-        </article>
-        <article class="entry">
-          <p class="card-index"><span>Analytics</span> Custom software</p>
-          <h3>Data tools</h3>
-          <p>Data pipelines, fleet dashboards, and in-house tools built on your own device data.</p>
-        </article>
-      </div>
-      <p class="hero-actions">
-        <a class="button" href="mailto:info@centameta.com">Email info@centameta.com <span aria-hidden="true">→</span></a>
+<main id="main">
+  <div class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Build connected devices from end to end</h1>
+      <p class="lede">Design a circuit, test its firmware, connect it and watch its readings, all in one open source workflow. Today it runs in simulation. Tests on real boards come next.</p>
+      <p class="actions">
+        <a class="button" href="/products/">See our products</a>
+        <a class="button plain" href="/preview/">Watch a recorded run</a>
       </p>
     </section>
-  </main>
+    <section aria-label="The four steps">
+      <ol class="path">
+        <li>
+          <svg class="art" viewBox="0 0 300 260" role="img" aria-label="An STM32F401 chip wired to a resistor and a capacitor"><path class="o" d="M42 76h102a8 8 0 0 1 8 8v102a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8V84a8 8 0 0 1 8-8zM34 100H20M34 124H20M34 148H20M34 172H20M58 76V62M82 76V62M106 76V62M130 76V62M58 194v14M82 194v14M106 194v14M130 194v14M236 150v26M220 176h32M220 184h32M236 184v24M224 208h24M229 214h14"/><path class="w" pathLength="1" d="M152 150h22l5-10 9 20 9-20 9 20 9-20 5 10h80"/><circle class="d" cx="236" cy="150" r="4"/><text x="93" y="132" text-anchor="middle">STM32</text><text x="93" y="153" text-anchor="middle" class="q">F401</text><text x="197" y="124" text-anchor="middle" class="q">10 kΩ</text></svg>
+          <h2>Design</h2>
+          <p>Keep the circuit and its firmware in one place.</p>
+        </li>
+        <li>
+          <svg class="art" viewBox="0 0 300 260" role="img" aria-label="The voltage after the resistor, rising and falling in smooth curves"><path class="g" d="M0 66H300M0 108H300M0 150H300M0 192H300M37 40V220M75 40V220M112 40V220M150 40V220M187 40V220M225 40V220M262 40V220"/><path class="w" pathLength="1" d="M0 150.0 4 130.3 8 115.3 12 103.7 16 94.9 20 88.1 24 83.0 28 79.0 32 75.9 36 73.6 40 71.8 44 70.5 48 69.4 52 68.6 56 68.0 60 67.5 64 67.2 68 66.9 72 66.7 76 71.4 80 89.8 84 103.9 88 114.7 92 123.0 96 129.3 100 134.1 104 137.8 108 140.7 112 142.9 116 144.5 120 145.8 124 146.8 128 147.5 132 148.1 136 148.6 140 148.9 144 149.2 148 149.4 152 139.5 156 122.3 160 109.1 164 99.0 168 91.3 172 85.4 176 80.8 180 77.4 184 74.7 188 72.7 192 71.1 196 69.9 200 69.0 204 68.3 208 67.8 212 67.3 216 67.0 220 66.8 224 66.6 228 81.2 232 97.3 236 109.7 240 119.1 244 126.3 248 131.9 252 136.1 256 139.4 260 141.9 264 143.8 268 145.2 272 146.3 276 147.2 280 147.9 284 148.4 288 148.7 292 149.0 296 149.3 300 149.4"/><text class="q" x="18" y="212">Voltage over 20 ms</text></svg>
+          <h2>Test</h2>
+          <p>See how the code reacts before you have a board.</p>
+        </li>
+        <li>
+          <svg class="art" viewBox="0 0 300 260" role="img" aria-label="A gateway passes readings on to a server"><g class="o"><rect x="34" y="104" width="100" height="92" rx="8"/><path d="M84 104V74M70 66a20 20 0 0 1 28 0M60 54a34 34 0 0 1 48 0"/><rect x="174" y="92" width="100" height="36" rx="6"/><rect x="174" y="132" width="100" height="36" rx="6"/><rect x="174" y="172" width="100" height="36" rx="6"/><path d="M214 110h46M214 150h46M214 190h46"/></g><path class="w" pathLength="1" d="M0 150h34"/><path class="w" pathLength="1" d="M134 150h40"/><path class="w" pathLength="1" d="M274 150h26"/><circle class="d" cx="84" cy="74" r="4"/><circle class="b" cx="192" cy="110" r="4"/><circle class="b" cx="192" cy="150" r="4"/><circle class="b" cx="192" cy="190" r="4"/><text x="84" y="156" text-anchor="middle">Gateway</text><text x="224" y="78" text-anchor="middle">Server</text></svg>
+          <h2>Connect</h2>
+          <p>Send readings on, even after the network drops.</p>
+        </li>
+        <li>
+          <svg class="art" viewBox="0 0 300 260" role="img" aria-label="A dashboard with a sample reading of 24.7 degrees Celsius and a line chart"><g class="o"><rect x="24" y="52" width="256" height="168" rx="10"/><path d="M24 84h256"/></g><circle class="b" cx="42" cy="68" r="3.5"/><text x="44" y="120" class="big">24.7 °C</text><path class="g" d="M44 150h216M44 176h216M44 202h216"/><path class="w" pathLength="1" d="M0 150h24v46l44-7 24 4 24-12 24 5 24-10 24 3 24-9 24 2 24-8"/><circle class="d" cx="260" cy="164" r="5"/></svg>
+          <h2>Watch</h2>
+          <p>Follow the readings and see what went wrong.</p>
+        </li>
+      </ol>
+      <p class="caption visually-hidden">A drawing with sample values, not live data.</p>
+    </section>
 
-  <footer class="frame site-footer">
-    <div class="footer-columns">
-      <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Contact</h2>
-        <ul class="channel-list">
-          <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
-          <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
-          <li>San Francisco, California</li>
-        </ul>
-      </section>
-      <section aria-labelledby="channels-title">
-        <h2 id="channels-title">Channels</h2>
-        <ul class="channel-list">
-          <li><a href="https://github.com/centameta">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
-          <li><a href="blogs/">Engineering blog</a></li>
-        </ul>
-      </section>
-    </div>
-    <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
-  </footer>
-  <div class="frame signal-overlay" aria-hidden="true">
-    <span class="signal-bar signal-bar-top"></span>
-    <span class="signal-bar signal-bar-bottom"></span>
-    <span class="signal-ball"></span>
+    <section class="section" id="products" aria-labelledby="products-title">
+      <h2 id="products-title">Choose a product</h2>
+      <div class="products">
+        <article class="product">
+          <svg class="art" viewBox="0 0 520 260" role="img" aria-label="The eight checks of a simulated run, all marked Pass"><text class="q" x="28" y="36">cargo xtask slice --clean</text><path class="w" style="stroke-width:2" d="M29 61.0l4 4 8-9"/><text x="54" y="66.0">A node builds from its description</text><text class="q" x="492" y="66.0" text-anchor="end">Pass</text><path class="w" style="stroke-width:2" d="M29 84.5l4 4 8-9"/><text x="54" y="89.5">The node runs and sends readings</text><text class="q" x="492" y="89.5" text-anchor="end">Pass</text><path class="w" style="stroke-width:2" d="M29 108.0l4 4 8-9"/><text x="54" y="113.0">The gateway receives them</text><text class="q" x="492" y="113.0" text-anchor="end">Pass</text><path class="w" style="stroke-width:2" d="M29 131.5l4 4 8-9"/><text x="54" y="136.5">The server stores them</text><text class="q" x="492" y="136.5" text-anchor="end">Pass</text><path class="w" style="stroke-width:2" d="M29 155.0l4 4 8-9"/><text x="54" y="160.0">The dashboard shows them</text><text class="q" x="492" y="160.0" text-anchor="end">Pass</text><path class="w" style="stroke-width:2" d="M29 178.5l4 4 8-9"/><text x="54" y="183.5">Every added fault is found</text><text class="q" x="492" y="183.5" text-anchor="end">Pass</text><path class="w" style="stroke-width:2" d="M29 202.0l4 4 8-9"/><text x="54" y="207.0">One command rebuilds it all</text><text class="q" x="492" y="207.0" text-anchor="end">Pass</text><path class="w" style="stroke-width:2" d="M29 225.5l4 4 8-9"/><text x="54" y="230.5">No person had to step in</text><text class="q" x="492" y="230.5" text-anchor="end">Pass</text></svg>
+          <h3>Device Creator</h3>
+          <p>Use it to build a connected device. It takes you from the circuit to the dashboard, and checks every step in simulation.</p>
+          <p class="actions"><a class="button" href="/products/device-creator/">Explore Device Creator</a></p>
+        </article>
+        <article class="product">
+          <svg class="art" viewBox="0 0 520 260" role="img" aria-label="Drawing of a coolant temperature that stays above its 105 degree limit for three samples in a row and is flagged"><text class="q" x="28" y="36">Coolant temperature</text><path class="g" d="M70 214H492M70 154H492M70 94H492"/><text class="q" x="28" y="218">90°</text><text class="q" x="28" y="158">100°</text><text class="q" x="28" y="98">110°</text><path class="r" stroke-dasharray="5 5" d="M70 124H492"/><text class="q" x="74" y="141">Limit 105 °C</text><path class="w" d="M70 208 123 202 176 208 228 190 281 172 334 148 386 106 439 88 492 76"/><circle class="d" cx="70" cy="208" r="4"/><circle class="d" cx="123" cy="202" r="4"/><circle class="d" cx="176" cy="208" r="4"/><circle class="d" cx="228" cy="190" r="4"/><circle class="d" cx="281" cy="172" r="4"/><circle class="d" cx="334" cy="148" r="4"/><circle class="rd" cx="386" cy="106" r="6"/><circle class="rd" cx="439" cy="88" r="6"/><circle class="rd" cx="492" cy="76" r="6"/><text x="492" y="36" text-anchor="end" style="fill:#ff8a85">3 in a row: overheating</text></svg>
+          <h3>Core Diagnostic Engine</h3>
+          <p>Use it to find faults in machine data. It reads sensor files and logs, and shows the records behind every fault it finds.</p>
+          <p class="actions"><a class="button" href="/products/diagnostic-engine/">Explore the engine</a></p>
+        </article>
+      </div>
+    </section>
   </div>
-  <script>
-    const simulationTraces = document.querySelectorAll('.scope-traces, .scope-cursor, .link-packet, .telemetry-pulse, .dashboard-trace');
-    document.querySelector('.signal-ball').addEventListener('animationiteration', (event) => {
-      if (event.animationName !== 'signal-bounce') return;
 
-      for (const trace of simulationTraces) {
-        for (const animation of trace.getAnimations()) {
-          animation.currentTime = 0;
-          animation.play();
-        }
-      }
-    });
-  </script>
+  <div class="band">
+    <section class="wrap section" id="docs" aria-labelledby="docs-title">
+      <h2 id="docs-title">Try Device Creator on your computer</h2>
+      <div class="columns">
+        <div>
+          <h3>In your terminal</h3>
+          <p>With Docker, two commands build it and run the whole chain.</p>
+          <p class="more"><a href="/dev/">Open the quick start</a></p>
+        </div>
+        <div>
+          <h3>With your coding agent</h3>
+          <p>Give your agent one file. It learns the checks to run and the proof to bring back.</p>
+          <p class="more"><a href="/agent/">Open the agent guide</a></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="section" id="blog" aria-labelledby="blog-title">
+      <h2 id="blog-title">Latest from the blog</h2>
+      <!-- The three newest posts, newest first. Same markup as blogs/index.html. -->
+      <div class="posts">
+        <a class="post" href="/blogs/2027/01/01_nixy-edge-v0-2-0.html">
+          <time datetime="2027-01-01">Jan 1, 2027</time>
+          <h3>nixy-edge v0.2.0: the first tagged release</h3>
+          <p>What the first tagged nixy-edge release contains: a local live-data bench, a version 2 wire message and checks you can run yourself.</p>
+        </a>
+        <a class="post" href="/blogs/2026/12/22_can-bus-arbitration.html">
+          <time datetime="2026-12-22">Dec 22, 2026</time>
+          <h3>CAN bus arbitration: why the lowest ID wins</h3>
+          <p>When two CAN nodes talk at once, the one with the lowest ID wins, bit by bit, and no message is lost. Here is how.</p>
+        </a>
+        <a class="post" href="/blogs/2026/12/09_unified_rust_devices.html">
+          <time datetime="2026-12-09">Dec 9, 2026</time>
+          <h3>Unified Rust-First Fleet &amp; AI Architectural Blueprint</h3>
+          <p>Our design plan for device fleets that keep working offline: updates sent in chunks, Zenoh for device data, and small chips that run an RTOS. It says what is built so far.</p>
+        </a>
+      </div>
+      <p class="more"><a href="/blogs/">All posts</a></p>
+    </section>
+
+    <section class="section" id="work-with-us" aria-labelledby="work-title">
+      <h2 id="work-title">Need help with a device?</h2>
+      <p class="lede">We design boards, write firmware, and build the systems that collect and show device data.</p>
+      <p class="actions"><a class="button" href="/contact/">Work with us</a></p>
+    </section>
+  </div>
+</main>
+
+<!-- site-footer -->
+<footer class="wrap site-footer">
+  <div class="footer-columns">
+    <div>
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/products/device-creator/">Device Creator</a></li>
+        <li><a href="/products/diagnostic-engine/">Core Diagnostic Engine</a></li>
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Docs</h2>
+      <ul>
+        <li><a href="/dev/">Quick start</a></li>
+        <li><a href="/agent/">Agent guide</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/blogs/">Blog</a></li>
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </div>
+  </div>
+  <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator by another developer.</p>
+</footer>
+<!-- /site-footer -->
 </body>
 </html>

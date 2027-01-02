@@ -1,0 +1,30 @@
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; color: var(--ink); }
+.panel { min-width: 0; padding: 1.1rem 1.2rem 1.5rem; border-radius: 1rem; background: var(--screen); font-size: .95rem; }
+/* Show later panels only once the session is drawn, so nothing jumps while it loads. */
+.panels[aria-busy="true"] { min-height: 40rem; }
+.panels[aria-busy="true"] > .panel + .panel { display: none; }
+.panel h2 { margin-bottom: .9rem; font-size: 1.3rem; }
+.section-heading { margin: 1.5rem 0 .5rem; font-size: 1.05rem; }
+.panel h4 { margin: 1rem 0 .35rem; font: 600 .95rem var(--mono); color: var(--champagne); }
+.panel h5 { margin: .9rem 0 .3rem; font-size: .95rem; color: var(--silver); font-weight: 600; }
+.terminal-lines { margin: 0; padding: 0; list-style: none; font: .875rem/1.6 var(--mono); }
+.terminal-line { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: .6rem; padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.terminal-line .seq { color: var(--muted); text-align: right; }
+.terminal-line .line-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .8rem; margin: .3rem 0 .5rem; font-size: .9rem; }
+.kv dt { color: var(--silver); }
+.kv dd { overflow-wrap: anywhere; }
+.panel table { margin: .3rem 0 .6rem; font: .85rem/1.5 var(--mono); }
+.panel :is(th, td) { padding: .35rem .6rem .35rem 0; border-color: var(--line); overflow-wrap: anywhere; }
+.panel th { color: var(--silver); }
+.badge { margin-right: .5rem; color: var(--champagne); font-size: .9rem; }
+.muted, .empty, figcaption { color: var(--silver); font-size: .9rem; }
+.board-file { margin: .5rem 0 1rem; }
+.board-file-head .muted { margin-left: .5rem; }
+.panel pre { margin: .4rem 0; padding: .7rem .8rem; border-radius: .5rem; background: var(--bg); font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.parse-error { color: #ffb3b0; }
+.trace-figure { margin: .6rem 0 1rem; }
+.trace-chart { display: block; width: 100%; height: auto; border-radius: .5rem; background: var(--bg); color: var(--champagne); }
+.plain-list { margin: .2rem 0 .5rem; padding-left: 1.1rem; font-size: .9rem; }
+[hidden] { display: none !important; }
+@media (max-width: 60rem) { .panels { grid-template-columns: minmax(0, 1fr); } }

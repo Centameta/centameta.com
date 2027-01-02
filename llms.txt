@@ -2,11 +2,12 @@
 
 > Device Creator brings connected-device development into one workflow: design circuits, simulate and verify firmware, connect devices, and monitor fleets. It is designed for the browser, the terminal, and coding agents. Today it runs in simulation; tests on physical hardware are still to come.
 
-The homepage diagrams illustrate the device-to-cloud workflow. They are not live telemetry or evidence of hardware or cloud validation. Consult the agent and developer guides for repository checks and what each check verifies.
+The diagrams on the website illustrate the device-to-cloud workflow. They are not live telemetry or evidence of hardware or cloud validation. Consult the agent and developer guides for repository checks and what each check verifies.
 
 ## Start here
 
-- [Device Creator homepage](https://centameta.com/): Product overview and the illustrated circuit-to-dashboard workflow.
+- [Products](https://centameta.com/products/): The two products side by side.
+- [Device Creator](https://centameta.com/products/device-creator/): The four steps from circuit to dashboard, what works today and what comes next.
 - [Agent guide](https://centameta.com/agent/): Workspace map, verification checks, and handoff guidance.
 - [Agent guide in Markdown](https://centameta.com/agent.txt): Plain-text instructions, commands, and expected evidence.
 - [Developer quickstart](https://centameta.com/dev/): Set up the workspace and run circuit, firmware, and telemetry checks.
@@ -14,10 +15,10 @@ The homepage diagrams illustrate the device-to-cloud workflow. They are not live
 
 ## See it run
 
-- [Live Preview](https://centameta.com/preview/): A recorded LabWired firmware run with simulated edge and cloud data. Needs WebAssembly.
+- [Recorded run](https://centameta.com/preview/): A recorded LabWired firmware run with simulated edge and cloud data. Needs WebAssembly.
 - [Recorded agent session](https://centameta.com/playground/): Read-only replay of one recorded session: terminal, circuit, and simulation trace.
 - [Diagnostic demo](https://centameta.com/demo/): Saved results of the Core Diagnostic Engine for three made-up datasets.
-- [Core Diagnostic Engine](https://centameta.com/product/): What the engine checks and how. Decision support only, not a safety system.
+- [Core Diagnostic Engine](https://centameta.com/products/diagnostic-engine/): What the engine checks and how. Decision support only, not a safety system.
 
 LabWired is an open source simulator by another developer (https://github.com/w1ne/labwired-core). Centameta uses it and does not own it.
 

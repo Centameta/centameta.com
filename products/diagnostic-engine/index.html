@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <title>Core Diagnostic Engine | Centameta</title>
+  <meta name="description" content="The Core Diagnostic Engine finds faults in machine data. It reads CSV and JSON files, checks them against fixed rules, and shows the records behind each fault. No AI touches the raw data.">
+  <link rel="canonical" href="https://centameta.com/products/diagnostic-engine/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Centameta">
+  <meta property="og:url" content="https://centameta.com/products/diagnostic-engine/">
+  <meta property="og:title" content="Core Diagnostic Engine | Centameta">
+  <meta property="og:description" content="The Core Diagnostic Engine finds faults in machine data. It reads CSV and JSON files, checks them against fixed rules, and shows the records behind each fault. No AI touches the raw data.">
+  <meta property="og:image" content="https://centameta.com/images/og/product.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Centameta. Core Diagnostic Engine: fixed rules, same result.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/logo_basic.png" width="32" height="32" alt=""><span>Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary aria-current="true">Products</summary>
+      <div class="products-panel">
+        <a href="/products/device-creator/">Device Creator <span>Build a connected device, from circuit to dashboard</span></a>
+        <a aria-current="page" href="/products/diagnostic-engine/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+        <a href="/products/">Compare all products</a>
+      </div>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a href="/blogs/">Blog</a>
+  </nav>
+  <a class="button" href="/contact/">Contact</a>
+</header>
+<!-- /site-header -->
+
+<nav class="tabs" aria-label="Core Diagnostic Engine">
+  <div class="wrap">
+    <strong>Core Diagnostic Engine</strong>
+    <a href="/products/diagnostic-engine/" aria-current="page">Overview</a>
+    <a href="/demo/">Demo</a>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">Find faults in machine data, and see the proof</h1>
+    <p class="lede">The Core Diagnostic Engine reads sensor data and logs from plain files. It tells you what went wrong, when, and which records show it. The same file always gives the same answer.</p>
+    <p class="actions">
+      <a class="button" href="/demo/">Try the demo</a>
+      <a class="button plain" href="#rules-title">See the rules</a>
+    </p>
+  </section>
+
+  <div class="wide-chart"><div class="screen for-wide"><svg class="art" viewBox="0 0 1040 300" role="img" aria-label="Drawing of a coolant temperature that stays above its 105 degree limit for three samples in a row and is flagged"><text class="q" x="28" y="36">Coolant temperature</text><path class="g" d="M70 251H1012M70 175H1012M70 99H1012"/><text class="q" x="28" y="255">90°</text><text class="q" x="28" y="179">100°</text><text class="q" x="28" y="103">110°</text><path class="r" stroke-dasharray="5 5" d="M70 137H1012"/><text class="q" x="74" y="154">Limit 105 °C</text><path class="w" d="M70 243 188 236 306 243 423 220 541 198 659 167 776 114 894 91 1012 76"/><circle class="d" cx="70" cy="243" r="4"/><circle class="d" cx="188" cy="236" r="4"/><circle class="d" cx="306" cy="243" r="4"/><circle class="d" cx="423" cy="220" r="4"/><circle class="d" cx="541" cy="198" r="4"/><circle class="d" cx="659" cy="167" r="4"/><circle class="rd" cx="776" cy="114" r="6"/><circle class="rd" cx="894" cy="91" r="6"/><circle class="rd" cx="1012" cy="76" r="6"/><text x="1012" y="36" text-anchor="end" style="fill:#ff8a85">3 in a row: overheating</text></svg></div><div class="screen for-narrow"><svg class="art" viewBox="0 0 520 260" role="img" aria-label="Drawing of a coolant temperature that stays above its 105 degree limit for three samples in a row and is flagged"><text class="q" x="28" y="36">Coolant temperature</text><path class="g" d="M70 214H492M70 154H492M70 94H492"/><text class="q" x="28" y="218">90°</text><text class="q" x="28" y="158">100°</text><text class="q" x="28" y="98">110°</text><path class="r" stroke-dasharray="5 5" d="M70 124H492"/><text class="q" x="74" y="141">Limit 105 °C</text><path class="w" d="M70 208 123 202 176 208 228 190 281 172 334 148 386 106 439 88 492 76"/><circle class="d" cx="70" cy="208" r="4"/><circle class="d" cx="123" cy="202" r="4"/><circle class="d" cx="176" cy="208" r="4"/><circle class="d" cx="228" cy="190" r="4"/><circle class="d" cx="281" cy="172" r="4"/><circle class="d" cx="334" cy="148" r="4"/><circle class="rd" cx="386" cy="106" r="6"/><circle class="rd" cx="439" cy="88" r="6"/><circle class="rd" cx="492" cy="76" r="6"/><text x="492" y="36" text-anchor="end" style="fill:#ff8a85">3 in a row: overheating</text></svg></div></div>
+  <p class="caption">A drawing of one rule. The demo shows real output for made-up data.</p>
+
+  <section class="section" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <div class="columns">
+      <div>
+        <h3>1. Read</h3>
+        <p>It loads your files into one record format. It turns away bad input, like a repeated record or an unknown unit.</p>
+      </div>
+      <div>
+        <h3>2. Check the rules</h3>
+        <p>A fault needs more than one odd value. The reading must stay past its limit, or enough errors must land close together.</p>
+      </div>
+      <div>
+        <h3>3. Look for odd values</h3>
+        <p>It also compares each reading with what is normal for that sensor. This finds odd values that no rule covers.</p>
+      </div>
+      <div>
+        <h3>4. Report</h3>
+        <p>You get one JSON file. It lists each fault, when it was first and last seen, and the records behind it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="limits-title">
+    <h2 id="limits-title">What to know before you use it</h2>
+    <div class="columns">
+      <div>
+        <h3>It helps you decide</h3>
+        <p><strong>This is decision support, not a safety system.</strong> A fault means that a rule matched the data. It does not prove that a part has failed. A trained person should check the machine before anyone acts. Do not use it to decide if a vehicle or a machine is safe to run.</p>
+      </div>
+      <div>
+        <h3>Version 1 is small</h3>
+        <p>It is an offline command line tool with three made-up sample datasets. It gives no confidence level. It has no live data, sign-in, stored data or customer data yet. The limits in its rules are samples, not a maker's limits.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rules-title">
+    <h2 id="rules-title">The rules in version 1</h2>
+    <div class="table-wrap" tabindex="0" role="group" aria-label="Table of rules">
+        <table class="stack rules">
+          <caption class="visually-hidden">Deterministic rules shipped in the v1 engine</caption>
+          <thead>
+            <tr>
+              <th scope="col">Source</th>
+              <th scope="col">Rule and condition</th>
+              <th scope="col">Fault state</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vehicle OBD-II/CAN</td>
+              <td><code>coolant_temp &gt; 105 degC</code> for 3 consecutive samples</td>
+              <td><code>COOLANT_OVERHEAT</code> <span class="critical">critical</span></td>
+            </tr>
+            <tr>
+              <td>Vehicle OBD-II/CAN</td>
+              <td><code>battery_v &lt; 12.0 V</code> for 3 consecutive samples</td>
+              <td><code>BATTERY_LOW</code> <span class="warn">warn</span></td>
+            </tr>
+            <tr>
+              <td>Vehicle OBD-II/CAN</td>
+              <td><code>engine_rpm &gt; 6000 rpm</code> for 2 consecutive samples</td>
+              <td><code>OVER_REV</code> <span class="warn">warn</span></td>
+            </tr>
+            <tr>
+              <td>Industrial sensor</td>
+              <td><code>pump_1_vibration &gt; 4.5 mm/s</code> for 3 consecutive samples</td>
+              <td><code>BEARING_WEAR_SUSPECTED</code> <span class="warn">warn</span></td>
+            </tr>
+            <tr>
+              <td>Industrial sensor</td>
+              <td><code>pump_1_bearing_temp &gt; 85 degC</code> for 2 consecutive samples</td>
+              <td><code>BEARING_OVERHEAT</code> <span class="critical">critical</span></td>
+            </tr>
+            <tr>
+              <td>Industrial sensor</td>
+              <td><code>line_pressure &lt; 200 kPa</code> for 3 consecutive samples</td>
+              <td><code>LINE_PRESSURE_LOW</code> <span class="critical">critical</span></td>
+            </tr>
+            <tr>
+              <td>Server log</td>
+              <td>5 <code>error</code>/<code>critical</code> records in 60 s</td>
+              <td><code>ELEVATED_ERROR_RATE</code> <span class="critical">critical</span></td>
+            </tr>
+            <tr>
+              <td>Server log</td>
+              <td>3 timeout records in 60 s (message contains <code>upstream timeout</code> or <code>error_type == UpstreamTimeoutError</code>)</td>
+              <td><code>UPSTREAM_TIMEOUT_BURST</code> <span class="warn">warn</span></td>
+            </tr>
+            <tr>
+              <td>Server log</td>
+              <td>Message contains <code>no space left on device</code></td>
+              <td><code>DISK_FULL</code> <span class="critical">critical</span></td>
+            </tr>
+          </tbody>
+        </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="details-title">
+    <h2 id="details-title">Technical details</h2>
+    <p class="lede">For engineers who want to know exactly what it does.</p>
+    <div>
+      <details class="more-info">
+        <summary>What files can it read?</summary>
+        <div>
+          <p>Small loaders turn each raw format into the <code>centameta.diagnostic.record/1</code> model. The engine only sees records that passed the checks. It rejects repeated record ids, times not in UTC, unknown units, more than one unit on a channel, and attributes that are not single values.</p>
+          <div class="table-wrap" tabindex="0" role="group" aria-label="File formats">
+        <table class="stack">
+          <caption class="visually-hidden">Raw inputs and normalized record kinds</caption>
+          <thead>
+            <tr>
+              <th scope="col">Raw input</th>
+              <th scope="col">Shape</th>
+              <th scope="col">Normalized as</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CSV telemetry</td>
+              <td>Header <code>timestamp,channel,value,unit</code> plus optional <code>record_id</code>; one measurement per row</td>
+              <td><code>kind=measurement</code></td>
+            </tr>
+            <tr>
+              <td>JSON telemetry</td>
+              <td>JSON array of <code>{timestamp, channel, value, unit}</code> plus optional <code>record_id</code></td>
+              <td><code>kind=measurement</code></td>
+            </tr>
+            <tr>
+              <td>JSON Lines logs &amp; traces</td>
+              <td>One object per line: <code>kind</code> (<code>log</code>, <code>trace</code>, or <code>measurement</code>), <code>logger</code> mapped to <code>channel</code>, <code>severity</code>, <code>message</code>, optional <code>attributes</code></td>
+              <td><code>kind</code> as given</td>
+            </tr>
+            <tr>
+              <td>Canonical dataset</td>
+              <td><code>centameta.diagnostic.dataset/1</code> document</td>
+              <td>Validated as-is</td>
+            </tr>
+          </tbody>
+        </table>
+          </div>
+          <p>Canonical record fields: <code>record_id</code>, <code>timestamp</code> (ISO 8601 UTC ending in <code>Z</code>), <code>source_id</code>, <code>source_type</code>, <code>kind</code>, <code>channel</code>, <code>value</code>, <code>unit</code>, <code>severity</code>, <code>message</code>, <code>attributes</code>. Unit registry v1: <code>rpm</code>, <code>degC</code>, <code>V</code>, <code>kPa</code>, <code>%</code>, <code>mm/s</code>, <code>ms</code>, <code>count</code>, <code>km/h</code>, <code>A</code>, <code>Hz</code>; a channel must use one unit across the dataset.</p>
+          <pre><code>{
+  "record_id": "veh-0001",
+  "timestamp": "2026-01-01T00:00:00Z",
+  "source_id": "vehicle-obd-sample",
+  "source_type": "vehicle_obd2_can",
+  "kind": "measurement",
+  "channel": "engine_rpm",
+  "value": 850.0,
+  "unit": "rpm",
+  "severity": null,
+  "message": null,
+  "attributes": {}
+}</code></pre>
+        </div>
+      </details>
+      <details class="more-info">
+        <summary>How does it find odd values?</summary>
+        <div>
+          <p>It uses a robust z-score. For each number channel it finds the median and the median absolute deviation (MAD), which is how far values usually sit from the median. A sample is flagged when <code>|0.6745 × (x − median) / scale| &gt; 4.5</code>, with <code>warn</code> above 4.5 and <code>critical</code> above 8.0.</p>
+          <p>Channels with fewer than 8 samples are skipped. When MAD is zero, scale falls back to 5% of <code>max(|median|, 1.0)</code>. This check does not depend on the rules, so a value that stays high can show up in both lists.</p>
+        </div>
+      </details>
+      <details class="more-info">
+        <summary>How do the rules work?</summary>
+        <div>
+          <p>A measurement rule needs a value past its limit for a set number of samples in a row. A log or trace rule needs a set number of matching records inside a moving time window. Each fault state keeps its code, severity, rule id, first and last seen times, and the id of every record that proves it.</p>
+        </div>
+      </details>
+      <details class="more-info">
+        <summary>How do I read a result?</summary>
+        <div>
+          <p>Each run writes one <code>centameta.diagnostic.result/1</code> JSON document with four parts.</p>
+          <ul class="list">
+            <li><strong>Dataset:</strong> its id, title, and source.</li>
+            <li><strong>Summary:</strong> how many records, fault states, and anomalies there are, the first and last times, and the channels.</li>
+            <li><strong>Fault states:</strong> the code, severity, and rule, when it was first and last seen, and the ids of the records that prove it.</li>
+            <li><strong>Anomalies:</strong> the value seen, the channel's median and MAD, and the score.</li>
+          </ul>
+          <p><a href="/demo/data/results.json">Open the demo's result file</a>, with one result per sample.</p>
+        </div>
+      </details>
+      <details class="more-info">
+        <summary>Why is the answer always the same?</summary>
+        <div>
+          <p>The engine uses no AI language model (LLM), random numbers, network or clock. It needs only the Python 3 standard library. Fault states are sorted by first seen time and code. Anomalies are sorted by time, channel, and record id. Numbers are rounded to 3 decimals, and no field holds the time of the run. So the same input gives the same output, byte for byte.</p>
+        </div>
+      </details>
+      <details class="more-info">
+        <summary>Will it use AI later?</summary>
+        <div>
+          <p>An optional AI summary is on the roadmap. It is not built, and it is not in version 1 or the demo. If we add it, it will read the finished result and show a separate summary with a clear label. It will never touch the raw data, and every fault will still come from the checks above.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- site-footer -->
+<footer class="wrap site-footer">
+  <div class="footer-columns">
+    <div>
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/products/device-creator/">Device Creator</a></li>
+        <li><a href="/products/diagnostic-engine/">Core Diagnostic Engine</a></li>
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Docs</h2>
+      <ul>
+        <li><a href="/dev/">Quick start</a></li>
+        <li><a href="/agent/">Agent guide</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/blogs/">Blog</a></li>
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </div>
+  </div>
+  <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator by another developer.</p>
+</footer>
+<!-- /site-footer -->
+</body>
+</html>

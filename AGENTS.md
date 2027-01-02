@@ -2,8 +2,8 @@
 
 ## What this repo is
 
-The centameta.com static website: landing page, Device Creator agent/dev
-guides, engineering blog, and SEO files, served by GitHub Pages on the
+The centameta.com static website: homepage, product pages and demos, guides,
+engineering blog, and SEO files, served by GitHub Pages on the
 `centameta.com` domain. There is no build step, no package manager, and no
 runtime dependencies — HTML/CSS/JS and plain ESM files are served as-is. See
 `README.md` and `DEPLOY.md`.
@@ -39,7 +39,8 @@ Pages serves the repository root).
   and use no Node builtins so the same files run in a browser and under
   `node --test`.
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`; when adding one, update
-  `blogs/index.html`, `blogs/feed.xml`, and `sitemap.xml` (`DEPLOY.md`).
+  `blogs/index.html`, the three newest posts on the homepage, `blogs/feed.xml`,
+  and `sitemap.xml`. `DEPLOY.md` has the steps. Posts carry no styles of their own.
 - The six-pane playground in `docs/PLAYGROUND_ARCHITECTURE.md` and
   `src/playground/` is superseded and kept for reference. Do not extend it.
   Only the recorded session page at `/playground/` still uses that code. The
@@ -49,8 +50,16 @@ Pages serves the repository root).
   results yet.
 - LabWired is another developer's product. Credit it wherever a page links to
   it, and never present it as ours.
-- Every page has the same menu and footer, fonts from `fonts/fonts.css`, and
+- Every page has the same menu and footer. Edit them only in
+  `tools/site-shell/` and run `python3 tools/site-shell/sync.py`. Run it after
+  adding a page too.
+- Every page uses `fonts/fonts.css`, `brand-theme.css` and `style.css`, and has
   its own link preview tags with a 1200 by 630 picture from `images/og/`.
+- Keep pages easy to follow: one job per page, at most five menu entries, one
+  main button per section, short sentences, no labels in capitals, no text under
+  16px. Put a product's demo in that product's tabs, not in the menu. Put deep
+  detail under "Technical details", not in the way.
+- Colors come from the pairs in `brand-theme.css`. Check light and dark.
 - `CHANGELOG.md` follows Keep a Changelog + SemVer; `VERSION` is the version
   source. See "Versions" below.
 
@@ -76,14 +85,18 @@ site to compare with or go back to, not a delivery.
 
 ## Key files and folders
 
-- `index.html` — landing page; `style.css`, `brand-theme.css` — shared tokens
+- `index.html` — homepage; `style.css`, `brand-theme.css`, `site.js` — shared look
+- `products/` — all products, and one page for each; `contact/` — work with us
 - `agent/` and `agent.txt` — agent guide (HTML + Markdown); `dev/` — developer
   quickstart; `llms.txt` — agent resource index
 - `blogs/` — posts, `blogs/index.html`, `blogs/feed.xml`
-- `product/`, `demo/` — Core Diagnostic Engine overview and read-only demo
-- `preview/` and `src/preview/` — Live Preview (Leptos, WebAssembly) and source
+- `demo/` — the Core Diagnostic Engine's read-only demo; `product/` — forwards
+  from the engine's first address, keep it
+- `preview/` and `src/preview/` — Device Creator's recorded run (Leptos,
+  WebAssembly) and source
 - `playground/`, `src/playground/`, `docs/PLAYGROUND_ARCHITECTURE.md` —
   recorded session page and the superseded playground code and design
+- `tools/site-shell/` — the shared header and footer, and the script that writes them
 - `fonts/`, `images/og/` — brand fonts and link preview pictures
 - `favicon/`, `CNAME`, `.nojekyll`, `robots.txt`, `sitemap.xml`
 

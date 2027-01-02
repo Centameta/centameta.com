@@ -3,69 +3,140 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Live Preview | Centameta</title>
-  <meta name="description" content="Read-only replay of a LabWired node simulation and simulated edge telemetry.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <title>Recorded run | Device Creator | Centameta</title>
+  <meta name="description" content="Step through a recorded run: firmware in the LabWired simulator, then simulated readings on their way to a dashboard.">
   <link rel="canonical" href="https://centameta.com/preview/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Centameta">
   <meta property="og:url" content="https://centameta.com/preview/">
-  <meta property="og:title" content="Live Preview | Centameta">
-  <meta property="og:description" content="Read-only replay of a LabWired node simulation and simulated edge telemetry.">
+  <meta property="og:title" content="Recorded run | Device Creator | Centameta">
+  <meta property="og:description" content="Step through a recorded run: firmware in the LabWired simulator, then simulated readings on their way to a dashboard.">
   <meta property="og:image" content="https://centameta.com/images/og/home.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Centameta. Open source tools for connected devices. Embedded systems, from firmware to fleet.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../favicon.ico">
-  <link rel="preload" href="../fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css">
-  <link rel="stylesheet" href="../brand-theme.css">
-  <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="./preview.css">
-  <link rel="modulepreload" href="./assets/centameta_preview.js">
-  <link rel="preload" href="./assets/centameta_preview_bg.wasm" as="fetch" type="application/wasm" crossorigin>
-  <link rel="preload" href="./demo.json" as="fetch" type="application/json" crossorigin>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/brand-theme.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+  <link rel="stylesheet" href="/preview/preview.css">
+  <link rel="modulepreload" href="/preview/assets/centameta_preview.js">
+  <link rel="preload" href="/preview/assets/centameta_preview_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="/preview/demo.json" as="fetch" type="application/json" crossorigin>
 </head>
 <body class="preview-page">
-  <p id="preview-loading" role="status">Loading Live Preview…</p>
-  <noscript>Live Preview needs JavaScript and WebAssembly to play the local recording.</noscript>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/logo_basic.png" width="32" height="32" alt=""><span>Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary aria-current="true">Products</summary>
+      <div class="products-panel">
+        <a href="/products/device-creator/">Device Creator <span>Build a connected device, from circuit to dashboard</span></a>
+        <a href="/products/diagnostic-engine/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+        <a href="/products/">Compare all products</a>
+      </div>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a href="/blogs/">Blog</a>
+  </nav>
+  <a class="button" href="/contact/">Contact</a>
+</header>
+<!-- /site-header -->
+
+<nav class="tabs" aria-label="Device Creator">
+  <div class="wrap">
+    <strong>Device Creator</strong>
+    <a href="/products/device-creator/">Overview</a>
+    <a href="/preview/" aria-current="page">Recorded run</a>
+    <a href="/dev/">Quick start</a>
+  </div>
+</nav>
+
+<div id="preview">
+  <p class="wrap" id="preview-loading" role="status">Loading the recorded run…</p>
+  <noscript><p class="wrap">This page needs JavaScript and WebAssembly to play the recording.</p></noscript>
+</div>
+
+<!-- site-footer -->
+<footer class="wrap site-footer">
+  <div class="footer-columns">
+    <div>
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/products/device-creator/">Device Creator</a></li>
+        <li><a href="/products/diagnostic-engine/">Core Diagnostic Engine</a></li>
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Docs</h2>
+      <ul>
+        <li><a href="/dev/">Quick start</a></li>
+        <li><a href="/agent/">Agent guide</a></li>
+        <li><a href="https://github.com/Centameta/nixy-edge">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/blogs/">Blog</a></li>
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </div>
+  </div>
+  <p class="credit">Our simulations run on <a href="https://github.com/w1ne/labwired-core">LabWired</a>, an open source simulator by another developer.</p>
+</footer>
+<!-- /site-footer -->
   <script type="module">
+    const holder = document.getElementById("preview");
     const loading = document.getElementById("preview-loading");
 
-    // The header and intro are compiled into the WebAssembly file. These edits
-    // match src/preview/src/ui.rs and can go once that file is rebuilt.
-    function updateShell() {
-      const modes = document.querySelector(".modes");
-      if (!modes || modes.querySelector('[href="../demo/"]')) return;
-      for (const [href, label] of [["../demo/", "Demo"], ["../product/", "Product"]]) {
-        const link = document.createElement("a");
-        link.href = href;
-        link.textContent = label;
-        modes.append(link);
+    // The WebAssembly file adds its own header, intro and footer to the end
+    // of the body. Keep its main part, put it between the site's header and
+    // footer, and give it this page's title and text.
+    function placePreview() {
+      const main = document.querySelector("main.preview");
+      for (const part of [...document.body.children]) {
+        if (part.matches("body > main.preview ~ .site-footer, .frame.site-header, .skip[href='#main'] ~ .skip")) part.remove();
       }
-      const playground = document.querySelector('.site-links [href^="https://app.labwired.com"]');
-      const hint = document.createElement("span");
-      hint.className = "visually-hidden";
-      hint.textContent = " (another company's site, opens in a new tab)";
-      playground.replaceChildren("LabWired Playground", hint);
-      document.querySelector('.site-links [href="../#blog"]').href = "../blogs/";
-      document.querySelector(".preview-hero .subtitle").textContent =
-        "A recording you can step through. The firmware ran in LabWired, an open source simulator made by another developer. The edge and cloud data is simulated.";
+      main.classList.replace("frame", "wrap");
+      main.querySelector(".eyebrow")?.remove();
+      main.querySelector("h1").textContent = "Watch a recorded run";
+      main.querySelector(".subtitle").textContent =
+        "Press Play. First a chip starts up and prints its output. It ran in LabWired, an open source simulator by another developer. Then sample readings go through a gateway to a dashboard. That data is simulated.";
+      const note = main.querySelector(".replay-note");
+      if (note) note.textContent = "This is a recording on this page. No real device or service is connected.";
+      holder.replaceChildren(main);
     }
 
     try {
-      const {default: init, start} = await import("./assets/centameta_preview.js");
-      const response = await fetch("./demo.json");
+      const { default: init, start } = await import("/preview/assets/centameta_preview.js");
+      const response = await fetch("/preview/demo.json");
       if (!response.ok) throw new Error(`Scenario request failed: ${response.status}`);
       await init();
       start(await response.text());
-      loading.remove();
-      updateShell();
+      placePreview();
     } catch (error) {
       loading.setAttribute("role", "alert");
-      loading.textContent = "Live Preview could not load its browser assets.";
-      console.error("Live Preview initialization failed", error);
+      loading.textContent = "The recorded run could not load.";
+      console.error("Recorded run failed to start", error);
     }
   </script>
 </body>
