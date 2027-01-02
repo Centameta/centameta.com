@@ -77,7 +77,7 @@ site to compare with or go back to, not a delivery.
 
 ## Key files and folders
 
-- `index.html` — landing page; `style.css`, `brand-theme.css` — shared tokens
+- `index.html` — landing page (its ball and bars game is in `game.js`); `style.css`, `brand-theme.css` — shared tokens
 - `agent/` and `agent.txt` — agent guide (HTML + Markdown); `dev/` — developer
   quickstart; `llms.txt` — agent resource index
 - `blogs/` — posts, `blogs/index.html`, `blogs/feed.xml`

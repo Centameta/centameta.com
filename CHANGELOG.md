@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- 2027-01-02 — On phones and tablets the two red bars stay at the top and bottom of the screen, and a larger, brighter ball passes between them in view every 5 seconds. It moves with `left` and `top` in percent again, as it first did, instead of the container units added on 2026-12-29. Computer screens are unchanged.
+- 2027-01-02 — The homepage has its original ball and bars game back ([`game.js`](./game.js)), with the logic, speeds, sizes and colours it had until 2026-12-17: each bar slides to catch the ball, and the place where it lands changes the ball's angle. The top bar sits in the header under the logo, the bottom bar in the footer. Each hit plays the device-to-dashboard drawing again. It replaces the CSS animation.
 
 ## [0.2.0] - 2026-12-30
 

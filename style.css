@@ -26,58 +26,44 @@ p { margin: 0; }
     var(--brand-panel);
 }
 .hero-copy { padding: clamp(.25rem, 2vw, 1.5rem) 0; }
-.with-signal { position: relative; }
-.signal-overlay {
-  --signal-cycle: 26s;
+/* The ball and bars. game.js moves them, with transform so the browser never counts it as a layout shift. */
+.with-game { position: relative; }
+.breakout-overlay {
   position: absolute;
-  inset: 4.8rem 0 0;
+  inset: 0;
   z-index: 1;
-  container-type: size;
-  overflow: hidden;
+  width: min(100%, 85rem + 56px);
+  margin-inline: auto;
   pointer-events: none;
+  overflow: hidden;
   opacity: .72;
 }
-/* Moved with translate and transform, not left and top, so the browser never counts it as a layout shift. */
-.signal-ball, .signal-bar { position: absolute; left: 0; translate: calc(44cqw - 50%) 0; }
-.signal-ball {
-  top: 0;
-  transform: translateY(50cqh);
+.breakout-bar, .breakout-ball { position: absolute; top: 0; left: 0; will-change: transform; }
+.breakout-bar {
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(191, 67, 66, .25), rgba(191, 67, 66, .95), rgba(191, 67, 66, .25));
+  box-shadow: 0 0 10px rgba(191, 67, 66, .42);
+}
+.breakout-bar.top { width: 240px; }
+.breakout-bar.bottom { width: 140px; }
+.breakout-ball {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffd9d8, #ff7f7c 35%, var(--accent-red) 75%);
-  box-shadow: 0 0 14px var(--accent-red);
+  background: radial-gradient(circle at 35% 35%, #ffd9d8 0%, #ff7f7c 34%, #bf4342 72%, #8f2f2f 100%);
+  box-shadow: 0 0 14px rgba(191, 67, 66, .52), 0 0 2px rgba(255, 255, 255, .45) inset;
 }
-.signal-bar { height: 2px; transform: translateY(-50%); border-radius: 999px; background: linear-gradient(90deg, #bf434244, #ff7f7c, #bf434244); box-shadow: 0 0 8px #bf434288; }
-.signal-bar-top { top: 12px; width: min(36%, 240px); }
-.signal-bar-bottom { top: calc(100% - 12px); width: min(24%, 140px); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .signal-bar { animation: signal-track var(--signal-cycle) linear infinite; }
-  .signal-ball { animation: signal-track var(--signal-cycle) linear infinite, signal-bounce calc(var(--signal-cycle) / 2) linear infinite; }
+@media (max-width: 980px) {
+  .breakout-overlay { opacity: .52; }
+  .breakout-bar.top { width: 210px; }
+  .breakout-bar.bottom { width: 124px; }
+}
+@media (max-width: 640px) {
+  .breakout-bar.top { width: 124px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .signal-overlay { display: none; }
-}
-@keyframes signal-bounce {
-  0%, 100% { transform: translateY(13px); }
-  50% { transform: translateY(calc(100cqh - 22px)); }
-}
-@keyframes signal-bounce-screen {
-  0%, 100% { top: 12px; }
-  50% { top: calc(100% - 12px); }
-}
-@keyframes signal-track-screen {
-  0%, 100% { left: 24%; }
-  25% { left: 66%; }
-  50% { left: 80%; }
-  75% { left: 37%; }
-}
-@keyframes signal-track {
-  0%, 100% { translate: calc(24cqw - 50%) 0; }
-  25% { translate: calc(66cqw - 50%) 0; }
-  50% { translate: calc(80cqw - 50%) 0; }
-  75% { translate: calc(37cqw - 50%) 0; }
+  .breakout-overlay { display: none; }
 }
 
 .eyebrow, .card-index, .path-heading span { font: 1rem/1.5 var(--brand-body); }
@@ -207,18 +193,6 @@ code { font: .92rem/1.6 var(--mono); }
 
 @media (max-width: 56rem) {
   .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 56rem), (pointer: coarse) {
-  /* A phone page is many screens long, so here the two bars stay at the edges of
-     the screen and the ball always crosses in view. svh leaves room for the browser's own bars.
-     Moved with left and top in percent: plain steps that do not rely on container units. */
-  .signal-overlay { --signal-cycle: 20s; position: fixed; inset: 0; height: 100svh; container-type: normal; opacity: 1; }
-  .signal-ball, .signal-bar { left: 44%; translate: none; transform: translate(-50%, -50%); animation-name: signal-track-screen; }
-  .signal-bar { height: 3px; }
-  .signal-bar-top { top: 4px; }
-  .signal-bar-bottom { top: calc(100% - 4px); }
-  .signal-ball { top: 50%; width: 12px; height: 12px; animation-name: signal-track-screen, signal-bounce-screen; }
 }
 
 @media (max-width: 40rem) {
