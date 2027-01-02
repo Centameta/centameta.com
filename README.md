@@ -40,7 +40,7 @@ Centameta builds tools for connected devices: circuit design, firmware simulatio
 
 ## Channels
 
-[GitHub](https://github.com/centameta) · [LinkedIn](https://www.linkedin.com/company/centameta) · [Engineering Blog](https://centameta.com/blogs/)
+[GitHub](https://github.com/Centameta) · [LinkedIn](https://www.linkedin.com/company/centameta) · [Discord](https://discord.gg/mF3qkVnHtY) · [Reddit](https://www.reddit.com/r/centameta/) · [YouTube](https://www.youtube.com/@centameta) · [Instagram](https://www.instagram.com/centameta/) · [X / Twitter](https://x.com/centameta) · [Hugging Face](https://huggingface.co/Centameta) · [Engineering Blog](https://centameta.com/blogs/)
 
 ---
 
