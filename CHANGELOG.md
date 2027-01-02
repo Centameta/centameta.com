@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 2027-01-01 — Blog post: "nixy-edge v0.2.0: the first tagged release" ([`blogs/2027/01/01_nixy-edge-v0-2-0.html`](./blogs/2027/01/01_nixy-edge-v0-2-0.html)).
 - 2027-01-01 — Dev-only link preview card tool ([`tools/og-card/make_og_card.py`](./tools/og-card/README.md)): draws a 1200 by 630 card for a new post from the shared template and the site's Sora font.
-- 2027-01-02 — Shared header, Products menu and footer: [`menu.css`](./menu.css), [`site.js`](./site.js) and the dev-only [`tools/site-shell/sync.py`](./tools/site-shell/sync.py), which writes them into every page. The **Page check** workflow fails when a page lacks them.
+- 2027-01-02 — Shared header, Products menu and footer: [`menu.css`](./menu.css), [`site.js`](./site.js) and the dev-only [`tools/site-shell/sync.py`](./tools/site-shell/sync.py), which writes them into every page. `tools/page-check/check.sh` fails when a page lacks them.
 
 ### Changed
 

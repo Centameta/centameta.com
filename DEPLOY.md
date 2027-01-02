@@ -73,8 +73,8 @@ HTML/CSS with no scripts, links to the [demo](./demo/), and shares `brand-theme.
 - Blog posts live under `blogs/YYYY/MM/DD_slug.html`. To add one, copy the
   newest post. Keep the `site-header` and `site-footer` comments and the
   links to `menu.css` and `blogs/post.css`, and add no `<style>` block. Then
-  run `python3 tools/site-shell/sync.py`. The Page check workflow fails when a
-  page lacks the shared header or footer, or has an old one.
+  run `python3 tools/site-shell/sync.py`. `tools/page-check/check.sh` fails
+  when a page lacks the shared header or footer, or has an old one.
 - Update `blogs/index.html` when adding posts, and the newest two on the
   homepage. The list is plain HTML.
 - Give each new page its own link preview tags. The 1200 by 630 pictures in
