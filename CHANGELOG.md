@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 2027-01-02 — One menu on every page: the Human, Dev and Agent tabs on their own, and apart from them Products (Device Creator with its Live Preview, Core Diagnostic Engine with its demo), Blog and Contact. The homepage keeps its look, drawing and moving signal, with shorter text, two product cards and larger type. It holds the Human view only; the terminal and agent parts are on the Dev and Agent pages. All addresses stay the same.
 - 2027-01-02 — The engine page puts the output right after the rules, and folds the input format and the planned summary layer. Blog posts share [`blogs/post.css`](./blogs/post.css) in place of a style block in each post.
 
+### Fixed
+
+- 2027-01-02 — On phones and tablets the two red bars stay at the top and bottom of the screen, and a larger, brighter ball passes between them in view every 5 seconds. It moves with `left` and `top` in percent again, as it first did, instead of the container units added on 2026-12-29. Computer screens are unchanged.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

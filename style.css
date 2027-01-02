@@ -63,6 +63,16 @@ p { margin: 0; }
   0%, 100% { transform: translateY(13px); }
   50% { transform: translateY(calc(100cqh - 22px)); }
 }
+@keyframes signal-bounce-screen {
+  0%, 100% { top: 12px; }
+  50% { top: calc(100% - 12px); }
+}
+@keyframes signal-track-screen {
+  0%, 100% { left: 24%; }
+  25% { left: 66%; }
+  50% { left: 80%; }
+  75% { left: 37%; }
+}
 @keyframes signal-track {
   0%, 100% { translate: calc(24cqw - 50%) 0; }
   25% { translate: calc(66cqw - 50%) 0; }
@@ -199,18 +209,21 @@ code { font: .92rem/1.6 var(--mono); }
   .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 56rem) {
-  .signal-overlay { top: 8rem; }
-}
-
-@media (max-width: 44rem) {
-  .signal-overlay { top: 9.9rem; }
+@media (max-width: 56rem), (pointer: coarse) {
+  /* A phone page is many screens long, so here the two bars stay at the edges of
+     the screen and the ball always crosses in view. svh leaves room for the browser's own bars.
+     Moved with left and top in percent: plain steps that do not rely on container units. */
+  .signal-overlay { --signal-cycle: 20s; position: fixed; inset: 0; height: 100svh; container-type: normal; opacity: 1; }
+  .signal-ball, .signal-bar { left: 44%; translate: none; transform: translate(-50%, -50%); animation-name: signal-track-screen; }
+  .signal-bar { height: 3px; }
+  .signal-bar-top { top: 4px; }
+  .signal-bar-bottom { top: calc(100% - 4px); }
+  .signal-ball { top: 50%; width: 12px; height: 12px; animation-name: signal-track-screen, signal-bounce-screen; }
 }
 
 @media (max-width: 40rem) {
   /* One drawing for each step keeps the phone page short. */
   .path-stage > svg + svg { display: none; }
-  .signal-overlay { --signal-cycle: 44s; }
   .path-grid, .pillars, .entry-grid, .help-grid { grid-template-columns: minmax(0, 1fr); }
   .hero { padding: 1.25rem; }
   .path-stage:not(:last-child)::after, .path-stage:nth-child(2)::after {
