@@ -47,6 +47,10 @@ Pages serves the repository root).
 - Only claim what a public repository or page can show. Say when something is
   a simulation, a plan or a made-up sample. `nixy-edge` has no hardware
   results yet.
+- Keep the CAN bus in the homepage drawing. Most vehicles and industrial
+  machines that Centameta works toward use CAN. `nixy-edge` uses a serial link
+  today, so keep the "Drawing with sample values" label and the line under it.
+- Keep every social link in the shared footer (`tools/site-shell/footer.html`).
 - LabWired is another developer's product. Credit it wherever a page links to
   it, and never present it as ours.
 - Every page has the same menu and footer (edit `tools/site-shell/*.html`, then

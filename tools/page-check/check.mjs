@@ -389,11 +389,11 @@ if (!skip.has('links')) {
   const broken = [];
   await checker.check({
     path: `${BASE}/`, recurse: true, concurrency: 8, timeout: 15000,
-    // LinkedIn answers automated checks with status 999, so it is skipped.
+    // LinkedIn, Instagram, Reddit and X turn automated checks away, so they are skipped.
     // Links to a reader's own machine (such as a local dev server in a guide)
     // can't be checked from here, so they are skipped too.
     linksToSkip: flag('external')
-      ? ['mailto:', 'tel:', 'linkedin\\.com', `^https?://(localhost|127\\.0\\.0\\.1)(?!:${server.address().port})`]
+      ? ['mailto:', 'tel:', 'linkedin\\.com', 'instagram\\.com', 'reddit\\.com', '^https://x\\.com/', `^https?://(localhost|127\\.0\\.0\\.1)(?!:${server.address().port})`]
       : [`^(?!${BASE.replace(/[.]/g, '\\.')})`, 'mailto:', 'tel:'],
   }).then((r) => {
     for (const l of r.links) if (l.state === 'BROKEN') broken.push({ url: l.url, from: l.parent, status: l.status });
