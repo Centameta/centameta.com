@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="brand-theme.css">
   <link rel="stylesheet" href="/menu.css">
   <script src="/site.js" defer></script>
+  <script src="/game.js" defer></script>
   <link rel="stylesheet" href="style.css">
   <link rel="alternate" type="text/plain" title="Device Creator agent guide" href="agent.txt">
   <link rel="alternate" type="application/rss+xml" title="Centameta Engineering Blog" href="blogs/feed.xml">
@@ -61,7 +62,7 @@
     gtag('config', 'G-28RB8RRKD5');
   </script>
 </head>
-<body class="with-signal">
+<body class="with-game">
 <!-- site-header -->
 <a class="skip" href="#main">Skip to content</a>
 <header class="frame site-header">
@@ -393,27 +394,15 @@
   <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
 </footer>
 <!-- /site-footer -->
-  <div class="frame signal-overlay" aria-hidden="true">
-    <span class="signal-bar signal-bar-top"></span>
-    <span class="signal-bar signal-bar-bottom"></span>
-    <span class="signal-ball"></span>
+  <div class="breakout-overlay" aria-hidden="true">
+    <div class="breakout-bar top"></div>
+    <div class="breakout-bar bottom"></div>
+    <div class="breakout-ball"></div>
   </div>
   <script>
     // Older links to these two parts of the homepage open their own pages.
     const moved = { "#dev": "/dev/", "#agent": "/agent/" }[location.hash];
     if (moved) location.replace(moved);
-
-    const simulationTraces = document.querySelectorAll('.scope-traces, .scope-cursor, .link-packet, .telemetry-pulse, .dashboard-trace');
-    document.querySelector('.signal-ball').addEventListener('animationiteration', (event) => {
-      if (!event.animationName.startsWith('signal-bounce')) return;
-
-      for (const trace of simulationTraces) {
-        for (const animation of trace.getAnimations()) {
-          animation.currentTime = 0;
-          animation.play();
-        }
-      }
-    });
   </script>
 </body>
 </html>
