@@ -22,36 +22,46 @@
   <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="../brand-theme.css">
+  <link rel="stylesheet" href="/menu.css">
+  <script src="/site.js" defer></script>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./product.css">
 </head>
 <body class="product-page">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="frame site-header">
-    <a class="brand" href="../">
-      <img class="brand-mark" src="../logo_basic.png" width="36" height="36" alt="">
-      <span class="brand-name">Centameta</span>
-    </a>
-    <nav class="modes" aria-label="Ways to explore">
-      <a href="../#human">Human</a>
-      <a href="../agent/">Agent</a>
-      <a href="../dev/">Dev</a>
-      <a href="../preview/">Live Preview</a>
-      <a href="../demo/">Demo</a>
-      <a href="./" aria-current="page">Product</a>
-    </nav>
-    <nav class="site-links" aria-label="Centameta resources">
-      <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">LabWired Playground<span class="visually-hidden"> (another company's site, opens in a new tab)</span></a>
-      <a href="../blogs/">Blog</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="frame site-header">
+  <a class="brand" href="/"><img class="brand-mark" src="/logo_basic.png" width="36" height="36" alt=""><span class="brand-name">Centameta</span></a>
+  <nav class="modes" aria-label="Ways to explore">
+    <a href="/#human">Human</a>
+    <a href="/dev/">Dev</a>
+    <a href="/agent/">Agent</a>
+  </nav>
+  <nav class="site-nav" aria-label="Products, blog and contact">
+    <details class="products-menu">
+      <summary aria-current="true">Products</summary>
+      <div class="products-panel">
+        <div>
+          <a class="product-name" href="/#device-creator">Device Creator <span>Build a connected device</span></a>
+          <a href="/preview/">Live Preview</a>
+        </div>
+        <div>
+          <a class="product-name" href="/product/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+          <a href="/demo/">Demo</a>
+        </div>
+      </div>
+    </details>
+    <a href="/blogs/">Blog</a>
+    <a href="/#work-with-us">Contact</a>
+  </nav>
+</header>
+<!-- /site-header -->
 
   <main class="frame" id="main">
     <section class="product-hero" aria-labelledby="product-title">
-      <p class="eyebrow"><span class="indicator"></span> Core Diagnostic Engine / Product overview</p>
-      <h1 id="product-title">From raw telemetry to <em>deterministic fault states.</em></h1>
-      <p class="lede">Centameta's Core Diagnostic Engine finds faults in machine data. It reads sensor data (telemetry), logs, and traces from CSV and JSON files and puts them all in one record format. Then it runs two checks: a fixed rule table and a baseline that spots odd values. No AI language model (LLM) touches the raw data. The same input always gives the exact same output, byte for byte. That is what deterministic means here.</p>
+      <p class="eyebrow"><span class="indicator"></span> Core Diagnostic Engine</p>
+      <h1 id="product-title">Find faults in <em>machine data.</em></h1>
+      <p class="lede">It reads sensor data, logs and traces from CSV and JSON files. Then it runs two checks: fixed rules, and a baseline that spots odd values. No AI model touches the data, so the same input always gives the same output.</p>
       <div class="hero-actions">
         <a class="button" href="../demo/">Open the read-only demo <span aria-hidden="true">→</span></a>
         <a class="button button-secondary" href="#rules-title">See the rule table <span aria-hidden="true">↓</span></a>
@@ -60,27 +70,27 @@
     </section>
 
     <section class="section" aria-labelledby="pipeline-title">
-      <p class="eyebrow">01 / Pipeline</p>
+      <p class="eyebrow">Pipeline</p>
       <h2 id="pipeline-title">Four fixed steps.</h2>
       <p class="lede">Every run takes the same path, from a raw file to a versioned JSON file.</p>
       <ol class="pipeline">
         <li class="pipeline-step">
-          <p class="step-index">01 / Load + validate</p>
+          <p class="step-index">1. Load and check</p>
           <h3>Turn each file into standard records</h3>
           <p>Small loaders read CSV telemetry, JSON telemetry, and JSON Lines logs or traces into the <code>centameta.diagnostic.record/1</code> model. A check then rejects bad input: repeated record ids, times not in UTC, unknown units, more than one unit on a channel, and attributes that are not single values.</p>
         </li>
         <li class="pipeline-step">
-          <p class="step-index">02 / Fixed rules</p>
+          <p class="step-index">2. Fixed rules</p>
           <h3>Check the fixed rule table</h3>
           <p>For measurements, a rule fires when a value stays past a limit for several samples in a row. For logs and traces, a rule fires when enough matching records land inside a moving time window. Each match becomes a fault state. It notes when the fault was first and last seen, and the ids of the records that prove it.</p>
         </li>
         <li class="pipeline-step">
-          <p class="step-index">03 / Anomaly baseline</p>
+          <p class="step-index">3. Anomaly baseline</p>
           <h3>Score each channel against its own median</h3>
           <p>A separate baseline, called a robust z-score, runs on every measurement channel with at least 8 samples. It marks a sample as an anomaly when <code>|score| &gt; 4.5</code>. It needs no fixed limit for each channel.</p>
         </li>
         <li class="pipeline-step">
-          <p class="step-index">04 / Emit</p>
+          <p class="step-index">4. Emit</p>
           <h3>One versioned result document</h3>
           <p>The engine writes one <code>centameta.diagnostic.result/1</code> JSON document with a summary, fault states, and anomalies. Lists and keys are sorted. Numbers are rounded to 3 decimals. No field holds the time of the run.</p>
         </li>
@@ -88,22 +98,22 @@
     </section>
 
     <section class="section" aria-labelledby="engine-title">
-      <p class="eyebrow">02 / Core engine</p>
+      <p class="eyebrow">Core engine</p>
       <h2 id="engine-title">Fixed rules for known faults. A baseline for the rest.</h2>
       <div class="pillars">
         <article class="pillar">
-          <p class="card-index">01 <span>Rules</span></p>
+          <p class="card-index"><span>Rules</span></p>
           <h3>Threshold and window rules</h3>
           <p>A fixed rule table, sorted by source type. A measurement rule needs a value past its limit for a set number of samples in a row. A log or trace rule needs a set number of matching records inside a time window. Each fault state keeps its code, severity, rule id, first and last seen times, and the id of every record that proves it.</p>
         </article>
         <article class="pillar">
-          <p class="card-index">02 <span>Baseline</span></p>
+          <p class="card-index"><span>Baseline</span></p>
           <h3>Data-driven robust z-score</h3>
           <p>For each number channel, the baseline finds the median and the median absolute deviation (MAD), which is how far values usually sit from the median. A sample is flagged when <code>|0.6745 × (x − median) / scale| &gt; 4.5</code>, with <code>warn</code> above 4.5 and <code>critical</code> above 8.0. Channels with fewer than 8 samples are skipped.</p>
           <p>When MAD is zero, scale falls back to 5% of <code>max(|median|, 1.0)</code>. The baseline does not depend on the rule table, so a value that stays high can show up in both outputs.</p>
         </article>
         <article class="pillar">
-          <p class="card-index">03 <span>Same result every time</span></p>
+          <p class="card-index"><span>Same result every time</span></p>
           <h3>No LLM, randomness, network, or wall clock</h3>
           <p>The engine is an offline command-line tool (CLI) that uses only the Python 3 standard library. Fault states are sorted by first seen time and code. Anomalies are sorted by time, channel, and record id. The same input always gives the exact same output, so the saved "golden" result files in the repository lock in the exact findings.</p>
         </article>
@@ -171,9 +181,40 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="schema-title">
-      <p class="eyebrow">03 / Input</p>
-      <h2 id="schema-title">One schema for telemetry, logs, and traces.</h2>
+    <section class="section" aria-labelledby="explore-title">
+      <p class="eyebrow">Inspect it</p>
+      <h2 id="explore-title">See the output, then learn to read it.</h2>
+      <div class="entry-grid">
+        <article class="entry">
+          <p class="card-index"><span>Demo</span> Read-only · static</p>
+          <h3>Pick a sample dataset.</h3>
+          <p>The demo at <code>centameta.com/demo/</code> shows the engine's saved output for three made-up sample datasets. Each view shows the dataset summary, the fault-state table, and the anomaly table, taken straight from <code>demo/data/results.json</code>.</p>
+          <ul>
+            <li>Vehicle OBD-II/CAN (CSV telemetry): <code>COOLANT_OVERHEAT</code> critical, <code>BATTERY_LOW</code> warn, and an <code>intake_pressure</code> spike.</li>
+            <li>Industrial sensor (JSON telemetry): <code>BEARING_WEAR_SUSPECTED</code> warn, <code>BEARING_OVERHEAT</code> critical, <code>LINE_PRESSURE_LOW</code> critical, and a <code>tank_level</code> drop.</li>
+            <li>Server error log (JSON Lines logs and traces): <code>ELEVATED_ERROR_RATE</code> critical, <code>UPSTREAM_TIMEOUT_BURST</code> warn, <code>DISK_FULL</code> critical, and an <code>http_p99_latency_ms</code> spike.</li>
+          </ul>
+          <a class="text-link" href="../demo/">Open centameta.com/demo/ <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="entry">
+          <p class="card-index"><span>Output</span> <code>centameta.diagnostic.result/1</code></p>
+          <h3>How to read a result.</h3>
+          <p>Each run writes one JSON file. It has four parts:</p>
+          <ul>
+            <li><strong>Dataset:</strong> its id, title, and source.</li>
+            <li><strong>Summary:</strong> how many records, fault states, and anomalies there are, the first and last times, and the channels.</li>
+            <li><strong>Fault states:</strong> the code, severity, and rule, when it was first and last seen, and the ids of the records that prove it.</li>
+            <li><strong>Anomalies:</strong> the value seen, the channel's median and MAD, and the score.</li>
+          </ul>
+          <a class="text-link" href="../demo/data/results.json">Open the demo's result file, one result per sample <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="details-title">
+      <h2 id="details-title">More details</h2>
+      <details class="more-info">
+        <summary>Input formats and the standard record</summary>
       <p class="lede">Small loaders turn each raw format into one standard record. The engine only sees records that passed the checks. Every record has the same fields, whether it came from a sensor sample, a log line, or an error trace.</p>
       <div class="table-wrap">
         <table class="spec-table">
@@ -223,46 +264,14 @@
   "message": null,
   "attributes": {}
 }</code></pre>
-    </section>
-
-    <section class="section" aria-labelledby="llm-title">
-      <p class="eyebrow">04 / Optional layer</p>
-      <div class="future-layer">
-        <p class="layer-tag">Future · optional · not in v1 or the demo</p>
-        <h2 id="llm-title">Hybrid LLM summary layer</h2>
+      </details>
+      <details class="more-info">
+        <summary>A later idea: summaries written by an AI model</summary>
+        <div class="future-layer">
         <p>The roadmap lists an optional Hybrid LLM summary view. It is not built in v1 and is not part of the demo. The engine and demo ship no LLM call, API key, prompt, or placeholder for it.</p>
         <p>If it is added later, it will read the finished <code>centameta.diagnostic.result/1</code> document and show a separate summary with a clear label. It will never touch the raw data. Every fault state and anomaly will still come from the fixed rules and the robust z-score baseline.</p>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="explore-title">
-      <p class="eyebrow">05 / Inspect it</p>
-      <h2 id="explore-title">See the output, then learn to read it.</h2>
-      <div class="entry-grid">
-        <article class="entry">
-          <p class="card-index"><span>Demo</span> Read-only · static</p>
-          <h3>Pick a sample dataset.</h3>
-          <p>The demo at <code>centameta.com/demo/</code> shows the engine's saved output for three made-up sample datasets. Each view shows the dataset summary, the fault-state table, and the anomaly table, taken straight from <code>demo/data/results.json</code>.</p>
-          <ul>
-            <li>Vehicle OBD-II/CAN (CSV telemetry): <code>COOLANT_OVERHEAT</code> critical, <code>BATTERY_LOW</code> warn, and an <code>intake_pressure</code> spike.</li>
-            <li>Industrial sensor (JSON telemetry): <code>BEARING_WEAR_SUSPECTED</code> warn, <code>BEARING_OVERHEAT</code> critical, <code>LINE_PRESSURE_LOW</code> critical, and a <code>tank_level</code> drop.</li>
-            <li>Server error log (JSON Lines logs and traces): <code>ELEVATED_ERROR_RATE</code> critical, <code>UPSTREAM_TIMEOUT_BURST</code> warn, <code>DISK_FULL</code> critical, and an <code>http_p99_latency_ms</code> spike.</li>
-          </ul>
-          <a class="text-link" href="../demo/">Open centameta.com/demo/ <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="entry">
-          <p class="card-index"><span>Output</span> <code>centameta.diagnostic.result/1</code></p>
-          <h3>How to read a result.</h3>
-          <p>Each run writes one JSON file. It has four parts:</p>
-          <ul>
-            <li><strong>Dataset:</strong> its id, title, and source.</li>
-            <li><strong>Summary:</strong> how many records, fault states, and anomalies there are, the first and last times, and the channels.</li>
-            <li><strong>Fault states:</strong> the code, severity, and rule, when it was first and last seen, and the ids of the records that prove it.</li>
-            <li><strong>Anomalies:</strong> the value seen, the channel's median and MAD, and the score.</li>
-          </ul>
-          <a class="text-link" href="../demo/data/results.json">Open the demo's result file, one result per sample <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
+        </div>
+      </details>
     </section>
 
     <section class="product-footnote" aria-labelledby="scope-title">
@@ -274,26 +283,28 @@
     </section>
   </main>
 
-  <footer class="frame site-footer">
-    <div class="footer-columns">
-      <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Contact</h2>
-        <ul class="channel-list">
-          <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
-          <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
-          <li>San Francisco, California</li>
-        </ul>
-      </section>
-      <section aria-labelledby="channels-title">
-        <h2 id="channels-title">Channels</h2>
-        <ul class="channel-list">
-          <li><a href="https://github.com/centameta">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
-          <li><a href="../blogs/">Engineering blog</a></li>
-        </ul>
-      </section>
-    </div>
-    <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
-  </footer>
+<!-- site-footer -->
+<footer class="frame site-footer">
+  <div class="footer-columns">
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <ul class="channel-list">
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </section>
+    <section aria-labelledby="channels-title">
+      <h2 id="channels-title">Channels</h2>
+      <ul class="channel-list">
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+        <li><a href="/blogs/">Engineering blog</a></li>
+      </ul>
+    </section>
+  </div>
+  <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
+</footer>
+<!-- /site-footer -->
 </body>
 </html>

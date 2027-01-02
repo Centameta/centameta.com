@@ -1,0 +1,54 @@
+/* The header, Products menu and footer that every page shares.
+   Their HTML is in tools/site-shell. Colors and fonts: brand-theme.css. */
+.frame { width: min(94%, 85rem); margin-inline: auto; }
+.skip { position: absolute; top: .75rem; left: .75rem; z-index: 6; padding: .6rem; background: var(--bg); color: var(--ink); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+.site-header { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .75rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--line); font: 1rem/1.5 var(--brand-body); }
+.site-header .brand { display: inline-flex; gap: .65rem; align-items: center; justify-self: start; color: var(--ink); text-decoration: none; }
+.brand-mark { display: block; flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 0 14px rgba(223, 198, 145, .24)); }
+.brand-name { font: .92rem var(--brand-wordmark); letter-spacing: .12em; text-transform: uppercase; }
+.modes { display: flex; border: 1px solid var(--line); border-radius: .5rem; overflow: clip; }
+.modes a { padding: .55rem 1.15rem; color: var(--ink); text-align: center; text-decoration: none; }
+.modes a + a { border-left: 1px solid var(--line); }
+.modes a:hover, .modes a[aria-current] { background: var(--glass); color: var(--champagne); }
+.modes a[aria-current] { box-shadow: inset 0 -2px var(--gold); }
+.site-header .modes a:focus-visible { outline-offset: -3px; }
+.site-nav { display: flex; align-items: center; justify-self: end; gap: 1.9rem; }
+.site-nav a, .site-nav summary { padding-block: .45rem; color: var(--ink); text-decoration: none; cursor: pointer; }
+.site-nav a:hover, .site-nav summary:hover, .site-nav [aria-current], .products-menu[open] summary { color: var(--champagne); }
+.site-nav > [aria-current], .products-menu > [aria-current] { box-shadow: inset 0 -2px var(--gold); }
+.site-header a:focus-visible, .site-header summary:focus-visible, .site-footer a:focus-visible { outline: 2px solid var(--champagne); outline-offset: 4px; }
+
+.products-menu { position: relative; }
+.products-menu summary { list-style: none; }
+.products-menu summary::-webkit-details-marker { display: none; }
+.products-menu summary::after { content: ""; display: inline-block; width: .4em; height: .4em; margin: 0 .1em .2em .5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.products-menu[open] summary::after { margin-bottom: -.05em; transform: rotate(-135deg); }
+.products-panel { position: absolute; top: calc(100% + .6rem); right: -1rem; width: min(21rem, 100vw - 2rem); border: 1px solid var(--line); border-radius: 1rem; background: #191b21; box-shadow: 0 18px 50px rgb(0 0 0 / .6); }
+.products-panel > div { padding: 1rem 1.25rem; }
+.products-panel > div + div { border-top: 1px solid var(--line); }
+.products-panel a { display: block; width: fit-content; color: var(--silver); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.products-panel .product-name { width: auto; color: var(--ink); font-weight: 600; text-decoration: none; }
+.products-panel .product-name:hover { color: var(--champagne); }
+.products-panel .product-name span { display: block; color: var(--silver); font-weight: 400; }
+
+.site-footer { position: relative; margin-top: clamp(2.5rem, 6vw, 4.5rem); padding-block: 1.75rem; border-top: 1px solid var(--line); color: var(--silver); font: 1rem/1.5 var(--brand-body); }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { color: var(--champagne); text-decoration: underline; text-underline-offset: .25em; }
+.footer-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.4rem; padding-bottom: 1.75rem; }
+.footer-columns h2 { margin: 0; color: var(--champagne); font: 600 1rem/1.5 var(--brand-body); letter-spacing: 0; }
+.channel-list { display: grid; gap: .5rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+
+@media (max-width: 56rem) {
+  .site-header { grid-template-columns: auto auto; justify-content: space-between; }
+  .modes { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+}
+@media (max-width: 44rem) {
+  .site-header { grid-template-columns: minmax(0, 1fr); justify-content: normal; gap: .5rem; padding-bottom: .5rem; }
+  .modes { grid-row: auto; width: 100%; }
+  .modes a { flex: 1; }
+  .site-nav { width: 100%; justify-content: space-between; gap: .5rem; }
+  .products-panel { left: 0; right: auto; }
+}
+@media print { .site-header, .site-footer { display: none; } }

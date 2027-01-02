@@ -21,6 +21,8 @@
   <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="../brand-theme.css">
+  <link rel="stylesheet" href="/menu.css">
+  <script src="/site.js" defer></script>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./preview.css">
   <link rel="modulepreload" href="./assets/centameta_preview.js">
@@ -28,30 +30,76 @@
   <link rel="preload" href="./demo.json" as="fetch" type="application/json" crossorigin>
 </head>
 <body class="preview-page">
-  <p id="preview-loading" role="status">Loading Live Preview…</p>
-  <noscript>Live Preview needs JavaScript and WebAssembly to play the local recording.</noscript>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="frame site-header">
+  <a class="brand" href="/"><img class="brand-mark" src="/logo_basic.png" width="36" height="36" alt=""><span class="brand-name">Centameta</span></a>
+  <nav class="modes" aria-label="Ways to explore">
+    <a href="/#human">Human</a>
+    <a href="/dev/">Dev</a>
+    <a href="/agent/">Agent</a>
+  </nav>
+  <nav class="site-nav" aria-label="Products, blog and contact">
+    <details class="products-menu">
+      <summary aria-current="true">Products</summary>
+      <div class="products-panel">
+        <div>
+          <a class="product-name" href="/#device-creator">Device Creator <span>Build a connected device</span></a>
+          <a aria-current="page" href="/preview/">Live Preview</a>
+        </div>
+        <div>
+          <a class="product-name" href="/product/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+          <a href="/demo/">Demo</a>
+        </div>
+      </div>
+    </details>
+    <a href="/blogs/">Blog</a>
+    <a href="/#work-with-us">Contact</a>
+  </nav>
+</header>
+<!-- /site-header -->
+
+<div id="preview">
+  <p class="frame" id="preview-loading" role="status">Loading Live Preview…</p>
+  <noscript><p class="frame">Live Preview needs JavaScript and WebAssembly to play the local recording.</p></noscript>
+</div>
+
+<!-- site-footer -->
+<footer class="frame site-footer">
+  <div class="footer-columns">
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <ul class="channel-list">
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </section>
+    <section aria-labelledby="channels-title">
+      <h2 id="channels-title">Channels</h2>
+      <ul class="channel-list">
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+        <li><a href="/blogs/">Engineering blog</a></li>
+      </ul>
+    </section>
+  </div>
+  <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
+</footer>
+<!-- /site-footer -->
   <script type="module">
     const loading = document.getElementById("preview-loading");
 
-    // The header and intro are compiled into the WebAssembly file. These edits
-    // match src/preview/src/ui.rs and can go once that file is rebuilt.
-    function updateShell() {
-      const modes = document.querySelector(".modes");
-      if (!modes || modes.querySelector('[href="../demo/"]')) return;
-      for (const [href, label] of [["../demo/", "Demo"], ["../product/", "Product"]]) {
-        const link = document.createElement("a");
-        link.href = href;
-        link.textContent = label;
-        modes.append(link);
-      }
-      const playground = document.querySelector('.site-links [href^="https://app.labwired.com"]');
-      const hint = document.createElement("span");
-      hint.className = "visually-hidden";
-      hint.textContent = " (another company's site, opens in a new tab)";
-      playground.replaceChildren("LabWired Playground", hint);
-      document.querySelector('.site-links [href="../#blog"]').href = "../blogs/";
-      document.querySelector(".preview-hero .subtitle").textContent =
+    // The WebAssembly file adds its own header, intro and footer to the end
+    // of the body. Keep its main part, put it between the site's header and
+    // footer, and update the intro to match src/preview/src/ui.rs.
+    function placePreview() {
+      const main = document.querySelector("main.preview");
+      for (const part of document.querySelectorAll("body > main.preview ~ .site-footer, body > #preview ~ .site-header, body > #preview ~ .skip")) part.remove();
+      main.querySelector(".eyebrow").textContent = "Device Creator";
+      main.querySelector(".subtitle").textContent =
         "A recording you can step through. The firmware ran in LabWired, an open source simulator made by another developer. The edge and cloud data is simulated.";
+      document.getElementById("preview").replaceChildren(main);
     }
 
     try {
@@ -60,8 +108,7 @@
       if (!response.ok) throw new Error(`Scenario request failed: ${response.status}`);
       await init();
       start(await response.text());
-      loading.remove();
-      updateShell();
+      placePreview();
     } catch (error) {
       loading.setAttribute("role", "alert");
       loading.textContent = "Live Preview could not load its browser assets.";

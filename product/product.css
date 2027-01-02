@@ -19,13 +19,11 @@
 .step-index {
   margin-bottom: .85rem;
   color: var(--champagne);
-  font: .72rem/1.5 var(--mono);
-  letter-spacing: .045em;
-  text-transform: uppercase;
+  font: 1rem/1.5 var(--brand-body);
 }
 .pipeline-step h3 { font-size: clamp(1.05rem, 1.5vw, 1.3rem); letter-spacing: -.02em; }
 .pipeline-step p:not(.step-index) { margin-top: .65rem; color: var(--silver); font-size: 1rem; line-height: 1.55; }
-.pipeline-step code { color: var(--champagne); font-size: .78rem; overflow-wrap: anywhere; }
+.pipeline-step code { color: var(--champagne); font-size: 1rem; overflow-wrap: anywhere; }
 
 .table-title { margin: 1.75rem 0 .7rem; font-size: clamp(1.05rem, 1.6vw, 1.25rem); letter-spacing: -.01em; }
 .table-wrap {
@@ -35,16 +33,14 @@
   border-radius: var(--panel-radius);
   background: var(--recessed);
 }
-.spec-table { width: 100%; border-collapse: collapse; font: .78rem/1.5 var(--mono); }
+.spec-table { width: 100%; border-collapse: collapse; font: 1rem/1.5 var(--brand-body); }
 .spec-table th {
   padding: .6rem 1rem;
   border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-size: .68rem;
+  color: var(--silver);
+  font-size: 1rem;
   font-weight: 500;
-  letter-spacing: .06em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .spec-table td {
@@ -55,10 +51,10 @@
   overflow-wrap: break-word;
 }
 .spec-table tbody tr:last-child td { border-bottom: 0; }
-.spec-table code { color: var(--ink); font-size: .76rem; }
+.spec-table code { color: var(--ink); font-size: 1rem; }
 
 .schema-note { max-width: 56ch; margin-top: 1rem; color: var(--silver); font-size: 1rem; line-height: 1.6; }
-.schema-note code { color: var(--ink); font-size: .78rem; overflow-wrap: anywhere; }
+.schema-note code { color: var(--ink); font-size: 1rem; overflow-wrap: anywhere; }
 .code-sample { margin: 1rem 0 0; border: 1px solid var(--line); border-left: 2px solid var(--gold); border-radius: .5rem; }
 
 .future-layer {
@@ -71,7 +67,7 @@
 .future-layer h2 { margin-block: .5rem .85rem; font-size: clamp(1.4rem, 2.6vw, 2.1rem); letter-spacing: -.03em; }
 .future-layer p { max-width: 52ch; color: var(--silver); font-size: 1rem; line-height: 1.6; }
 .future-layer p + p { margin-top: .6rem; }
-.future-layer code { color: var(--ink); font-size: .8rem; }
+.future-layer code { color: var(--ink); font-size: 1rem; }
 .layer-tag {
   display: inline-block;
   margin: 0;
@@ -79,16 +75,14 @@
   border: 1px solid rgba(189, 160, 106, .55);
   border-radius: .35rem;
   color: var(--champagne);
-  font: .68rem/1.5 var(--mono);
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font: 1rem/1.5 var(--brand-body);
 }
-.future-layer .layer-tag { color: var(--champagne); font-size: .68rem; line-height: 1.5; }
+.future-layer .layer-tag { color: var(--champagne); font-size: 1rem; line-height: 1.5; }
 
 .entry ul { margin: 0 0 1.25rem; padding-left: 1.1rem; color: var(--silver); font-size: 1rem; line-height: 1.55; }
 .entry li + li { margin-top: .35rem; }
-.entry ul code { color: var(--champagne); font-size: .78rem; overflow-wrap: anywhere; }
-.entry p code { color: var(--ink); font-size: .8rem; overflow-wrap: anywhere; }
+.entry ul code { color: var(--champagne); font-size: 1rem; overflow-wrap: anywhere; }
+.entry p code { color: var(--ink); font-size: 1rem; overflow-wrap: anywhere; }
 
 .product-footnote {
   margin-block: clamp(1.5rem, 4vw, 2.5rem);
