@@ -22,34 +22,40 @@
   <link rel="preload" href="../fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="../brand-theme.css">
+  <link rel="stylesheet" href="/menu.css">
+  <script src="/site.js" defer></script>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./demo.css">
 </head>
 <body class="demo-page">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="frame site-header">
-    <a class="brand" href="../">
-      <img class="brand-mark" src="../logo_basic.png" width="36" height="36" alt="">
-      <span class="brand-name">Centameta</span>
-    </a>
-    <nav class="modes" aria-label="Ways to explore">
-      <a href="../#human">Human</a>
-      <a href="../agent/">Agent</a>
-      <a href="../dev/">Dev</a>
-      <a href="../preview/">Live Preview</a>
-      <a href="./" aria-current="page">Demo</a>
-      <a href="../product/">Product</a>
-    </nav>
-    <nav class="site-links" aria-label="Centameta resources">
-      <a href="https://app.labwired.com/playground" target="_blank" rel="noopener noreferrer">LabWired Playground<span class="visually-hidden"> (another company's site, opens in a new tab)</span></a>
-      <a href="../blogs/">Blog</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="frame site-header">
+  <a class="brand" href="/"><img class="brand-mark" src="/logo_basic.png" width="36" height="36" alt=""><span class="brand-name">Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary aria-current="true">Products</summary>
+      <div class="products-panel">
+        <div>
+          <a class="product-name" href="/#device-creator">Device Creator <span>Build a connected device</span></a>
+          <a href="/preview/">Live Preview</a>
+        </div>
+        <div>
+          <a class="product-name" href="/product/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+          <a aria-current="page" href="/demo/">Demo</a>
+        </div>
+      </div>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a href="/blogs/">Blog</a>
+    <a href="/#work-with-us">Contact</a>
+  </nav>
+</header>
+<!-- /site-header -->
 
   <main class="frame" id="main">
     <section class="demo-hero" aria-labelledby="demo-title">
-      <p class="eyebrow"><span class="indicator"></span> Diagnostic engine / Read-only demo</p>
+      <p class="eyebrow"><span class="indicator"></span> Core Diagnostic Engine demo</p>
       <h1 id="demo-title">Pick a sample dataset. <em>See what the engine flags.</em></h1>
       <p class="lede">The diagnostic engine finds faults in machine data. It reads sensor data (telemetry), logs, and traces, and puts them all in one format. Then it checks them in two ways: with fixed limit rules, and with a baseline that spots odd values (a robust z-score). This page shows what it found in three made-up sample datasets.</p>
       <p class="credit"><strong>Decision support only.</strong> These are made-up samples, not real machines. A result means that a rule matched the data, not that a part has failed. Version 1 does not give a confidence level.</p>
@@ -90,27 +96,29 @@
     </section>
   </main>
 
-  <footer class="frame site-footer">
-    <div class="footer-columns">
-      <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Contact</h2>
-        <ul class="channel-list">
-          <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
-          <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
-          <li>San Francisco, California</li>
-        </ul>
-      </section>
-      <section aria-labelledby="channels-title">
-        <h2 id="channels-title">Channels</h2>
-        <ul class="channel-list">
-          <li><a href="https://github.com/centameta">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
-          <li><a href="../blogs/">Engineering blog</a></li>
-        </ul>
-      </section>
-    </div>
-    <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
-  </footer>
+<!-- site-footer -->
+<footer class="frame site-footer">
+  <div class="footer-columns">
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <ul class="channel-list">
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </section>
+    <section aria-labelledby="channels-title">
+      <h2 id="channels-title">Channels</h2>
+      <ul class="channel-list">
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+        <li><a href="/blogs/">Engineering blog</a></li>
+      </ul>
+    </section>
+  </div>
+  <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
+</footer>
+<!-- /site-footer -->
 
   <script type="module">
     // The only request this page makes: the engine's precomputed results for
@@ -195,7 +203,7 @@
       result.replaceChildren();
 
       const header = element("div", "result-header");
-      header.append(element("p", "eyebrow", `${label} / ${dataset.dataset_id}`));
+      header.append(element("p", "eyebrow", `${label}, ${dataset.dataset_id}`));
       const heading = element("h2", undefined, dataset.title);
       heading.id = "result-title";
       header.append(heading);

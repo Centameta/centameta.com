@@ -49,7 +49,8 @@ Pages serves the repository root).
   results yet.
 - LabWired is another developer's product. Credit it wherever a page links to
   it, and never present it as ours.
-- Every page has the same menu and footer, fonts from `fonts/fonts.css`, and
+- Every page has the same menu and footer (edit `tools/site-shell/*.html`, then
+  run `python3 tools/site-shell/sync.py`; style in `menu.css`), fonts from `fonts/fonts.css`, and
   its own link preview tags with a 1200 by 630 picture from `images/og/`.
 - `CHANGELOG.md` follows Keep a Changelog + SemVer; `VERSION` is the version
   source. See "Versions" below.

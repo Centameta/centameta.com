@@ -66,8 +66,15 @@ optional Hybrid LLM summary layer labelled future/optional. It is plain static
 HTML/CSS with no scripts, links to the [demo](./demo/), and shares `brand-theme.css` and `style.css` with the rest of the site.
 
 ## Notes
-- Blog posts live under `blogs/YYYY/MM/DD_slug.html`.
-- Update `blogs/index.html` when adding posts. The list is plain HTML.
+- Every page has the same header, Products menu and footer. Edit them in
+  `tools/site-shell/header.html` and `footer.html`, then run
+  `python3 tools/site-shell/sync.py`. Their style is in `menu.css`.
+- Blog posts live under `blogs/YYYY/MM/DD_slug.html`. To add one, copy the
+  newest post. Keep the `site-header` and `site-footer` comments and the
+  links to `menu.css` and `blogs/post.css`, and add no `<style>` block. Then
+  run `python3 tools/site-shell/sync.py`.
+- Update `blogs/index.html` when adding posts, and the newest two on the
+  homepage. The list is plain HTML.
 - Give each new page its own link preview tags. The 1200 by 630 pictures in
   `images/og/` come from the `og-card.svg` template in the brand repository;
   for a new blog post, `tools/og-card/make_og_card.py` draws a matching card

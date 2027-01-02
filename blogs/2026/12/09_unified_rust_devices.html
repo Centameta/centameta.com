@@ -50,6 +50,8 @@
   <link rel="preload" href="/fonts/syncopate-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/fonts/fonts.css" />
   <link href="../../../brand-theme.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/menu.css">
+  <script src="/site.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"></script>
   <style>
     body {
@@ -58,17 +60,7 @@
       font-family: var(--brand-body);
     }
 
-    header.topbar {
-      background: rgba(5, 5, 6, 0.92) !important;
-      border-bottom: 1px solid var(--line);
-    }
 
-    .topbar-inner { max-width: 1160px; }
-    .brand { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
-    .brand-text { font-family: var(--brand-wordmark); letter-spacing: 0.12em; font-size: 0.92rem; text-transform: uppercase; }
-    .nav { display: flex; align-items: center; gap: 22px; }
-    .nav a { color: var(--silver); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
-    .nav a:hover { color: var(--champagne); }
 
     main {
       max-width: 1160px !important;
@@ -174,16 +166,9 @@
     .plan-note a { color: var(--champagne); text-decoration: underline; text-underline-offset: 0.2em; }
     .plan-note .plan-note-date { font-style: italic; }
 
-    footer.footer {
-      background: rgba(5, 5, 6, 0.72) !important;
-      border-top: 1px solid var(--line);
-      color: var(--muted) !important;
-    }
 
     @media (max-width: 640px) {
       main { padding-left: 20px !important; padding-right: 20px !important; }
-      .topbar-inner { padding-left: 20px !important; padding-right: 20px !important; }
-      .nav { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 8px 18px; }
     }
 
     .chart-container {
@@ -207,31 +192,32 @@
   <link rel="stylesheet" href="09_unified_rust_devices.css" />
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased selection:bg-teal-100 selection:text-teal-900">
-  <header class="topbar sticky top-0 z-30 backdrop-blur">
-    <div class="topbar-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <a class="brand" href="/" aria-label="Centameta home">
-          <span class="brand-text">Centameta</span>
-        </a>
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-400 mt-1">
-          <span>&#9670; Architectural Blueprint</span>
-          <span>&bull;</span>
-          <span>Nix Flakes &bull; Edge &bull; Cloud &bull; ML / AI Inference</span>
+<!-- site-header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="frame site-header">
+  <a class="brand" href="/"><img class="brand-mark" src="/logo_basic.png" width="36" height="36" alt=""><span class="brand-name">Centameta</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <details class="products-menu">
+      <summary>Products</summary>
+      <div class="products-panel">
+        <div>
+          <a class="product-name" href="/#device-creator">Device Creator <span>Build a connected device</span></a>
+          <a href="/preview/">Live Preview</a>
+        </div>
+        <div>
+          <a class="product-name" href="/product/">Core Diagnostic Engine <span>Find faults in machine data</span></a>
+          <a href="/demo/">Demo</a>
         </div>
       </div>
+    </details>
+    <a href="/dev/">Docs</a>
+    <a aria-current="true" href="/blogs/">Blog</a>
+    <a href="/#work-with-us">Contact</a>
+  </nav>
+</header>
+<!-- /site-header -->
 
-      <nav class="nav" aria-label="Main navigation">
-        <a href="/">Home</a>
-        <a href="/dev/">Dev</a>
-        <a href="/demo/">Demo</a>
-        <a href="/product/">Product</a>
-        <a href="/blogs/">Blog</a>
-        <a href="/#contact">Contact</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+  <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
     <a class="back" href="/blogs/">&larr; Back to Blog</a>
     <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">
       Unified Rust-First Fleet &amp; AI Architectural Blueprint
@@ -601,12 +587,29 @@
 
   </main>
 
-  <footer class="footer border-t border-stone-200 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <div>Unified Rust-First Fleet &amp; AI Blueprint &bull; Nix Flakes, 8 GB Offline Edge, Zenoh, TimescaleDB, Burn/Candle AI &amp; Embassy</div>
-      <div>Start with Goal 01: Cargo + Nix Flake Monorepo &amp; Attic Cache.</div>
-    </div>
-  </footer>
+<!-- site-footer -->
+<footer class="frame site-footer">
+  <div class="footer-columns">
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <ul class="channel-list">
+        <li><a href="mailto:info@centameta.com">info@centameta.com</a></li>
+        <li><a href="tel:+14154759666">+1 415 475 9666</a></li>
+        <li>San Francisco, California</li>
+      </ul>
+    </section>
+    <section aria-labelledby="channels-title">
+      <h2 id="channels-title">Channels</h2>
+      <ul class="channel-list">
+        <li><a href="https://github.com/Centameta">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/centameta">LinkedIn</a></li>
+        <li><a href="/blogs/">Engineering blog</a></li>
+      </ul>
+    </section>
+  </div>
+  <p>Centameta · Embedded systems, firmware, edge telemetry, and analytics</p>
+</footer>
+<!-- /site-footer -->
 
   <script>
     let currentTrack = 'RUST';

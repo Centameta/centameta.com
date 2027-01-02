@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 2027-01-01 — Blog post: "nixy-edge v0.2.0: the first tagged release" ([`blogs/2027/01/01_nixy-edge-v0-2-0.html`](./blogs/2027/01/01_nixy-edge-v0-2-0.html)).
 - 2027-01-01 — Dev-only link preview card tool ([`tools/og-card/make_og_card.py`](./tools/og-card/README.md)): draws a 1200 by 630 card for a new post from the shared template and the site's Sora font.
+- 2027-01-02 — Shared header, Products menu and footer: [`menu.css`](./menu.css), [`site.js`](./site.js) and the dev-only [`tools/site-shell/sync.py`](./tools/site-shell/sync.py), which writes them into every page.
+
+### Changed
+
+- 2027-01-02 — One menu on every page: Products (Device Creator with its Live Preview, Core Diagnostic Engine with its demo), Docs, Blog and Contact. The homepage keeps its look, drawing and moving signal, with shorter text, two product cards and larger type. All addresses stay the same.
+- 2027-01-02 — The engine page puts the output right after the rules, and folds the input format and the planned summary layer. Blog posts share [`blogs/post.css`](./blogs/post.css) in place of a style block in each post.
 
 ## [0.2.0] - 2026-12-30
 
