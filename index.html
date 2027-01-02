@@ -405,7 +405,7 @@
 
     const simulationTraces = document.querySelectorAll('.scope-traces, .scope-cursor, .link-packet, .telemetry-pulse, .dashboard-trace');
     document.querySelector('.signal-ball').addEventListener('animationiteration', (event) => {
-      if (event.animationName !== 'signal-bounce') return;
+      if (!event.animationName.startsWith('signal-bounce')) return;
 
       for (const trace of simulationTraces) {
         for (const animation of trace.getAnimations()) {
